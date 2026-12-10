@@ -157,7 +157,7 @@
 
   /* ---------- Skills ---------- */
   const SKILLS = [
-    ["skills.lang", "Rust · Go · TypeScript · Python · Java · PHP · Clojure · Dart · Haskell · C (Arduino)"],
+    ["skills.lang", "Python · Rust · Go · TypeScript · Java · PHP · Clojure · Dart · Haskell · C (Arduino)"],
     ["skills.infra", "Kubernetes · Helm · FluxCD · Grafana & Loki · Podman · Docker · KVM / libkrun · Harbor · Linux · Routing & switching"],
     ["skills.sec", "Hardware key attestation · OpenPGP · YubiKey · Bitcoin · Lightning · Nostr · IPFS"],
     ["skills.ai", "Gemini / Firebase AI · LLM memory & embeddings · Supabase · PostgreSQL · MongoDB · Neo4j"],
