@@ -1,4 +1,5 @@
 /*
+THEME   Skytower: bright white glass, thin type, hairline lines, pale cyan, calm and spacious
 VOICE   confident engineer, plain words, numbers that back them up
 IDEA    a Tokyo subway map: each specialty is a line, each project a station, all lines meet in Tokyo
 PICTURE the four-line metro diagram in the hero; hackathons drawn as one long line with stations
@@ -78,7 +79,8 @@ p{margin:0 0 1em}
 .btn.primary{background:var(--ink);color:var(--bg)}
 .btn:hover{transform:translateY(-2px)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:40px 0 0;padding-top:24px;border-top:1px solid var(--rule)}
-.stats div{display:flex;flex-direction:column-reverse;gap:4px}
+.stats div{display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+.stats dd{order:-1}
 .stats dt{font-size:13px;color:var(--mute);line-height:1.35}
 .stats dd{margin:0;font-size:clamp(30px,3.4vw,42px);font-weight:800;line-height:1}
 .map{margin:0}
@@ -219,6 +221,42 @@ p{margin:0 0 1em}
 @media (max-width:1000px){.cv{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.me img{width:88px;height:88px;border-width:6px}}
 
+/* ---------- Skytower theme: white glass, hairlines, pale cyan ---------- */
+:root .mline{stroke-width:7}
+:root .st circle{stroke-width:2.5}
+:root .hub rect{stroke-width:2.5}
+:root :is(.btn){border-width:1px;font-weight:500;letter-spacing:.02em}
+:root :is(.card,.repo,.tile,.kit){box-shadow:0 1px 2px #0000000a,0 12px 40px -24px #0000002e}
+:root .legend i,:root .dot{height:3px}
+:root .hk::before{width:4px;left:65px}
+:root .hk::after{border-width:2.5px}
+:root .bar{height:4px}
+
+:root{
+  --bg:light-dark(#f6f8fa,#0b1015);--bg2:light-dark(#eef2f5,#0f151b);--card:light-dark(#ffffffd9,#141c24cc);
+  --ink:light-dark(#1d2630,#e9eef2);--mute:light-dark(#6b7785,#8d99a6);--rule:light-dark(#dde3e9,#24303b);
+  --red:light-dark(#e0827a,#f0a39c);--blue:light-dark(#3aa8c9,#7fd3ea);--amber:light-dark(#c9a45a,#e2c27e);--green:light-dark(#6aae95,#93cdb6);
+  --hub:var(--bg);--focus:var(--blue);--r:18px;
+  --sans:"Inter","Noto Sans JP",system-ui,sans-serif;--display:"Inter Tight","Noto Sans JP",sans-serif;
+}
+:root body{background-image:radial-gradient(90% 60% at 70% -10%,color-mix(in srgb,var(--blue) 12%,transparent),transparent 70%);background-attachment:fixed}
+:root :is(h1,h2,h3,.stats dd){font-family:var(--display);font-weight:300;letter-spacing:-.02em}
+:root .hero h1{font-weight:200;font-size:clamp(52px,8vw,108px)}
+:root h3{font-weight:500}
+:root .role{font-weight:400;letter-spacing:.06em}
+:root .role::before{border-width:2px;border-color:var(--blue)}
+:root :is(.card,.repo,.tile,.kit){backdrop-filter:blur(14px)}
+:root .btn{border-color:var(--rule);background:var(--card)}
+:root .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:root .map{position:relative}
+:root .map::before{content:"";position:absolute;left:50%;top:1%;width:62%;aspect-ratio:1;transform:translateX(-50%);border:1px solid var(--rule);border-radius:50%;z-index:-1}
+:root .contact,:root.dark .contact{background:var(--bg2);color:var(--ink)}
+:root .contact p{color:var(--mute)}
+:root .contact .btn{border-color:var(--rule);color:var(--ink)}
+:root .contact .btn.primary{background:var(--ink);color:var(--bg)}
+:root .contact .wrap::before{height:2px;max-width:220px}
+
+
 /* Print: a clean resume */
 @media print{
   :root{color-scheme:light;--bg:#fff;--bg2:#fff;--card:#fff;--ink:#000;--mute:#333;--rule:#ccc}
@@ -232,6 +270,9 @@ p{margin:0 0 1em}
   .card,.tile,.kit{break-inside:avoid;border-color:#ccc}
   .hk{break-inside:avoid}
   a{text-decoration:none}
+  body{background:#fff!important}
+  :is(.card,.repo,.tile,.kit){box-shadow:none!important;backdrop-filter:none!important}
+  .map::before{display:none}
 }
 
 /* Narrow widths */

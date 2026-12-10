@@ -2,7 +2,7 @@
 
 Source of **[alexandre-k.github.io](https://alexandre-k.github.io)**, the portfolio of Alexandre Krispin. He started out as a Python developer and now builds in Rust: secure self-hosted systems, Bitcoin tools and AI apps.
 
-The site is styled like a metro map. Each specialty is a coloured line and each project is a station.
+The site uses the "Skytower" theme: clean, bright and futuristic, with white glass panels, thin type and hairline lines. The hero is a metro map where each specialty is a line and each project is a station.
 
 ## What's on the site
 
@@ -20,7 +20,7 @@ The site is styled like a metro map. Each specialty is a coloured line and each 
 It also includes:
 
 - **Four languages:** English (the default), Japanese, French and Brazilian Portuguese. Link to one directly with `?lang=ja`, `?lang=fr` or `?lang=pt`.
-- **Light and dark themes:** the theme follows the system setting, and the toggle remembers the visitor's choice.
+- **Light and dark themes:** light by default. The toggle switches to dark and remembers the choice.
 - **A printable resume:** the "Print or save as PDF" button prints a clean, single-column version.
 - **No build step and no trackers:** plain HTML, CSS and JavaScript, served as is by GitHub Pages.
 
@@ -29,7 +29,7 @@ It also includes:
 | Path | What it holds |
 |---|---|
 | `index.html` | Page structure and metadata |
-| `assets/style.css` | Styles, light and dark themes, print layout |
+| `assets/style.css` | Styles, the Skytower theme in light and dark, print layout |
 | `assets/app.js` | Rendering, language and theme switches, repository filters |
 | `assets/data.js` | All content: projects, hackathons, experience, education, languages, hobbies |
 | `assets/i18n.js` | Interface text in the four languages |

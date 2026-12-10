@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alexandre Krispin · Software engineer in Tokyo</title>
-<meta name="claude:search" content="Personal portfolio website of a Tokyo-based software engineer, laid out like a subway map where four colored lines meet. Visitors browse featured projects, a work and education timeline, hobbies, a timeline of hackathons and a filterable list of repositories, in English, Japanese, French or Brazilian Portuguese, with light and dark themes. Also a developer resume, CV site or GitHub showcase.">
+<meta name="claude:search" content="Personal portfolio website of a Tokyo-based software engineer, laid out like a calm, minimal subway map in white glass, where four pastel lines meet. Visitors browse featured projects, a work and education timeline, hobbies, a timeline of hackathons and a filterable list of repositories, in English, Japanese, French or Brazilian Portuguese, with light and dark themes. Also a developer resume, CV site or GitHub showcase.">
 <meta name="description" content="Portfolio of Alexandre Krispin, a Tokyo-based software engineer Python by trade, now building in Rust, across secure infrastructure, Bitcoin and AI apps.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8fa">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Alexandre Krispin · Software engineer in Tokyo">
 <meta property="og:description" content="Python by trade, now Rust, across secure infrastructure, Bitcoin and AI apps. Projects, hackathons and open source.">
@@ -21,13 +20,14 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@200;300;500&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <script>
 /* Apply saved theme and language before paint to avoid a flash. */
 (function(){
   var r=document.documentElement;
-  try{var t=localStorage.getItem("ak-theme");if(t==="dark"||t==="light")r.dataset.theme=t;}catch(e){}
+  var t="light";try{var s=localStorage.getItem("ak-theme");if(s==="dark")t=s;}catch(e){}
+  r.dataset.theme=t;if(t==="dark")r.classList.add("dark");
   var q=new URLSearchParams(location.search).get("lang"),l=null;
   try{l=q||localStorage.getItem("ak-lang");}catch(e){l=q;}
   if(l&&/^(en|ja|fr|pt)$/.test(l))r.lang=l==="pt"?"pt-BR":l;
