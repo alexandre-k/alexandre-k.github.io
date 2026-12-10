@@ -8,7 +8,8 @@ A static site with no build step: plain HTML, CSS and JavaScript.
 |---|---|
 | `index.html` | Page structure |
 | `assets/style.css` | Styles, light and dark themes |
-| `assets/data.js` | Projects, repositories and hackathons (descriptions in every language) |
+| `assets/data.js` | Projects, repositories, hackathons, experience, education and hobbies (text in every language) |
+| `assets/portrait.jpg` | Web-sized portrait, cropped from `resume/face.jpg` |
 | `assets/i18n.js` | Interface text in English, Japanese, French and Brazilian Portuguese |
 | `assets/app.js` | Rendering, language switch, theme switch, repository filters |
 

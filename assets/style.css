@@ -177,6 +177,56 @@ p{margin:0 0 1em}
 .foot{padding:24px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 
+
+/* Experience */
+.head-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 24px}
+.head-row .sub{margin-bottom:28px}
+.btn.small{min-height:44px;padding:0 18px;font:700 15px var(--sans);background:none;color:var(--ink);cursor:pointer;margin-bottom:36px}
+.cv{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
+.cv-h{font-size:20px;margin:0 0 22px}
+.cv-h:not(:first-child){margin-top:44px}
+.jobs .hk,.edu .hk{grid-template-columns:minmax(0,1fr);gap:4px}
+.jobs .org{font-weight:600;color:var(--ink)}
+.jobs ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+.jobs li{margin:3px 0}
+.when{white-space:nowrap}
+.meters{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.meters li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline}
+.meters b{font-weight:600}
+.meters span{color:var(--mute);font-size:14px}
+.bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--c)}
+
+/* About photo */
+.me{display:flex;align-items:center;gap:22px;margin-bottom:24px}
+.me h2{margin:0}
+.me img{width:112px;height:112px;border-radius:50%;object-fit:cover;border:7px solid var(--red);box-shadow:0 0 0 4px var(--bg);flex:none}
+
+/* Beyond the keyboard */
+.beyond{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.tile{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:12px}
+.tile svg{width:64px;height:64px;fill:none;stroke:var(--c);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.tile svg .k{stroke:var(--ink)}
+.tile p{margin:0;color:var(--mute);font-size:15px}
+
+@media (max-width:1000px){.cv{grid-template-columns:minmax(0,1fr)}.beyond{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.beyond{grid-template-columns:minmax(0,1fr)}.me img{width:88px;height:88px;border-width:6px}}
+
+/* Print: a clean resume */
+@media print{
+  :root{color-scheme:light;--bg:#fff;--bg2:#fff;--card:#fff;--ink:#000;--mute:#333;--rule:#ccc}
+  .top,.skip,.map,.cta,.filters,.count,#repos,#work .links,.btn,.foot,.st,.legend{display:none!important}
+  .band{padding:18px 0}
+  .hero{display:block;padding:0}
+  .hero h1{font-size:40px}
+  .contact{background:#fff;color:#000;text-align:left}
+  .contact .wrap::before{display:none}
+  .contact p{color:#333;margin-left:0}
+  .card,.tile,.kit{break-inside:avoid;border-color:#ccc}
+  .hk{break-inside:avoid}
+  a{text-decoration:none}
+}
+
 /* Narrow widths */
 @media (max-width:1000px){
   .hero{grid-template-columns:minmax(0,1fr)}

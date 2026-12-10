@@ -182,3 +182,64 @@ window.SITE = {
     { name: "NEAR MetaBUILD Hackathon", url: "https://metabuildii.devpost.com/", year: 2022, project: "Household manager", projectUrl: "https://devpost.com/software/household-manager", repo: "house_manager" }
   ]
 };
+
+/* Resume: experience, education, languages and life beyond code (from resume/cv_eng.tex). */
+window.SITE.experience = [
+  { org: "8gears", start: "2022-10", end: "2026-05", where: { en: "Remote", ja: "リモート", fr: "Télétravail", pt: "Remoto" },
+    role: { en: "Software engineer", ja: "ソフトウェアエンジニア", fr: "Ingénieur logiciel", pt: "Engenheiro de software" },
+    pts: [
+      { en: "Built and operated a backend platform integrating multiple marketplaces.", ja: "複数のマーケットプレイスを統合するバックエンド基盤を構築・運用。", fr: "Conception et exploitation d’une plateforme backend intégrant plusieurs places de marché.", pt: "Construí e operei uma plataforma de backend integrando vários marketplaces." },
+      { en: "Implemented OAuth-based authentication and an invoicing middleware.", ja: "OAuth 認証と請求処理ミドルウェアを実装。", fr: "Mise en place de l’authentification OAuth et d’un middleware de facturation.", pt: "Implementei autenticação via OAuth e um middleware de faturamento." },
+      { en: "Ran Kubernetes deployments with Helm charts, monitored with Grafana and Loki.", ja: "Helm チャートで Kubernetes をデプロイし、Grafana と Loki で監視。", fr: "Déploiements Kubernetes avec des charts Helm, supervision avec Grafana et Loki.", pt: "Deploys em Kubernetes com Helm charts, monitorados com Grafana e Loki." },
+      { en: "Built FluxCD-driven CI/CD pipelines.", ja: "FluxCD による CI/CD パイプラインを構築。", fr: "Mise en place de pipelines CI/CD pilotés par FluxCD.", pt: "Criei pipelines de CI/CD com FluxCD." }
+    ] },
+  { org: "Upstairs", start: "2019-06", end: "2022-09", where: { en: "Tokyo / remote", ja: "東京・リモート", fr: "Tokyo / télétravail", pt: "Tóquio / remoto" },
+    role: { en: "Web developer", ja: "Web 開発者", fr: "Développeur web", pt: "Desenvolvedor web" },
+    pts: [
+      { en: "Built a Vue front end that drives a 3D application embedded in an iframe.", ja: "iframe 内の 3D アプリと連携する Vue のフロントエンドを開発。", fr: "Interface Vue pilotant une application 3D intégrée dans une iframe.", pt: "Front-end em Vue que controla uma aplicação 3D dentro de um iframe." },
+      { en: "Shipped new backend features in Laravel.", ja: "Laravel でバックエンドの新機能を開発。", fr: "Nouvelles fonctionnalités backend en Laravel.", pt: "Novas funcionalidades de backend em Laravel." }
+    ] },
+  { org: "TT1 · Sony", start: "2017-03", end: "2019-05", where: { en: "Tokyo", ja: "東京", fr: "Tokyo", pt: "Tóquio" },
+    role: { en: "Web & desktop developer", ja: "Web・デスクトップ開発者", fr: "Développeur web et desktop", pt: "Desenvolvedor web e desktop" },
+    pts: [
+      { en: "Built a Qt5 and Python desktop app that automates QA tests of Android TVs.", ja: "Android TV の QA テストを自動化する Qt5・Python のデスクトップアプリを開発。", fr: "Application Qt5 et Python automatisant les tests qualité des téléviseurs Android.", pt: "App desktop em Qt5 e Python que automatiza os testes de QA de Android TVs." },
+      { en: "Visualised QA statistics in Clojure and ClojureScript, with a web app to share the data.", ja: "Clojure・ClojureScript で QA データを可視化し、共有用 Web アプリを作成。", fr: "Visualisation des statistiques QA en Clojure et ClojureScript, avec une application web de partage.", pt: "Visualização das estatísticas de QA em Clojure e ClojureScript, com um app web para compartilhar os dados." }
+    ] },
+  { org: "Frontier Solutions · Sony HQ", start: "2015-06", end: "2016-10", where: { en: "Tokyo", ja: "東京", fr: "Tokyo", pt: "Tóquio" },
+    role: { en: "Network engineer", ja: "ネットワークエンジニア", fr: "Ingénieur réseau", pt: "Engenheiro de redes" },
+    pts: [
+      { en: "Troubleshot network issues and configured switches and routers.", ja: "ネットワーク障害対応、スイッチ・ルーターの設定。", fr: "Diagnostic réseau, configuration de commutateurs et de routeurs.", pt: "Diagnóstico de rede e configuração de switches e roteadores." },
+      { en: "Automated data analysis with Python and Linux command-line tools.", ja: "Python と Linux コマンドラインツールでデータ解析を自動化。", fr: "Automatisation de l’analyse de données avec Python et les outils Linux.", pt: "Automatizei análises de dados com Python e ferramentas de linha de comando do Linux." }
+    ] }
+];
+
+window.SITE.education = [
+  { org: "The Open University", start: "2024-09", now: true,
+    deg: { en: "BSc (Honours) Mathematics, in progress", ja: "数学 理学士（優等）課程 在学中", fr: "BSc (Honours) en mathématiques, en cours", pt: "BSc (Honours) em Matemática, em andamento" } },
+  { org: "Université Paris 8", start: "2009-09", end: "2013-06",
+    deg: { en: "Bachelor’s degree in Political Science", ja: "政治学 学士", fr: "Licence de science politique", pt: "Bacharelado em Ciência Política" } },
+  { org: "INALCO, Paris", start: "2006-09", end: "2009-06",
+    deg: { en: "Bachelor’s degree in Japanese Studies", ja: "日本研究 学士", fr: "Licence d’études japonaises", pt: "Bacharelado em Estudos Japoneses" } }
+];
+
+window.SITE.spoken = [
+  { n: { en: "French", ja: "フランス語", fr: "Français", pt: "Francês" }, lvl: 5, l: { en: "Native", ja: "母語", fr: "Langue maternelle", pt: "Nativo" } },
+  { n: { en: "English", ja: "英語", fr: "Anglais", pt: "Inglês" }, lvl: 4, l: { en: "Professional", ja: "ビジネス", fr: "Professionnel", pt: "Profissional" } },
+  { n: { en: "Japanese", ja: "日本語", fr: "Japonais", pt: "Japonês" }, lvl: 4, l: { en: "Professional", ja: "ビジネス", fr: "Professionnel", pt: "Profissional" } },
+  { n: { en: "Brazilian Portuguese", ja: "ブラジル・ポルトガル語", fr: "Portugais brésilien", pt: "Português brasileiro" }, lvl: 1, l: { en: "Beginner", ja: "初級", fr: "Débutant", pt: "Iniciante" } }
+];
+
+window.SITE.beyond = [
+  { icon: "drone", c: "var(--red)",
+    h: { en: "I build drones", ja: "ドローンを自作", fr: "Je construis des drones", pt: "Eu construo drones" },
+    p: { en: "My proudest build is a DIY 7-inch quadcopter: Apex frame, 1739 KV motors and 7.5-inch props.", ja: "一番の自信作は自作の 7 インチ機。Apex フレーム、1739 KV モーター、7.5 インチプロペラ。", fr: "Ma plus grande fierté : un quadricoptère 7 pouces fait maison, châssis Apex, moteurs 1739 KV et hélices de 7,5 pouces.", pt: "Meu maior orgulho é um quadricóptero de 7 polegadas feito por mim: frame Apex, motores de 1739 KV e hélices de 7,5 polegadas." } },
+  { icon: "radio", c: "var(--blue)",
+    h: { en: "Licensed ham radio operator", ja: "アマチュア無線技士", fr: "Radioamateur licencié", pt: "Radioamador licenciado" },
+    p: { en: "I hold an amateur radio licence. It sits naturally next to my background in networking and hardware tinkering with Arduino and drones.", ja: "アマチュア無線の免許を持っています。ネットワークの経験や、Arduino・ドローンでのハードウェアいじりと自然につながる趣味です。", fr: "Je suis titulaire d’une licence de radioamateur, dans le prolongement naturel de mon parcours réseau et de mes bricolages matériels avec Arduino et les drones.", pt: "Tenho licença de radioamador, algo que combina com minha experiência em redes e com meus projetos de hardware com Arduino e drones." } },
+  { icon: "math", c: "var(--amber)",
+    h: { en: "Studying mathematics", ja: "数学を学習中", fr: "J’étudie les mathématiques", pt: "Estudo matemática" },
+    p: { en: "Since September 2024 I have been an undergraduate at the Open University, working toward a BSc (Honours) in Mathematics. It shows up in my cryptography, simulation and graph projects.", ja: "2024 年 9 月から Open University の学部生として、数学の理学士（優等）を目指しています。暗号、シミュレーション、グラフのプロジェクトにも生きています。", fr: "Depuis septembre 2024, je suis étudiant de licence à l’Open University et prépare un BSc (Honours) en mathématiques. On le retrouve dans mes projets de cryptographie, de simulation et de graphes.", pt: "Desde setembro de 2024 sou aluno de graduação na Open University, cursando um BSc (Honours) em Matemática. Isso aparece nos meus projetos de criptografia, simulação e grafos." } },
+  { icon: "run", c: "var(--green)",
+    h: { en: "Half-marathon podium", ja: "ハーフマラソンで 2 位", fr: "Podium en semi-marathon", pt: "Pódio na meia maratona" },
+    p: { en: "Second place, with a medal, in a half marathon in Makuhari, Chiba.", ja: "千葉・海浜幕張のハーフマラソンで 2 位に入賞し、メダルを獲得。", fr: "Deuxième place et médaille dans un semi-marathon à Makuhari, dans la préfecture de Chiba.", pt: "Segundo lugar, com medalha, numa meia maratona em Makuhari, Chiba." } }
+];
