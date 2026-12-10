@@ -1,29 +1,64 @@
 # alexandre-k.github.io
 
-Personal portfolio of Alexandre Krispin, served by GitHub Pages at <https://alexandre-k.github.io>.
+Source of **[alexandre-k.github.io](https://alexandre-k.github.io)**, the portfolio of Alexandre Krispin. He started out as a Python developer and now builds in Rust: secure self-hosted systems, Bitcoin tools and AI apps.
 
-A static site with no build step: plain HTML, CSS and JavaScript.
+The site is styled like a metro map. Each specialty is a coloured line and each project is a station.
 
-| File | What it holds |
+## What's on the site
+
+| Section | Content |
 |---|---|
-| `index.html` | Page structure |
-| `assets/style.css` | Styles, light and dark themes |
-| `assets/data.js` | Projects, repositories, hackathons, experience, education and hobbies (text in every language) |
+| Hero | Name, intro, key figures and the project map |
+| Selected work | Six featured open-source projects |
+| Experience | Jobs from 2015 to 2026, education (including the Open University BSc Mathematics modules) and spoken languages |
+| Hackathons | All Devpost hackathons, with the projects and awards |
+| Repositories | Every original public repository, filterable by line and searchable |
+| About | Portrait, background and toolbox |
+| Beyond the keyboard | FPV drones, ham radio, mathematics and running |
+| Contact | Email, LinkedIn, GitHub and Devpost |
+
+It also includes:
+
+- **Four languages:** English (the default), Japanese, French and Brazilian Portuguese. Link to one directly with `?lang=ja`, `?lang=fr` or `?lang=pt`.
+- **Light and dark themes:** the theme follows the system setting, and the toggle remembers the visitor's choice.
+- **A printable resume:** the "Print or save as PDF" button prints a clean, single-column version.
+- **No build step and no trackers:** plain HTML, CSS and JavaScript, served as is by GitHub Pages.
+
+## Files
+
+| Path | What it holds |
+|---|---|
+| `index.html` | Page structure and metadata |
+| `assets/style.css` | Styles, light and dark themes, print layout |
+| `assets/app.js` | Rendering, language and theme switches, repository filters |
+| `assets/data.js` | All content: projects, hackathons, experience, education, languages, hobbies |
+| `assets/i18n.js` | Interface text in the four languages |
 | `assets/portrait.jpg` | Web-sized portrait, cropped from `resume/face.jpg` |
-| `assets/i18n.js` | Interface text in English, Japanese, French and Brazilian Portuguese |
-| `assets/app.js` | Rendering, language switch, theme switch, repository filters |
+| `assets/favicon.svg` | Site icon |
+| `resume/` | LaTeX resume sources (AltaCV), in English and Japanese |
 
 ## Editing content
 
-- Add a repository: append an entry to `repos` in `assets/data.js`. Set `featured: true` to show it in "Selected work".
-- Add a hackathon: add an entry at the top of `hackathons` in `assets/data.js`.
-- Change interface text: edit `assets/i18n.js`. Missing keys fall back to English.
+Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is missing, the site shows the English text.
 
-The language can be linked directly with `?lang=ja`, `?lang=fr` or `?lang=pt`. Theme and language choices are remembered in the browser.
+| To change | Edit in `assets/data.js` |
+|---|---|
+| A repository | `repos`. Set `featured: true` to show it in "Selected work". `line` sets its colour: `infra`, `ai`, `btc` or `apps`. |
+| A hackathon | `hackathons`, newest first. Use `prize` for an award and `status: "open"` for one in progress. |
+| A job | `experience`, newest first |
+| A degree or module | `education`. The Open University entry lists `done` and `enrolled` modules and `credits`. |
+| A spoken language | `spoken`. `lvl` goes from 1 to 5. |
+| A hobby | `beyond`. `icon` is `drone`, `radio`, `math` or `run`. |
+| Interface text | `assets/i18n.js` |
+| A station on the hero map | `MAP` in `assets/app.js` |
 
 ## Preview locally
 
 ```sh
 python3 -m http.server 8000
-# open http://localhost:8000
+# then open http://localhost:8000
 ```
+
+## Deploying
+
+GitHub Pages serves the `master` branch, so every merge to `master` goes live within a few minutes.
