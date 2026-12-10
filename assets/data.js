@@ -214,7 +214,7 @@ window.SITE.experience = [
 ];
 
 window.SITE.education = [
-  { org: "The Open University", start: "2022", now: true, credits: 180,
+  { org: "The Open University", start: "2024-09", now: true, credits: 180,
     done: [["MST124", "Essential mathematics 1", 2024], ["MST125", "Essential mathematics 2", 2024], ["M140", "Introducing statistics", 2025], ["MST210", "Mathematical methods, models and modelling", 2025], ["SM123", "Physics and space", 2025]],
     enrolled: [["M208", "Pure mathematics", 2026], ["MS327", "Deterministic and stochastic dynamics", 2026]],
     deg: { en: "BSc (Honours) Mathematics, in progress", ja: "数学 理学士（優等）課程 在学中", fr: "BSc (Honours) en mathématiques, en cours", pt: "BSc (Honours) em Matemática, em andamento" } },
@@ -243,7 +243,7 @@ window.SITE.beyond = [
     p: { en: "I hold an amateur radio licence. It sits naturally next to my background in networking and hardware tinkering with Arduino and drones.", ja: "アマチュア無線の免許を持っています。ネットワークの経験や、Arduino・ドローンでのハードウェアいじりと自然につながる趣味です。", fr: "Je suis titulaire d’une licence de radioamateur, dans le prolongement naturel de mon parcours réseau et de mes bricolages matériels avec Arduino et les drones.", pt: "Tenho licença de radioamador, algo que combina com minha experiência em redes e com meus projetos de hardware com Arduino e drones." } },
   { icon: "math", c: "var(--amber)",
     h: { en: "Studying mathematics", ja: "数学を学習中", fr: "J’étudie les mathématiques", pt: "Estudo matemática" },
-    p: { en: "Undergraduate at the Open University since 2022, working toward a BSc (Honours) in Mathematics: 180 credits done, now taking pure mathematics and stochastic dynamics. My MST210 simulations are on GitHub.", ja: "2022 年から Open University の学部生として数学の理学士（優等）を目指しています。180 単位を取得し、現在は純粋数学と確率力学を履修中。MST210 のシミュレーションは GitHub で公開しています。", fr: "Étudiant à l’Open University depuis 2022, je prépare un BSc (Honours) en mathématiques : 180 crédits validés, et en ce moment mathématiques pures et dynamique stochastique. Mes simulations du module MST210 sont sur GitHub.", pt: "Aluno de graduação na Open University desde 2022, cursando um BSc (Honours) em Matemática: 180 créditos concluídos e, agora, matemática pura e dinâmica estocástica. Minhas simulações da disciplina MST210 estão no GitHub." } },
+    p: { en: "Undergraduate at the Open University since September 2024, working toward a BSc (Honours) in Mathematics: 180 credits done, now taking pure mathematics and stochastic dynamics. My MST210 simulations are on GitHub.", ja: "2024 年 9 月から Open University の学部生として数学の理学士（優等）を目指しています。180 単位を取得し、現在は純粋数学と確率力学を履修中。MST210 のシミュレーションは GitHub で公開しています。", fr: "Étudiant à l’Open University depuis septembre 2024, je prépare un BSc (Honours) en mathématiques : 180 crédits validés, et en ce moment mathématiques pures et dynamique stochastique. Mes simulations du module MST210 sont sur GitHub.", pt: "Aluno de graduação na Open University desde setembro de 2024, cursando um BSc (Honours) em Matemática: 180 créditos concluídos e, agora, matemática pura e dinâmica estocástica. Minhas simulações da disciplina MST210 estão no GitHub." } },
   { icon: "run", c: "var(--green)",
     h: { en: "Half-marathon podium", ja: "ハーフマラソンで 2 位", fr: "Podium en semi-marathon", pt: "Pódio na meia maratona" },
     p: { en: "Second place, with a medal, in a half marathon in Makuhari, Chiba.", ja: "千葉・海浜幕張のハーフマラソンで 2 位に入賞し、メダルを獲得。", fr: "Deuxième place et médaille dans un semi-marathon à Makuhari, dans la préfecture de Chiba.", pt: "Segundo lugar, com medalha, numa meia maratona em Makuhari, Chiba." } }
