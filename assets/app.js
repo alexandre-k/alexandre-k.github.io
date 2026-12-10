@@ -15,10 +15,11 @@
   const anchor = r => (r.featured ? "p-" : "r-") + r.id;
 
   /* ---------- Theme ---------- */
-  const mq = matchMedia("(prefers-color-scheme: dark)");
+  /* Light is the default; dark only when the visitor picked it. */
   const themeBtn = document.getElementById("theme");
+  if (!root.dataset.theme) root.dataset.theme = "light";
   const applyTheme = () => {
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : mq.matches;
+    const dark = root.dataset.theme === "dark";
     root.classList.toggle("dark", dark);
     themeBtn.setAttribute("aria-label", t(dark ? "theme.toLight" : "theme.toDark"));
     themeBtn.title = themeBtn.getAttribute("aria-label");
@@ -29,7 +30,6 @@
     store.set("ak-theme", next);
     applyTheme();
   });
-  mq.addEventListener("change", applyTheme);
 
   /* ---------- Metro map ---------- */
   const MAP = {
