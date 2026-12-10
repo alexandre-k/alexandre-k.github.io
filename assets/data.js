@@ -185,7 +185,7 @@ window.SITE = {
 
 /* Resume: experience, education, languages and life beyond code (from resume/cv_eng.tex). */
 window.SITE.experience = [
-  { org: "8gears", start: "2022-10", end: "2026-05", where: { en: "Remote", ja: "リモート", fr: "Télétravail", pt: "Remoto" },
+  { org: "8gears (Switzerland)", start: "2022-10", end: "2026-05", where: { en: "Fully remote, travelling abroad", ja: "フルリモート（海外を移動しながら）", fr: "Télétravail complet depuis l’étranger", pt: "Totalmente remoto, viajando pelo exterior" },
     role: { en: "Software engineer", ja: "ソフトウェアエンジニア", fr: "Ingénieur logiciel", pt: "Engenheiro de software" },
     pts: [
       { en: "Built and operated a backend platform integrating multiple marketplaces.", ja: "複数のマーケットプレイスを統合するバックエンド基盤を構築・運用。", fr: "Conception et exploitation d’une plateforme backend intégrant plusieurs places de marché.", pt: "Construí e operei uma plataforma de backend integrando vários marketplaces." },
