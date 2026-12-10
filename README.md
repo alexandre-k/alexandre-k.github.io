@@ -61,4 +61,14 @@ python3 -m http.server 8000
 
 ## Deploying
 
-GitHub Pages serves the `master` branch, so every merge to `master` goes live within a few minutes.
+Every merge to `master` deploys in two places:
+
+- **GitHub Pages** serves the `master` branch at <https://alexandre-k.github.io>.
+- **Cloudflare Pages:** the `Deploy to Cloudflare Pages` workflow in `.github/workflows/cloudflare-pages.yml` publishes `index.html` and `assets/` (never `resume/`) to the `alexandre-k` Pages project at <https://alexandre-k.pages.dev>. You can also run it by hand from the Actions tab.
+
+The Cloudflare workflow needs two repository secrets:
+
+| Secret | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | A Cloudflare API token with the **Account → Cloudflare Pages → Edit** permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
