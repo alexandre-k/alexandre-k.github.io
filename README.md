@@ -14,8 +14,8 @@ The site is styled like a metro map. Each specialty is a coloured line and each 
 | Hackathons | All Devpost hackathons, with the projects and awards |
 | Repositories | Every original public repository, filterable by line and searchable |
 | About | Portrait, background and toolbox |
-| Beyond the keyboard | FPV drones, ham radio, mathematics and running |
-| Contact | Email, LinkedIn, GitHub and Devpost |
+| Beyond the keyboard | FPV drones, OpenStreetMap mapping, ham radio, mathematics and running |
+| Contact | Email, LinkedIn, GitHub, Devpost and OpenStreetMap |
 
 It also includes:
 
@@ -48,7 +48,7 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 | A job | `experience`, newest first |
 | A degree or module | `education`. The Open University entry lists `done` and `enrolled` modules and `credits`. |
 | A spoken language | `spoken`. `lvl` goes from 1 to 5. |
-| A hobby | `beyond`. `icon` is `drone`, `radio`, `math` or `run`. |
+| A hobby | `beyond`. `icon` is `drone`, `map`, `radio`, `math` or `run`. Add `url` and `link` for a link. |
 | Interface text | `assets/i18n.js` |
 | A station on the hero map | `MAP` in `assets/app.js` |
 

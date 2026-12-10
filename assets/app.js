@@ -197,12 +197,14 @@
     drone: '<circle cx="14" cy="14" r="9"/><circle cx="50" cy="14" r="9"/><circle cx="14" cy="50" r="9"/><circle cx="50" cy="50" r="9"/><path class="k" d="M20 20l8 8M44 20l-8 8M20 44l8-8M44 44l-8-8"/><rect class="k" x="26" y="26" width="12" height="12" rx="3"/>',
     radio: '<path class="k" d="M32 30v30M22 60h20M32 30l-10 30M32 30l10 30"/><circle class="k" cx="32" cy="26" r="4"/><path d="M22 16a14 14 0 0 0 0 20M42 16a14 14 0 0 1 0 20M14 9a24 24 0 0 0 0 34M50 9a24 24 0 0 1 0 34"/>',
     math: '<path class="k" d="M40 8H10l18 24-18 24h30"/><path d="M44 38l14 14M58 38L44 52"/>',
-    run: '<path class="k" d="M22 6l10 18 10-18"/><circle cx="32" cy="40" r="16"/><path d="M32 31v18M27 35l5-4"/>'
+    run: '<path class="k" d="M22 6l10 18 10-18"/><circle cx="32" cy="40" r="16"/><path d="M32 31v18M27 35l5-4"/>',
+    map: '<path class="k" d="M6 14l16-6 20 6 16-6v42l-16 6-20-6-16 6z"/><path class="k" d="M22 8v42M42 14v42"/><path d="M32 22c-5 0-8 4-8 8 0 6 8 14 8 14s8-8 8-14c0-4-3-8-8-8z"/><circle cx="32" cy="30" r="2.5"/>'
   };
   const drawBeyond = () => {
     document.getElementById("beyond-list").innerHTML = S.beyond.map(b => `<article class="tile" style="--c:${b.c}">
         <svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[b.icon]}</svg>
         <h3>${esc(tx(b.h))}</h3><p>${esc(tx(b.p))}</p>
+        ${b.url ? `<div class="links"><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.link)}</a></div>` : ""}
       </article>`).join("");
   };
   const pr = document.getElementById("print");
