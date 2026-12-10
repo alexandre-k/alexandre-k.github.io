@@ -76,7 +76,7 @@
 
   /* ---------- Stats ---------- */
   const drawStats = () => {
-    const years = new Date().getFullYear() - 2014;
+    const years = new Date().getFullYear() - 2015;
     const wins = S.hackathons.filter(h => h.prize).length;
     const own = S.repos.filter(r => !r.owner).length;
     const items = [[years + "+", "stat.years"], [S.hackathons.length, "stat.hack"], [wins, "stat.award"], [own, "stat.repos"]];
@@ -157,15 +157,61 @@
 
   /* ---------- Skills ---------- */
   const SKILLS = [
-    ["skills.lang", "Rust · Go · TypeScript · Python · Java · Dart · Haskell"],
-    ["skills.infra", "Kubernetes (k3s) · Flux GitOps · Podman · Docker · KVM / libkrun · Harbor · nginx"],
+    ["skills.lang", "Python · Rust · Go · TypeScript · Java · PHP · Clojure · Dart · Haskell · C (Arduino)"],
+    ["skills.infra", "Kubernetes · Helm · FluxCD · Grafana & Loki · Podman · Docker · KVM / libkrun · Harbor · Linux · Routing & switching"],
     ["skills.sec", "Hardware key attestation · OpenPGP · YubiKey · Bitcoin · Lightning · Nostr · IPFS"],
     ["skills.ai", "Gemini / Firebase AI · LLM memory & embeddings · Supabase · PostgreSQL · MongoDB · Neo4j"],
-    ["skills.web", "React · Vue · Flutter · Qt / QML · axum · FastAPI · Node.js"]
+    ["skills.web", "React · Vue · Laravel · Flutter · Qt5 / QML · axum · FastAPI · Node.js · OAuth"]
   ];
   const drawSkills = () => {
     document.getElementById("skills").innerHTML = SKILLS.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(v)}</dd></div>`).join("");
   };
+
+
+  /* ---------- Resume ---------- */
+  const ym = v => { const [y, m] = v.split("-").map(Number); return new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : lang, { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
+  const span = e => `<span class="when">${esc(ym(e.start))} – ${esc(e.end ? ym(e.end) : t("cv.present"))}</span>`;
+  const JOBC = ["var(--red)", "var(--blue)", "var(--amber)", "var(--green)"];
+  const drawResume = () => {
+    document.getElementById("jobs").innerHTML = S.experience.map((e, i) => `<li class="hk" style="--hl:${JOBC[i % 4]}">
+        <span class="yr">${esc(e.start.slice(0, 4))}</span>
+        <h3>${esc(tx(e.role))}</h3>
+        <p><span class="org">${esc(e.org)}</span> · ${span(e)} · ${esc(tx(e.where))}</p>
+        <ul>${e.pts.map(x => `<li>${esc(tx(x))}</li>`).join("")}</ul>
+      </li>`).join("");
+    document.getElementById("edu").innerHTML = S.education.map(e => `<li class="hk${e.now ? " win" : ""}" style="--hl:var(--amber)">
+        <span class="yr">${esc(e.start.slice(0, 4))}</span>
+        <h3>${esc(tx(e.deg))}</h3>
+        <p>${esc(e.org)} · ${span(e)}</p>
+        ${e.credits ? `<div class="mods"><p class="cred"><span class="bar"><i style="width:${e.credits / 3.6}%"></i></span>${esc(t("cv.credits").replace("{n}", e.credits))}</p>
+          <p><b>${esc(t("cv.enrolled"))}</b> ${e.enrolled.map(m => `<span class="mod">${esc(m[0])} · ${esc(m[1])}</span>`).join("")}</p>
+          <p><b>${esc(t("cv.done"))}</b> ${e.done.map(m => `<span class="mod">${esc(m[0])} · ${esc(m[1])}</span>`).join("")}</p></div>` : ""}
+      </li>`).join("");
+    document.getElementById("spoken").innerHTML = S.spoken.map((l, i) => `<li style="--c:${JOBC[i % 4]}">
+        <b>${esc(tx(l.n))}</b><span>${esc(tx(l.l))}</span><div class="bar" role="img" aria-label="${l.lvl}/5"><i style="width:${l.lvl * 20}%"></i></div>
+      </li>`).join("");
+  };
+
+  /* ---------- Beyond the keyboard ---------- */
+  const ICONS = {
+    drone: '<circle cx="14" cy="14" r="9"/><circle cx="50" cy="14" r="9"/><circle cx="14" cy="50" r="9"/><circle cx="50" cy="50" r="9"/><path class="k" d="M20 20l8 8M44 20l-8 8M20 44l8-8M44 44l-8-8"/><rect class="k" x="26" y="26" width="12" height="12" rx="3"/>',
+    radio: '<path class="k" d="M32 30v30M22 60h20M32 30l-10 30M32 30l10 30"/><circle class="k" cx="32" cy="26" r="4"/><path d="M22 16a14 14 0 0 0 0 20M42 16a14 14 0 0 1 0 20M14 9a24 24 0 0 0 0 34M50 9a24 24 0 0 1 0 34"/>',
+    math: '<path class="k" d="M40 8H10l18 24-18 24h30"/><path d="M44 38l14 14M58 38L44 52"/>',
+    run: '<path class="k" d="M22 6l10 18 10-18"/><circle cx="32" cy="40" r="16"/><path d="M32 31v18M27 35l5-4"/>'
+  };
+  const drawBeyond = () => {
+    document.getElementById("beyond-list").innerHTML = S.beyond.map(b => `<article class="tile" style="--c:${b.c}">
+        <svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[b.icon]}</svg>
+        <h3>${esc(tx(b.h))}</h3><p>${esc(tx(b.p))}</p>
+      </article>`).join("");
+  };
+  const pr = document.getElementById("print");
+  pr.addEventListener("click", () => { try { window.print(); } catch (e) {} });
+
+  /* Contact email, assembled at runtime to keep it away from simple scrapers. */
+  const mail = document.getElementById("mail");
+  const addr = ["career.21ero", "simplelogin.com"].join("@");
+  mail.href = "mailto:" + addr; mail.textContent = addr; mail.hidden = false;
 
   /* ---------- Language ---------- */
   const setLang = (l, save) => {
@@ -177,7 +223,7 @@
     document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
     document.title = t("meta.title");
     document.querySelector('meta[name="description"]').content = t("meta.desc");
-    drawMap(); drawStats(); drawFeatured(); drawHack(); drawChips(); drawList(); drawSkills(); applyTheme();
+    drawMap(); drawStats(); drawFeatured(); drawHack(); drawChips(); drawList(); drawSkills(); drawResume(); drawBeyond(); applyTheme();
     if (save) {
       store.set("ak-lang", l);
       const u = new URL(location.href);

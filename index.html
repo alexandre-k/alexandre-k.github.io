@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alexandre Krispin · Software engineer in Tokyo</title>
-<meta name="claude:search" content="Personal portfolio website of a Tokyo-based software engineer, laid out like a subway map where four colored lines meet. Visitors browse featured projects, a timeline of hackathons and a filterable list of repositories, in English, Japanese, French or Brazilian Portuguese, with light and dark themes. Also a developer resume, CV site or GitHub showcase.">
-<meta name="description" content="Portfolio of Alexandre Krispin, a Tokyo-based software engineer working in Rust, Go and TypeScript across secure infrastructure, Bitcoin and AI apps.">
+<meta name="claude:search" content="Personal portfolio website of a Tokyo-based software engineer, laid out like a subway map where four colored lines meet. Visitors browse featured projects, a work and education timeline, hobbies, a timeline of hackathons and a filterable list of repositories, in English, Japanese, French or Brazilian Portuguese, with light and dark themes. Also a developer resume, CV site or GitHub showcase.">
+<meta name="description" content="Portfolio of Alexandre Krispin, a Tokyo-based software engineer Python by trade, now building in Rust, across secure infrastructure, Bitcoin and AI apps.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Alexandre Krispin · Software engineer in Tokyo">
-<meta property="og:description" content="Rust, Go and TypeScript across secure infrastructure, Bitcoin and AI apps. Projects, hackathons and open source.">
+<meta property="og:description" content="Python by trade, now Rust, across secure infrastructure, Bitcoin and AI apps. Projects, hackathons and open source.">
 <meta property="og:url" content="https://alexandre-k.github.io/">
 <link rel="canonical" href="https://alexandre-k.github.io/">
 <link rel="alternate" hreflang="en" href="https://alexandre-k.github.io/?lang=en">
@@ -45,6 +45,7 @@
     </a>
     <nav class="nav scroll" aria-label="Main">
       <a href="#work" data-i18n="nav.work">Work</a>
+      <a href="#experience" data-i18n="nav.cv">Experience</a>
       <a href="#hackathons" data-i18n="nav.hack">Hackathons</a>
       <a href="#repos" data-i18n="nav.repos">Repositories</a>
       <a href="#about" data-i18n="nav.about">About</a>
@@ -70,7 +71,7 @@
     <div class="hero-text">
       <h1>Alexandre<br>Krispin</h1>
       <p class="role" data-i18n="hero.role">Software engineer in Tokyo</p>
-      <p class="lede" data-i18n="hero.lede">I build secure, self-hosted systems in Rust and Go, and ship AI and Bitcoin products end to end, from the kernel sandbox to the phone in your hand.</p>
+      <p class="lede" data-i18n="hero.lede">Python developer by trade, now building in Rust. I make secure, self-hosted systems and ship AI and Bitcoin products end to end, from the kernel sandbox to the phone in your hand.</p>
       <div class="cta">
         <a class="btn primary" href="#work" data-i18n="hero.cta1">See my work</a>
         <a class="btn" href="https://github.com/alexandre-k" rel="me noopener" target="_blank" data-i18n="hero.cta2">GitHub profile</a>
@@ -91,7 +92,31 @@
     </div>
   </section>
 
-  <section class="band alt" id="hackathons">
+  <section class="band alt" id="experience">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <h2 data-i18n="cv.title">A decade of shipping software in Japan</h2>
+          <p class="sub" data-i18n="cv.lede">From network engineering at Sony’s headquarters to backend platforms and Kubernetes at 8gears.</p>
+        </div>
+        <button type="button" class="btn small" id="print" data-i18n="cv.print">Print or save as PDF</button>
+      </div>
+      <div class="cv">
+        <div>
+          <h3 class="cv-h" data-i18n="cv.exp">Experience</h3>
+          <ol class="line jobs" id="jobs"></ol>
+        </div>
+        <div>
+          <h3 class="cv-h" data-i18n="cv.edu">Education</h3>
+          <ol class="line edu" id="edu"></ol>
+          <h3 class="cv-h" data-i18n="cv.langs">Languages</h3>
+          <ul class="meters" id="spoken"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="hackathons">
     <div class="wrap">
       <h2 data-i18n="hack.title">Thirteen hackathons, one award, and still building</h2>
       <p class="sub" data-i18n="hack.lede">I use hackathons to learn a new platform fast and ship something real under a deadline.</p>
@@ -99,7 +124,7 @@
     </div>
   </section>
 
-  <section class="band" id="repos">
+  <section class="band alt" id="repos">
     <div class="wrap">
       <h2 data-i18n="repos.title">All repositories</h2>
       <p class="sub" data-i18n="repos.lede">Original public work, newest first.</p>
@@ -115,10 +140,13 @@
     </div>
   </section>
 
-  <section class="band alt" id="about">
+  <section class="band" id="about">
     <div class="wrap about">
       <div>
-        <h2 data-i18n="about.title">About me</h2>
+        <div class="me">
+          <img src="assets/portrait.jpg" width="280" height="280" alt="Alexandre Krispin" loading="lazy" decoding="async">
+          <h2 data-i18n="about.title">About me</h2>
+        </div>
         <p data-i18n="about.p1"></p>
         <p data-i18n="about.p2"></p>
         <p data-i18n="about.p3"></p>
@@ -130,11 +158,20 @@
     </div>
   </section>
 
+  <section class="band alt" id="beyond">
+    <div class="wrap">
+      <h2 data-i18n="beyond.title">Beyond the keyboard</h2>
+      <p class="sub" data-i18n="beyond.lede">What I do when I am not writing software.</p>
+      <div class="beyond" id="beyond-list"></div>
+    </div>
+  </section>
+
   <section class="band contact" id="contact">
     <div class="wrap">
       <h2 data-i18n="contact.title">Let’s build something together</h2>
       <p data-i18n="contact.lede">I am open to engineering roles and freelance projects in Tokyo or remote.</p>
       <div class="cta">
+        <a class="btn" id="mail" href="#contact" hidden></a>
         <a class="btn primary" href="https://www.linkedin.com/in/alexandre-krispin-94a74335/" rel="me noopener" target="_blank">LinkedIn</a>
         <a class="btn" href="https://github.com/alexandre-k" rel="me noopener" target="_blank">GitHub</a>
         <a class="btn" href="https://devpost.com/alexandre-k" rel="me noopener" target="_blank">Devpost</a>

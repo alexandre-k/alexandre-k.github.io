@@ -158,10 +158,10 @@ window.SITE = {
            pt: "API web em Java por trás do JobCafe, com migrações SQL e integração contínua." } },
     { id: "mst210_simulations", line: "apps", lang: "Julia", year: 2026,
       tags: ["Julia", "Physics"],
-      d: { en: "Julia simulations for mathematical methods coursework, such as the simple harmonic oscillator.",
-           ja: "単振動などを扱う、数理手法の課題向け Julia シミュレーション。",
-           fr: "Simulations en Julia pour un cours de méthodes mathématiques, comme l’oscillateur harmonique simple.",
-           pt: "Simulações em Julia para um curso de métodos matemáticos, como o oscilador harmônico simples." } }
+      d: { en: "Julia simulations for the Open University MST210 module (mathematical methods, models and modelling), such as the simple harmonic oscillator.",
+           ja: "Open University の MST210（数理手法・モデル・モデリング）向けの Julia シミュレーション。単振動など。",
+           fr: "Simulations en Julia pour le module MST210 de l’Open University (méthodes, modèles et modélisation mathématiques), comme l’oscillateur harmonique simple.",
+           pt: "Simulações em Julia para a disciplina MST210 da Open University (métodos, modelos e modelagem matemática), como o oscilador harmônico simples." } }
   ],
 
   /* Devpost hackathons, newest first. */
@@ -182,3 +182,66 @@ window.SITE = {
     { name: "NEAR MetaBUILD Hackathon", url: "https://metabuildii.devpost.com/", year: 2022, project: "Household manager", projectUrl: "https://devpost.com/software/household-manager", repo: "house_manager" }
   ]
 };
+
+/* Resume: experience, education, languages and life beyond code (from resume/cv_eng.tex). */
+window.SITE.experience = [
+  { org: "8gears", start: "2022-10", end: "2026-05", where: { en: "Remote", ja: "リモート", fr: "Télétravail", pt: "Remoto" },
+    role: { en: "Software engineer", ja: "ソフトウェアエンジニア", fr: "Ingénieur logiciel", pt: "Engenheiro de software" },
+    pts: [
+      { en: "Built and operated a backend platform integrating multiple marketplaces.", ja: "複数のマーケットプレイスを統合するバックエンド基盤を構築・運用。", fr: "Conception et exploitation d’une plateforme backend intégrant plusieurs places de marché.", pt: "Construí e operei uma plataforma de backend integrando vários marketplaces." },
+      { en: "Implemented OAuth-based authentication and an invoicing middleware.", ja: "OAuth 認証と請求処理ミドルウェアを実装。", fr: "Mise en place de l’authentification OAuth et d’un middleware de facturation.", pt: "Implementei autenticação via OAuth e um middleware de faturamento." },
+      { en: "Ran Kubernetes deployments with Helm charts, monitored with Grafana and Loki.", ja: "Helm チャートで Kubernetes をデプロイし、Grafana と Loki で監視。", fr: "Déploiements Kubernetes avec des charts Helm, supervision avec Grafana et Loki.", pt: "Deploys em Kubernetes com Helm charts, monitorados com Grafana e Loki." },
+      { en: "Built FluxCD-driven CI/CD pipelines.", ja: "FluxCD による CI/CD パイプラインを構築。", fr: "Mise en place de pipelines CI/CD pilotés par FluxCD.", pt: "Criei pipelines de CI/CD com FluxCD." }
+    ] },
+  { org: "Upstairs", start: "2019-06", end: "2022-09", where: { en: "Tokyo / remote", ja: "東京・リモート", fr: "Tokyo / télétravail", pt: "Tóquio / remoto" },
+    role: { en: "Web developer", ja: "Web 開発者", fr: "Développeur web", pt: "Desenvolvedor web" },
+    pts: [
+      { en: "Built a Vue front end that drives a 3D application embedded in an iframe.", ja: "iframe 内の 3D アプリと連携する Vue のフロントエンドを開発。", fr: "Interface Vue pilotant une application 3D intégrée dans une iframe.", pt: "Front-end em Vue que controla uma aplicação 3D dentro de um iframe." },
+      { en: "Shipped new backend features in Laravel.", ja: "Laravel でバックエンドの新機能を開発。", fr: "Nouvelles fonctionnalités backend en Laravel.", pt: "Novas funcionalidades de backend em Laravel." }
+    ] },
+  { org: "TT1 · Sony", start: "2017-03", end: "2019-05", where: { en: "Tokyo", ja: "東京", fr: "Tokyo", pt: "Tóquio" },
+    role: { en: "Web & desktop developer", ja: "Web・デスクトップ開発者", fr: "Développeur web et desktop", pt: "Desenvolvedor web e desktop" },
+    pts: [
+      { en: "Built a Qt5 and Python desktop app that automates QA tests of Android TVs.", ja: "Android TV の QA テストを自動化する Qt5・Python のデスクトップアプリを開発。", fr: "Application Qt5 et Python automatisant les tests qualité des téléviseurs Android.", pt: "App desktop em Qt5 e Python que automatiza os testes de QA de Android TVs." },
+      { en: "Visualised QA statistics in Clojure and ClojureScript, with a web app to share the data.", ja: "Clojure・ClojureScript で QA データを可視化し、共有用 Web アプリを作成。", fr: "Visualisation des statistiques QA en Clojure et ClojureScript, avec une application web de partage.", pt: "Visualização das estatísticas de QA em Clojure e ClojureScript, com um app web para compartilhar os dados." }
+    ] },
+  { org: "Frontier Solutions · Sony HQ", start: "2015-06", end: "2016-10", where: { en: "Tokyo", ja: "東京", fr: "Tokyo", pt: "Tóquio" },
+    role: { en: "Network engineer", ja: "ネットワークエンジニア", fr: "Ingénieur réseau", pt: "Engenheiro de redes" },
+    pts: [
+      { en: "Troubleshot network issues and configured switches and routers.", ja: "ネットワーク障害対応、スイッチ・ルーターの設定。", fr: "Diagnostic réseau, configuration de commutateurs et de routeurs.", pt: "Diagnóstico de rede e configuração de switches e roteadores." },
+      { en: "Automated data analysis with Python and Linux command-line tools.", ja: "Python と Linux コマンドラインツールでデータ解析を自動化。", fr: "Automatisation de l’analyse de données avec Python et les outils Linux.", pt: "Automatizei análises de dados com Python e ferramentas de linha de comando do Linux." }
+    ] }
+];
+
+window.SITE.education = [
+  { org: "The Open University", start: "2024-09", now: true, credits: 180,
+    done: [["MST124", "Essential mathematics 1", 2024], ["MST125", "Essential mathematics 2", 2024], ["M140", "Introducing statistics", 2025], ["MST210", "Mathematical methods, models and modelling", 2025], ["SM123", "Physics and space", 2025]],
+    enrolled: [["M208", "Pure mathematics", 2026], ["MS327", "Deterministic and stochastic dynamics", 2026]],
+    deg: { en: "BSc (Honours) Mathematics, in progress", ja: "数学 理学士（優等）課程 在学中", fr: "BSc (Honours) en mathématiques, en cours", pt: "BSc (Honours) em Matemática, em andamento" } },
+  { org: "Université Paris 8", start: "2009-09", end: "2013-06",
+    deg: { en: "Bachelor’s degree in Political Science", ja: "政治学 学士", fr: "Licence de science politique", pt: "Bacharelado em Ciência Política" } },
+  { org: "INALCO, Paris", start: "2006-09", end: "2009-06",
+    deg: { en: "Bachelor’s degree in Japanese Studies", ja: "日本研究 学士", fr: "Licence d’études japonaises", pt: "Bacharelado em Estudos Japoneses" } }
+];
+
+window.SITE.spoken = [
+  { n: { en: "English", ja: "英語", fr: "Anglais", pt: "Inglês" }, lvl: 4, l: { en: "Professional", ja: "ビジネス", fr: "Professionnel", pt: "Profissional" } },
+  { n: { en: "Japanese", ja: "日本語", fr: "Japonais", pt: "Japonês" }, lvl: 4, l: { en: "Professional", ja: "ビジネス", fr: "Professionnel", pt: "Profissional" } },
+  { n: { en: "French", ja: "フランス語", fr: "Français", pt: "Francês" }, lvl: 5, l: { en: "Native", ja: "母語", fr: "Langue maternelle", pt: "Nativo" } },
+  { n: { en: "Brazilian Portuguese", ja: "ブラジル・ポルトガル語", fr: "Portugais brésilien", pt: "Português brasileiro" }, lvl: 1, l: { en: "Beginner", ja: "初級", fr: "Débutant", pt: "Iniciante" } }
+];
+
+window.SITE.beyond = [
+  { icon: "drone", c: "var(--red)",
+    h: { en: "I build FPV drones", ja: "FPV ドローンを自作", fr: "Je construis des drones FPV", pt: "Eu construo drones FPV" },
+    p: { en: "I learned to fly FPV in the Velocidrone simulator, then built my own quads in every size: 65 mm and 75 mm micros, 3-inch, 5-inch and 7-inch. The 7-inch runs an Apex frame, 1739 KV motors and 7.5-inch props.", ja: "Velocidrone シミュレーターで FPV の操縦を覚え、65 mm・75 mm のマイクロ機から 3 インチ、5 インチ、7 インチまで、あらゆるサイズの機体を自作。7 インチ機は Apex フレーム、1739 KV モーター、7.5 インチプロペラ。", fr: "J’ai appris à piloter en FPV sur le simulateur Velocidrone, puis j’ai construit mes propres drones de toutes tailles : micros de 65 et 75 mm, 3, 5 et 7 pouces. Le 7 pouces utilise un châssis Apex, des moteurs 1739 KV et des hélices de 7,5 pouces.", pt: "Aprendi a pilotar FPV no simulador Velocidrone e depois montei meus próprios drones de todos os tamanhos: micros de 65 e 75 mm, 3, 5 e 7 polegadas. O de 7 polegadas usa frame Apex, motores de 1739 KV e hélices de 7,5 polegadas." } },
+  { icon: "radio", c: "var(--blue)",
+    h: { en: "Licensed ham radio operator", ja: "アマチュア無線技士", fr: "Radioamateur licencié", pt: "Radioamador licenciado" },
+    p: { en: "I hold an amateur radio licence. It sits naturally next to my background in networking and hardware tinkering with Arduino and drones.", ja: "アマチュア無線の免許を持っています。ネットワークの経験や、Arduino・ドローンでのハードウェアいじりと自然につながる趣味です。", fr: "Je suis titulaire d’une licence de radioamateur, dans le prolongement naturel de mon parcours réseau et de mes bricolages matériels avec Arduino et les drones.", pt: "Tenho licença de radioamador, algo que combina com minha experiência em redes e com meus projetos de hardware com Arduino e drones." } },
+  { icon: "math", c: "var(--amber)",
+    h: { en: "Studying mathematics", ja: "数学を学習中", fr: "J’étudie les mathématiques", pt: "Estudo matemática" },
+    p: { en: "Undergraduate at the Open University since September 2024, working toward a BSc (Honours) in Mathematics: 180 credits done, now taking pure mathematics and stochastic dynamics. My MST210 simulations are on GitHub.", ja: "2024 年 9 月から Open University の学部生として数学の理学士（優等）を目指しています。180 単位を取得し、現在は純粋数学と確率力学を履修中。MST210 のシミュレーションは GitHub で公開しています。", fr: "Étudiant à l’Open University depuis septembre 2024, je prépare un BSc (Honours) en mathématiques : 180 crédits validés, et en ce moment mathématiques pures et dynamique stochastique. Mes simulations du module MST210 sont sur GitHub.", pt: "Aluno de graduação na Open University desde setembro de 2024, cursando um BSc (Honours) em Matemática: 180 créditos concluídos e, agora, matemática pura e dinâmica estocástica. Minhas simulações da disciplina MST210 estão no GitHub." } },
+  { icon: "run", c: "var(--green)",
+    h: { en: "Half-marathon podium", ja: "ハーフマラソンで 2 位", fr: "Podium en semi-marathon", pt: "Pódio na meia maratona" },
+    p: { en: "Second place, with a medal, in a half marathon in Makuhari, Chiba.", ja: "千葉・海浜幕張のハーフマラソンで 2 位に入賞し、メダルを獲得。", fr: "Deuxième place et médaille dans un semi-marathon à Makuhari, dans la préfecture de Chiba.", pt: "Segundo lugar, com medalha, numa meia maratona em Makuhari, Chiba." } }
+];
