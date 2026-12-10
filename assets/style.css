@@ -187,7 +187,12 @@ p{margin:0 0 1em}
 .cv{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
 .cv-h{font-size:20px;margin:0 0 22px}
 .cv-h:not(:first-child){margin-top:44px}
-.jobs .hk,.edu .hk{grid-template-columns:minmax(0,1fr);gap:4px}
+.jobs .hk,.edu .hk{grid-template-columns:minmax(0,1fr);gap:4px;padding-left:44px}
+.cv .line .hk{padding-left:44px}
+.cv .line .hk::before{left:13px}
+.cv .line .hk::after{left:5px;top:6px}
+.cv .line .hk.win::after{left:2px;top:3px}
+.hk .range{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;font-size:15px}
 .jobs .org{font-weight:600;color:var(--ink)}
 .jobs ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
 .jobs li{margin:3px 0}

@@ -169,20 +169,21 @@
 
 
   /* ---------- Resume ---------- */
-  const ym = v => { const [y, m] = v.split("-").map(Number); return new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : lang, { year: "numeric", month: "short" }).format(new Date(y, m - 1, 1)); };
+  /* "2022-10" -> "October 2022" in the page language; "2022" stays a bare year. */
+  const ym = v => { const [y, m] = v.split("-").map(Number); return m ? new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : lang, { year: "numeric", month: "long" }).format(new Date(y, m - 1, 1)) : String(y); };
   const span = e => `<span class="when">${esc(ym(e.start))} – ${esc(e.end ? ym(e.end) : t("cv.present"))}</span>`;
   const JOBC = ["var(--red)", "var(--blue)", "var(--amber)", "var(--green)"];
   const drawResume = () => {
     document.getElementById("jobs").innerHTML = S.experience.map((e, i) => `<li class="hk" style="--hl:${JOBC[i % 4]}">
-        <span class="yr">${esc(e.start.slice(0, 4))}</span>
+        <p class="range">${span(e)}</p>
         <h3>${esc(tx(e.role))}</h3>
-        <p><span class="org">${esc(e.org)}</span> · ${span(e)} · ${esc(tx(e.where))}</p>
+        <p><span class="org">${esc(e.org)}</span> · ${esc(tx(e.where))}</p>
         <ul>${e.pts.map(x => `<li>${esc(tx(x))}</li>`).join("")}</ul>
       </li>`).join("");
     document.getElementById("edu").innerHTML = S.education.map(e => `<li class="hk${e.now ? " win" : ""}" style="--hl:var(--amber)">
-        <span class="yr">${esc(e.start.slice(0, 4))}</span>
+        <p class="range">${span(e)}</p>
         <h3>${esc(tx(e.deg))}</h3>
-        <p>${esc(e.org)} · ${span(e)}</p>
+        <p>${esc(e.org)}</p>
         ${e.credits ? `<div class="mods"><p class="cred"><span class="bar"><i style="width:${e.credits / 3.6}%"></i></span>${esc(t("cv.credits").replace("{n}", e.credits))}</p>
           <p><b>${esc(t("cv.enrolled"))}</b> ${e.enrolled.map(m => `<span class="mod">${esc(m[0])} · ${esc(m[1])}</span>`).join("")}</p>
           <p><b>${esc(t("cv.done"))}</b> ${e.done.map(m => `<span class="mod">${esc(m[0])} · ${esc(m[1])}</span>`).join("")}</p></div>` : ""}
