@@ -158,10 +158,10 @@ window.SITE = {
            pt: "API web em Java por trás do JobCafe, com migrações SQL e integração contínua." } },
     { id: "mst210_simulations", line: "apps", lang: "Julia", year: 2026,
       tags: ["Julia", "Physics"],
-      d: { en: "Julia simulations for mathematical methods coursework, such as the simple harmonic oscillator.",
-           ja: "単振動などを扱う、数理手法の課題向け Julia シミュレーション。",
-           fr: "Simulations en Julia pour un cours de méthodes mathématiques, comme l’oscillateur harmonique simple.",
-           pt: "Simulações em Julia para um curso de métodos matemáticos, como o oscilador harmônico simples." } }
+      d: { en: "Julia simulations for the Open University MST210 module (mathematical methods, models and modelling), such as the simple harmonic oscillator.",
+           ja: "Open University の MST210（数理手法・モデル・モデリング）向けの Julia シミュレーション。単振動など。",
+           fr: "Simulations en Julia pour le module MST210 de l’Open University (méthodes, modèles et modélisation mathématiques), comme l’oscillateur harmonique simple.",
+           pt: "Simulações em Julia para a disciplina MST210 da Open University (métodos, modelos e modelagem matemática), como o oscilador harmônico simples." } }
   ],
 
   /* Devpost hackathons, newest first. */
@@ -214,7 +214,9 @@ window.SITE.experience = [
 ];
 
 window.SITE.education = [
-  { org: "The Open University", start: "2024-09", now: true,
+  { org: "The Open University", start: "2024-09", now: true, credits: 180,
+    done: [["MST124", "Essential mathematics 1", 2024], ["MST125", "Essential mathematics 2", 2024], ["M140", "Introducing statistics", 2025], ["MST210", "Mathematical methods, models and modelling", 2025], ["SM123", "Physics and space", 2025]],
+    enrolled: [["M208", "Pure mathematics", 2026], ["MS327", "Deterministic and stochastic dynamics", 2026]],
     deg: { en: "BSc (Honours) Mathematics, in progress", ja: "数学 理学士（優等）課程 在学中", fr: "BSc (Honours) en mathématiques, en cours", pt: "BSc (Honours) em Matemática, em andamento" } },
   { org: "Université Paris 8", start: "2009-09", end: "2013-06",
     deg: { en: "Bachelor’s degree in Political Science", ja: "政治学 学士", fr: "Licence de science politique", pt: "Bacharelado em Ciência Política" } },
@@ -231,14 +233,14 @@ window.SITE.spoken = [
 
 window.SITE.beyond = [
   { icon: "drone", c: "var(--red)",
-    h: { en: "I build drones", ja: "ドローンを自作", fr: "Je construis des drones", pt: "Eu construo drones" },
-    p: { en: "My proudest build is a DIY 7-inch quadcopter: Apex frame, 1739 KV motors and 7.5-inch props.", ja: "一番の自信作は自作の 7 インチ機。Apex フレーム、1739 KV モーター、7.5 インチプロペラ。", fr: "Ma plus grande fierté : un quadricoptère 7 pouces fait maison, châssis Apex, moteurs 1739 KV et hélices de 7,5 pouces.", pt: "Meu maior orgulho é um quadricóptero de 7 polegadas feito por mim: frame Apex, motores de 1739 KV e hélices de 7,5 polegadas." } },
+    h: { en: "I build FPV drones", ja: "FPV ドローンを自作", fr: "Je construis des drones FPV", pt: "Eu construo drones FPV" },
+    p: { en: "I learned to fly FPV in the Velocidrone simulator, then built my own quads in every size: 65 mm and 75 mm micros, 3-inch, 5-inch and 7-inch. The 7-inch runs an Apex frame, 1739 KV motors and 7.5-inch props.", ja: "Velocidrone シミュレーターで FPV の操縦を覚え、65 mm・75 mm のマイクロ機から 3 インチ、5 インチ、7 インチまで、あらゆるサイズの機体を自作。7 インチ機は Apex フレーム、1739 KV モーター、7.5 インチプロペラ。", fr: "J’ai appris à piloter en FPV sur le simulateur Velocidrone, puis j’ai construit mes propres drones de toutes tailles : micros de 65 et 75 mm, 3, 5 et 7 pouces. Le 7 pouces utilise un châssis Apex, des moteurs 1739 KV et des hélices de 7,5 pouces.", pt: "Aprendi a pilotar FPV no simulador Velocidrone e depois montei meus próprios drones de todos os tamanhos: micros de 65 e 75 mm, 3, 5 e 7 polegadas. O de 7 polegadas usa frame Apex, motores de 1739 KV e hélices de 7,5 polegadas." } },
   { icon: "radio", c: "var(--blue)",
     h: { en: "Licensed ham radio operator", ja: "アマチュア無線技士", fr: "Radioamateur licencié", pt: "Radioamador licenciado" },
     p: { en: "I hold an amateur radio licence. It sits naturally next to my background in networking and hardware tinkering with Arduino and drones.", ja: "アマチュア無線の免許を持っています。ネットワークの経験や、Arduino・ドローンでのハードウェアいじりと自然につながる趣味です。", fr: "Je suis titulaire d’une licence de radioamateur, dans le prolongement naturel de mon parcours réseau et de mes bricolages matériels avec Arduino et les drones.", pt: "Tenho licença de radioamador, algo que combina com minha experiência em redes e com meus projetos de hardware com Arduino e drones." } },
   { icon: "math", c: "var(--amber)",
     h: { en: "Studying mathematics", ja: "数学を学習中", fr: "J’étudie les mathématiques", pt: "Estudo matemática" },
-    p: { en: "Since September 2024 I have been an undergraduate at the Open University, working toward a BSc (Honours) in Mathematics. It shows up in my cryptography, simulation and graph projects.", ja: "2024 年 9 月から Open University の学部生として、数学の理学士（優等）を目指しています。暗号、シミュレーション、グラフのプロジェクトにも生きています。", fr: "Depuis septembre 2024, je suis étudiant de licence à l’Open University et prépare un BSc (Honours) en mathématiques. On le retrouve dans mes projets de cryptographie, de simulation et de graphes.", pt: "Desde setembro de 2024 sou aluno de graduação na Open University, cursando um BSc (Honours) em Matemática. Isso aparece nos meus projetos de criptografia, simulação e grafos." } },
+    p: { en: "Undergraduate at the Open University since September 2024, working toward a BSc (Honours) in Mathematics: 180 credits done, now taking pure mathematics and stochastic dynamics. My MST210 simulations are on GitHub.", ja: "2024 年 9 月から Open University の学部生として数学の理学士（優等）を目指しています。180 単位を取得し、現在は純粋数学と確率力学を履修中。MST210 のシミュレーションは GitHub で公開しています。", fr: "Étudiant à l’Open University depuis septembre 2024, je prépare un BSc (Honours) en mathématiques : 180 crédits validés, et en ce moment mathématiques pures et dynamique stochastique. Mes simulations du module MST210 sont sur GitHub.", pt: "Aluno de graduação na Open University desde setembro de 2024, cursando um BSc (Honours) em Matemática: 180 créditos concluídos e, agora, matemática pura e dinâmica estocástica. Minhas simulações da disciplina MST210 estão no GitHub." } },
   { icon: "run", c: "var(--green)",
     h: { en: "Half-marathon podium", ja: "ハーフマラソンで 2 位", fr: "Podium en semi-marathon", pt: "Pódio na meia maratona" },
     p: { en: "Second place, with a medal, in a half marathon in Makuhari, Chiba.", ja: "千葉・海浜幕張のハーフマラソンで 2 位に入賞し、メダルを獲得。", fr: "Deuxième place et médaille dans un semi-marathon à Makuhari, dans la préfecture de Chiba.", pt: "Segundo lugar, com medalha, numa meia maratona em Makuhari, Chiba." } }

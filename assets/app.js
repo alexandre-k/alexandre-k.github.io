@@ -183,6 +183,9 @@
         <span class="yr">${esc(e.start.slice(0, 4))}</span>
         <h3>${esc(tx(e.deg))}</h3>
         <p>${esc(e.org)} · ${span(e)}</p>
+        ${e.credits ? `<div class="mods"><p class="cred"><span class="bar"><i style="width:${e.credits / 3.6}%"></i></span>${esc(t("cv.credits").replace("{n}", e.credits))}</p>
+          <p><b>${esc(t("cv.enrolled"))}</b> ${e.enrolled.map(m => `<span class="mod">${esc(m[0])} · ${esc(m[1])}</span>`).join("")}</p>
+          <p><b>${esc(t("cv.done"))}</b> ${e.done.map(m => `<span class="mod">${esc(m[0])} · ${esc(m[1])}</span>`).join("")}</p></div>` : ""}
       </li>`).join("");
     document.getElementById("spoken").innerHTML = S.spoken.map((l, i) => `<li style="--c:${JOBC[i % 4]}">
         <b>${esc(tx(l.n))}</b><span>${esc(tx(l.l))}</span><div class="bar" role="img" aria-label="${l.lvl}/5"><i style="width:${l.lvl * 20}%"></i></div>

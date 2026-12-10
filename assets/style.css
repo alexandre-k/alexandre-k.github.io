@@ -197,6 +197,13 @@ p{margin:0 0 1em}
 .bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--rule);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:5px;background:var(--c)}
 
+.mods{margin-top:10px;display:grid;gap:8px}
+.mods p{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mods b{font-size:13px;color:var(--ink);margin-right:4px}
+.mod{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid var(--rule)}
+.cred{font-size:14px}
+.cred .bar{display:block;width:100%;height:8px;--c:var(--amber);margin-bottom:2px}
+
 /* About photo */
 .me{display:flex;align-items:center;gap:22px;margin-bottom:24px}
 .me h2{margin:0}
