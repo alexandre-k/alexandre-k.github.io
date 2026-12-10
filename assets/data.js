@@ -225,9 +225,9 @@ window.SITE.education = [
 ];
 
 window.SITE.spoken = [
-  { n: { en: "French", ja: "フランス語", fr: "Français", pt: "Francês" }, lvl: 5, l: { en: "Native", ja: "母語", fr: "Langue maternelle", pt: "Nativo" } },
   { n: { en: "English", ja: "英語", fr: "Anglais", pt: "Inglês" }, lvl: 4, l: { en: "Professional", ja: "ビジネス", fr: "Professionnel", pt: "Profissional" } },
   { n: { en: "Japanese", ja: "日本語", fr: "Japonais", pt: "Japonês" }, lvl: 4, l: { en: "Professional", ja: "ビジネス", fr: "Professionnel", pt: "Profissional" } },
+  { n: { en: "French", ja: "フランス語", fr: "Français", pt: "Francês" }, lvl: 5, l: { en: "Native", ja: "母語", fr: "Langue maternelle", pt: "Nativo" } },
   { n: { en: "Brazilian Portuguese", ja: "ブラジル・ポルトガル語", fr: "Portugais brésilien", pt: "Português brasileiro" }, lvl: 1, l: { en: "Beginner", ja: "初級", fr: "Débutant", pt: "Iniciante" } }
 ];
 
