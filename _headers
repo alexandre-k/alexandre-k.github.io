@@ -1,0 +1,20 @@
+# Cloudflare Pages headers. Other sites and tools read the agent files, so they allow any
+# origin. The runtime's sandbox worker runs model-written code with no network access.
+# The action bridge (bridge/) loads in other sites' hidden frames: send it no
+# X-Frame-Options or frame-ancestors policy.
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/portfolio.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/llms.txt
+  Access-Control-Allow-Origin: *
+/.well-known/nsdeploy.json
+  Access-Control-Allow-Origin: *
+/.well-known/nsdeploy-agent.json
+  Access-Control-Allow-Origin: *
+/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'

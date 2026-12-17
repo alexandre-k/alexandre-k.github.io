@@ -1,0 +1,83 @@
+{
+  "brand": "Alexandre Krispin's assistant",
+  "networks": [
+    {
+      "name": "portfolio",
+      "front_man": "portfolio_guide",
+      "hocon": "./portfolio.network.json",
+      "description": "Ask about Alexandre Krispin's projects, experience, hackathons and skills, see matching projects on the page, and write to him from your own email app.",
+      "tags": [
+        "agentified-website",
+        "portfolio",
+        "software-engineer"
+      ],
+      "sample_queries": [
+        "Which of Alexandre's projects are written in Rust?",
+        "What did he build for hackathons, and did any of them win?",
+        "Show me his Bitcoin and cryptography projects on the page.",
+        "Is he available for freelance work, and which languages does he work in?",
+        "I'd like to ask him about a backend role. Can you help me write to him?",
+        "Can you book a call with him for next Tuesday?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site's own agent and actions only. Other agentic sites may call this network's public reads through its bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "portfolio",
+    "front_man": "portfolio_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0a5cff"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "portfolio",
+        "front_man": "portfolio_guide",
+        "aliases": [
+          "portfolio",
+          "portfolio_guide"
+        ],
+        "url": "portfolio"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_profile",
+      "list_projects",
+      "get_project",
+      "show_projects",
+      "draft_email"
+    ]
+  }
+}

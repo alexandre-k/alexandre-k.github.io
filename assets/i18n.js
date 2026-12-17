@@ -1,6 +1,10 @@
 /* Interface strings. English is the default and the fallback. */
 window.I18N = {
   en: {
+    "nav.ask": "Ask",
+    "ask.title": "Ask about my work",
+    "ask.lede": "An assistant that answers from this site: my projects, experience, hackathons and skills. It can also open a message to me in your own email app.",
+    "ask.note": "It runs in your browser with the AI provider and key you choose in the settings below. Your messages and this page's data go to that provider. You confirm anything that leaves the page before it happens.",
     "meta.title": "Alexandre Krispin · Software engineer in Tokyo",
     "meta.desc": "Portfolio of Alexandre Krispin, a Tokyo-based software engineer: Python by trade, now building in Rust, across secure infrastructure, Bitcoin and AI apps.",
     "nav.cv": "Experience",
@@ -40,6 +44,10 @@ window.I18N = {
     "foot.note": "Built by hand with HTML, CSS and a little JavaScript. No trackers."
   },
   ja: {
+    "nav.ask": "質問する",
+    "ask.title": "私の仕事について質問する",
+    "ask.lede": "このサイトの情報をもとに、プロジェクト、職歴、ハッカソン、スキルについて答えるアシスタントです。あなたのメールアプリで私宛てのメッセージを開くこともできます。",
+    "ask.note": "下の設定で選んだ AI プロバイダーとキーを使い、あなたのブラウザで動きます。メッセージとこのページのデータはそのプロバイダーに送られます。ページの外に出る操作は、実行前に必ず確認します。",
     "meta.title": "Alexandre Krispin · 東京のソフトウェアエンジニア",
     "meta.desc": "東京のソフトウェアエンジニア Alexandre Krispin のポートフォリオ。Python を軸に、いまは Rust でセキュアなインフラ、ビットコイン、AI アプリを開発。",
     "nav.cv": "経歴",
@@ -79,6 +87,10 @@ window.I18N = {
     "foot.note": "HTML・CSS と少しの JavaScript で手作り。トラッカーなし。"
   },
   fr: {
+    "nav.ask": "Demander",
+    "ask.title": "Posez vos questions sur mon travail",
+    "ask.lede": "Un assistant qui répond à partir de ce site : mes projets, mon parcours, mes hackathons et mes compétences. Il peut aussi ouvrir un message pour moi dans votre propre application de messagerie.",
+    "ask.note": "Il fonctionne dans votre navigateur avec le fournisseur d’IA et la clé que vous choisissez dans les réglages ci-dessous. Vos messages et les données de cette page sont envoyés à ce fournisseur. Vous confirmez tout ce qui quitte la page avant que cela se produise.",
     "meta.title": "Alexandre Krispin · Ingénieur logiciel à Tokyo",
     "meta.desc": "Portfolio d’Alexandre Krispin, ingénieur logiciel à Tokyo : développeur Python de métier, aujourd’hui en Rust, entre infrastructure sécurisée, Bitcoin et IA.",
     "nav.cv": "Parcours",
@@ -118,6 +130,10 @@ window.I18N = {
     "foot.note": "Fait main en HTML, CSS et un peu de JavaScript. Aucun traceur."
   },
   pt: {
+    "nav.ask": "Perguntar",
+    "ask.title": "Pergunte sobre o meu trabalho",
+    "ask.lede": "Um assistente que responde com base neste site: meus projetos, experiência, hackathons e habilidades. Ele também pode abrir uma mensagem para mim no seu próprio app de e-mail.",
+    "ask.note": "Ele roda no seu navegador com o provedor de IA e a chave que você escolher nas configurações abaixo. Suas mensagens e os dados desta página vão para esse provedor. Você confirma tudo o que sai da página antes que aconteça.",
     "meta.title": "Alexandre Krispin · Engenheiro de software em Tóquio",
     "meta.desc": "Portfólio de Alexandre Krispin, engenheiro de software em Tóquio: desenvolvedor Python de formação, agora em Rust, com infraestrutura segura, Bitcoin e IA.",
     "nav.cv": "Experiência",
