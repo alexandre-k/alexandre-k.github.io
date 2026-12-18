@@ -71,10 +71,13 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 
 The site follows the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) MVP spec. The "Ask" section runs an agent network in the visitor's browser, with the AI provider, model and key the visitor chooses in **⚙ AI model settings**. The site pays for no model calls and keeps no keys. The assistant sends the visitor's messages, and the page data it reads, to that provider.
 
-`assets/ai-providers.js` adds three things to the panel without editing `runtime/`, which the weekly runtime update replaces:
+`assets/ai-providers.js` adds these to the panel without editing `runtime/`, which the weekly runtime update replaces:
 
 - **Packetwraith:** Alexandre's own gateway at `https://llm.packetwraith.site/v1`. **Connect with Packetwraith** opens the wallet at `pay.packetwraith.site`, where the visitor approves a key for this site (the `portfolio` app in homelab-gitops' `apps/billing/configmap.yaml`). A pasted key that starts with `bk_` works too. New setups use `openrouter/free`.
 - **Model picker:** lists every model the gateway offers the visitor's key, and every free OpenRouter model (from OpenRouter's public list, so no key is needed). Picking one fills in the Model field.
+- **Model switch:** picking a model from the list uses it from the next message, with no Save and start and no reload, when the key and provider are the ones already in use. The "In use" line and the saved setup follow. With a new key or provider, picking a model presses Save and start.
+- **Simpler panel:** the model picker sits right under the "In use" line, and the "Saved setup" list is hidden. The panel still saves the one setup a visitor uses The Connect button of the provider in use reads "✓ Connected with …" and still works, to get a new key.
+- **Free-model fallback:** free OpenRouter models are often busy and answer HTTP 429. For a chat request to OpenRouter with a free model, the site adds `openrouter/free` as a fallback in the request's `models` list, so OpenRouter answers with another free model that supports tool calls. Paid models and other providers are sent unchanged.
 - **Otari sign-in:** Otari's reply now names `https://api.otari.ai` as its sender, and the copied runtime expects `https://otari.ai`. The site accepts both before the runtime checks it. Remove this once agentic-web accepts the new address.
 
 | Agent | What it does | Site actions |

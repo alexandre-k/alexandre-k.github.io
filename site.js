@@ -4,7 +4,7 @@
 // reviewDetails() below uses the page's own read-only email check. Import the page script
 // by the URL index.html loads it from, so both share one page.
 import { App } from "./assets/app.js";
-import { ModelPicker, OtariIssuer, PacketwraithProvider } from "./assets/ai-providers.js";
+import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "./assets/ai-providers.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -48,6 +48,8 @@ export class AssistantMount {
       // (assets/ai-providers.js), without editing the copied runtime.
       const { API_KEY_PROVIDERS } = await import("./runtime/ui.js");
       PacketwraithProvider.register(API_KEY_PROVIDERS);
+      // A busy free OpenRouter model falls back to another free one instead of failing.
+      FreeModelFallback.install(window);
       // Otari's sign-in reply now names https://api.otari.ai as its sender. boot() checks
       // it when it finishes a sign-in, so accept it first.
       const { OtariConnect } = await import("./runtime/otari-connect.js");
@@ -58,7 +60,22 @@ export class AssistantMount {
       });
       const mount = document.querySelector("#agent-app");
       PacketwraithProvider.mountButton(mount);
-      ModelPicker.mount(mount);
+      // A model picked from the list is used from the next message, without Save and start.
+      const byok = await import("./runtime/byok.js");
+      const models = await import("./runtime/model.js");
+      const { InUseLine } = await import("./runtime/in-use-line.js");
+      const modelSwitch = new ModelSwitch(booted.engine, mount, {
+        ...byok,
+        normalizeModelName: models.normalizeModelName,
+        effectiveModel: models.effectiveModel,
+        InUseLine,
+        API_KEY_PROVIDERS,
+      });
+      ModelPicker.mount(mount, window, modelSwitch.apply.bind(modelSwitch));
+      SettingsLayout.arrange(mount);
+      // The provider in use reads "Connected with ..." rather than "Connect with ...".
+      ConnectedLabel.mark(mount, booted.engine,
+        InUseLine.providerLabel(booted.engine.top?.llm?.baseUrl || "", API_KEY_PROVIDERS, false));
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;

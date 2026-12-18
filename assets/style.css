@@ -469,3 +469,6 @@ button.btn{font:inherit;font-weight:500;letter-spacing:.02em;color:var(--ink);cu
   .legend .lc{display:inline;color:var(--mute);font-weight:400}
   .legend .lx{display:block;grid-column:2;color:var(--mute);font-size:14px;text-decoration:none}
 }
+
+/* The Connect button of the provider in use (ConnectedLabel in ai-providers.js). */
+#agent-app button.pw-connected{background:transparent;color:var(--ns-primary);border:1px solid var(--ns-primary)}

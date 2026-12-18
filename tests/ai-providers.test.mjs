@@ -2,7 +2,10 @@
 // Run: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ModelPicker, OtariIssuer, PacketwraithProvider } from "../assets/ai-providers.js";
+import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "../assets/ai-providers.js";
+import { InUseLine } from "../runtime/in-use-line.js";
+import { effectiveModel, normalizeModelName } from "../runtime/model.js";
+import { API_KEY_PROVIDERS } from "../runtime/ui.js";
 
 const OPENROUTER_LIST = {
   data: [
@@ -277,4 +280,148 @@ test("Connect with Packetwraith fills in the wallet's key and saves the setup", 
   assert.equal(keyInput, 1);
   assert.equal(saved, 1);
   assert.equal(messageHandlers.length, 0);
+});
+
+test("a free OpenRouter model gets the free router as its fallback", () => {
+  const body = (model, extra = {}) => JSON.stringify({ model, messages: [{ role: "user", content: "hi" }], stream: true, ...extra });
+  const busy = JSON.parse(FreeModelFallback.withFallback(body("google/gemma-4-31b-it:free")));
+  assert.deepEqual(busy.models, ["google/gemma-4-31b-it:free", "openrouter/free"]);
+  assert.equal(busy.model, "google/gemma-4-31b-it:free");
+  assert.equal(busy.stream, true);
+  // A paid model, the free router itself and a request that lists its own models stay as they are.
+  for (const text of [body("openai/gpt-5.5"), body("openrouter/free"), body("x/y:free", { models: ["x/y:free"] }), "not json"]) {
+    assert.equal(FreeModelFallback.withFallback(text), text);
+  }
+});
+
+test("the fallback changes only chat requests to OpenRouter", async () => {
+  const sent = [];
+  const win = { fetch: async (input, init) => { sent.push([input, init]); return { ok: true }; } };
+  const wrapped = FreeModelFallback.install(win);
+  assert.equal(FreeModelFallback.install(win), wrapped, "install() wrapped fetch twice.");
+  const body = JSON.stringify({ model: "nvidia/nemotron:free", messages: [] });
+  await win.fetch("https://openrouter.ai/api/v1/chat/completions", { method: "POST", body, headers: { Authorization: "Bearer k" } });
+  await win.fetch("https://llm.packetwraith.site/v1/chat/completions", { method: "POST", body });
+  await win.fetch("https://openrouter.ai/api/v1/models", { method: "GET" });
+  assert.deepEqual(JSON.parse(sent[0][1].body).models, ["nvidia/nemotron:free", "openrouter/free"]);
+  assert.deepEqual(sent[0][1].headers, { Authorization: "Bearer k" });
+  assert.equal(sent[1][1].body, body);
+  assert.deepEqual(sent[2], ["https://openrouter.ai/api/v1/models", { method: "GET" }]);
+});
+
+/**
+ * Build a ModelSwitch over a fake engine and panel, with stand-ins for the runtime's
+ * storage functions that record what they save.
+ *
+ * :param form: The key and Provider URL in the form.
+ * :return: {modelSwitch, engine, els, saved}
+ */
+function fakeSwitch(form) {
+  const { root, els } = fakePanel(fakeFetch({}));
+  els["#ns-in-use"] = new FakeElement("#ns-in-use");
+  els["#ns-key"].value = form.key;
+  els["#ns-router"].value = form.router;
+  const engine = {
+    byokKey: "sk-or-v1-0000000000004abf",
+    modelOverride: "google/gemma-4-31b-it:free",
+    publisherFundedLLM: false,
+    top: { llm: { baseUrl: "https://openrouter.ai/api/v1" } },
+  };
+  const saved = { tab: [], profiles: [] };
+  const selected = { id: "p1", name: "OpenRouter", key: engine.byokKey, router: "https://openrouter.ai/api/v1", model: engine.modelOverride };
+  const modelSwitch = new ModelSwitch(engine, root, {
+    saveTabByokSetup: (setup) => saved.tab.push(setup),
+    upsertByokProfile: (profile, options) => saved.profiles.push([profile, options]),
+    getSelectedByokProfile: () => selected,
+    portableByokRouter: (router) => router,
+    guessByokProfileName: () => "OpenRouter",
+    resolveByokRouter: (router) => router,
+    normalizeModelName,
+    effectiveModel,
+    InUseLine,
+    API_KEY_PROVIDERS,
+  });
+  return { modelSwitch, engine, els, saved };
+}
+
+test("picking a model with the same key and provider uses it at once", () => {
+  const { modelSwitch, engine, els, saved } = fakeSwitch({ key: "sk-or-v1-0000000000004abf", router: "https://openrouter.ai/api/v1/" });
+  let pressed = 0;
+  els["#ns-apply"].addEventListener("click", () => pressed++);
+  assert.equal(modelSwitch.apply("nvidia/nemotron-3.5-lightning:free"), "applied");
+  assert.equal(engine.modelOverride, "nvidia/nemotron-3.5-lightning:free");
+  assert.equal(pressed, 0, "It reloaded the page through Save and start.");
+  assert.deepEqual(saved.tab, [{ key: "sk-or-v1-0000000000004abf", router: "https://openrouter.ai/api/v1/", model: "nvidia/nemotron-3.5-lightning:free" }]);
+  assert.equal(saved.profiles[0][0].id, "p1");
+  assert.equal(saved.profiles[0][0].model, "nvidia/nemotron-3.5-lightning:free");
+  assert.deepEqual(saved.profiles[0][1], { select: true });
+  assert.match(els["#ns-in-use"].textContent, /^In use: OpenRouter · nvidia\/nemotron-3\.5-lightning:free · key ending …4abf$/);
+});
+
+test("picking a model with a new key saves the setup through Save and start", () => {
+  const { modelSwitch, engine, els, saved } = fakeSwitch({ key: "bk_new", router: PacketwraithProvider.ROUTER });
+  let pressed = 0;
+  els["#ns-apply"].addEventListener("click", () => pressed++);
+  assert.equal(modelSwitch.apply("openrouter/free"), "saving");
+  assert.equal(pressed, 1);
+  assert.equal(engine.modelOverride, "google/gemma-4-31b-it:free");
+  assert.deepEqual(saved, { tab: [], profiles: [] });
+  // With no key yet, nothing happens.
+  els["#ns-key"].value = "";
+  assert.equal(modelSwitch.apply("openrouter/free"), "unchanged");
+  assert.equal(pressed, 1);
+});
+
+test("the picker hands each pick to the switch and says it applies at once", async () => {
+  const { root, els, win } = fakePanel(fakeFetch(OPENROUTER_LIST));
+  els["#ns-router"].value = "https://openrouter.ai/api/v1";
+  const picks = [];
+  const refresh = ModelPicker.mount(root, win, (model) => picks.push(model));
+  await refresh();
+  const box = els[".ns-start-actions"].inserted[0][1];
+  assert.match(box.children[1].textContent, /used from your next message/);
+  const select = box.children[0].children[1];
+  select.value = "google/gemma-4-31b-it:free";
+  select.dispatchEvent({ type: "change" });
+  assert.deepEqual(picks, ["google/gemma-4-31b-it:free"]);
+  assert.equal(els["#ns-model"].value, "google/gemma-4-31b-it:free");
+});
+
+test("the panel shows the model first and hides the saved-setup list", () => {
+  const label = { style: {} };
+  const profile = { closest: (selector) => (selector === "label" ? label : null) };
+  const moved = [];
+  const inUse = { after: (node) => moved.push(node) };
+  const picker = {};
+  const root = {
+    querySelector: (selector) => ({ "#ns-profile": profile, "#ns-in-use": inUse, ".pw-model-picker": picker })[selector] || null,
+  };
+  SettingsLayout.arrange(root);
+  assert.equal(label.style.display, "none");
+  assert.deepEqual(moved, [picker]);
+  // A panel without those parts is left alone.
+  SettingsLayout.arrange({ querySelector: () => null });
+});
+
+test("the provider in use reads Connected with, and the others Connect with", () => {
+  const buttons = {};
+  for (const selector of Object.keys(ConnectedLabel.BUTTONS)) {
+    const names = new Set();
+    buttons[selector] = { textContent: "", title: "", classList: { toggle: (name, on) => (on ? names.add(name) : names.delete(name)), has: (name) => names.has(name) } };
+  }
+  const root = { querySelector: (selector) => buttons[selector] || null };
+  const engine = { byokKey: "sk-or-v1-0000000000004abf" };
+  const label = InUseLine.providerLabel("https://openrouter.ai/api/v1", API_KEY_PROVIDERS, false);
+  assert.equal(ConnectedLabel.mark(root, engine, label), "OpenRouter");
+  assert.equal(buttons["#ns-connect-openrouter"].textContent, "✓ Connected with OpenRouter");
+  assert.ok(buttons["#ns-connect-openrouter"].classList.has("pw-connected"));
+  assert.equal(buttons["#ns-connect-otari"].textContent, "Connect with Otari");
+  assert.equal(buttons["#pw-connect"].textContent, "Connect with Packetwraith");
+  // Otari EU counts as Otari.
+  assert.equal(ConnectedLabel.mark(root, engine, "Otari EU"), "Otari");
+  assert.equal(buttons["#ns-connect-openrouter"].textContent, "Connect with OpenRouter");
+  assert.ok(!buttons["#ns-connect-openrouter"].classList.has("pw-connected"));
+  // No key means nothing is connected, and a missing button is skipped.
+  assert.equal(ConnectedLabel.mark(root, { byokKey: "" }, "OpenRouter"), "");
+  assert.equal(ConnectedLabel.mark({ querySelector: () => null }, engine, "OpenRouter"), "");
 });
