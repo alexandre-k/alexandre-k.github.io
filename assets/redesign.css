@@ -82,44 +82,58 @@
   #agent-app { min-height: 420px; }
 }
 
-/* Hero globe */
+/* Hero globe — open field, particles can leave the sphere */
 .globe-stage {
   display: grid;
   place-items: center;
   position: relative;
-  min-height: 340px;
+  min-height: 420px;
   width: 100%;
   user-select: none;
+  overflow: visible;
 }
 #globe-canvas {
-  width: min(380px, 78vw);
+  width: min(460px, 92vw);
   aspect-ratio: 1;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  position: relative;
+}
+#globe-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 18%;
   border-radius: 50%;
-  overflow: hidden;
-  background: radial-gradient(circle at 40% 35%, #12151c 0%, #0a0b10 70%);
-  box-shadow:
-    0 0 0 1px rgba(255,158,74,.12),
-    0 0 60px -10px rgba(255,158,74,.15),
-    inset 0 0 40px rgba(0,0,0,.4);
+  background: radial-gradient(circle at 40% 35%, #12151c 0%, #0a0b10 55%, transparent 72%);
+  box-shadow: 0 0 80px -12px rgba(255, 158, 74, 0.22);
+  pointer-events: none;
+  z-index: 0;
 }
 #globe-canvas canvas {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100% !important;
   height: 100% !important;
   cursor: grab;
+  background: transparent;
 }
 #globe-canvas canvas:active { cursor: grabbing; }
 .globe-caption {
-  margin: 14px 0 0;
+  margin: 4px 0 0;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: .05em;
   text-transform: uppercase;
   color: var(--mute);
   text-align: center;
+  position: relative;
+  z-index: 2;
 }
 @media (max-width: 1000px) {
-  .globe-stage { min-height: 280px; margin-top: 8px; }
-  #globe-canvas { width: min(300px, 72vw); }
+  .globe-stage { min-height: 340px; margin-top: 8px; }
+  #globe-canvas { width: min(360px, 88vw); }
 }
 .orb-stage, .map { display: none !important; }
