@@ -82,7 +82,7 @@
   #agent-app { min-height: 420px; }
 }
 
-/* Hero Earth swarm — soft radial field, no square crop, no solid core */
+/* Hero Earth swarm — soft radial field, dark grey */
 .hero {
   overflow: visible;
 }
@@ -113,7 +113,7 @@
   position: absolute;
   inset: 12%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, rgba(255,158,74,0.06) 0%, transparent 62%);
+  background: radial-gradient(circle at 50% 48%, rgba(30,34,40,0.4) 0%, transparent 65%);
   pointer-events: none;
   z-index: 0;
 }
