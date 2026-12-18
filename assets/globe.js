@@ -2,8 +2,8 @@
  * Hero particle Earth — robust Three.js globe with visitor arcs to Tokyo k3s.
  * Mounts into #globe-canvas. Exposes window.updateVisitors(data).
  */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const SERVER = { lat: 35.6762, lon: 139.6503, label: 'Tokyo k3s' };
 const R = 1.0;
