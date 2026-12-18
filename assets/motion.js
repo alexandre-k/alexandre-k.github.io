@@ -24,7 +24,7 @@
     if (parent) parent.classList.add('reveal-stagger');
   });
 
-  ['#list', '#hack', '#beyond-list', '#jobs', '#edu'].forEach((sel) => {
+  ['#list', '#hack', '#beyond-list', '#jobs', '#edu', '#featured'].forEach((sel) => {
     const el = document.querySelector(sel);
     if (el) el.classList.add('reveal-stagger');
   });
