@@ -1,6 +1,5 @@
 /**
- * Hero Earth particle swarm (no solid core) + visitor arcs to Tokyo k3s.
- * Soft radial CSS mask handles edge falloff — continents stay readable.
+ * Hero Earth particle swarm — dark grey land, orange visitor arcs to Tokyo.
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -33,7 +32,7 @@ if (!mount) {
 } else {
   boot(mount).catch((err) => {
     console.error('[globe] boot failed', err);
-    mount.innerHTML = '<p style="color:#ff9e4a;font:12px system-ui;text-align:center;padding:2rem">Globe failed to load</p>';
+    mount.innerHTML = '<p style="color:#ff6a00;font:12px system-ui;text-align:center;padding:2rem">Globe failed to load</p>';
   });
 }
 
@@ -47,11 +46,12 @@ function latLonToVec3(lat, lon, radius = R) {
   );
 }
 
-function colorForLat(lat, t = Math.random()) {
-  const warm = 0.4 + 0.4 * (1 - Math.abs(lat) / 90) + t * 0.2;
-  const c = new THREE.Color(0xffffff);
-  c.lerp(new THREE.Color(0xff9e4a), 0.35 + warm * 0.4);
-  c.lerp(new THREE.Color(0xd96b27), warm * 0.2);
+function colorForLat(lat, lon = 0, t = Math.random()) {
+  // Dark grey → cool silver; Japan region slightly brighter so it reads
+  const inJapan = lat > 24 && lat < 46 && lon > 122 && lon < 150;
+  const base = inJapan ? 0.72 : 0.38 + t * 0.22;
+  const c = new THREE.Color(base, base * 1.02, base * 1.06);
+  if (inJapan) c.lerp(new THREE.Color(0xb8c0c8), 0.25);
   return c;
 }
 
@@ -62,7 +62,7 @@ function isLand(lat, lon) {
   if (lat > -35 && lat < 38 && lon > -18 && lon < 52) return Math.random() > 0.45;
   if (lat > 0 && lat < 75 && lon > 40 && lon < 150) return Math.random() > 0.35;
   if (lat > -45 && lat < -10 && lon > 112 && lon < 155) return Math.random() > 0.4;
-  if (lat > 24 && lat < 46 && lon > 122 && lon < 146) return Math.random() > 0.2;
+  if (lat > 24 && lat < 46 && lon > 122 && lon < 150) return Math.random() > 0.08; // denser Japan
   if (lat > -47 && lat < -34 && lon > 166 && lon < 179) return Math.random() > 0.5;
   if (lat > 60 && lat < 84 && lon > -60 && lon < -20) return Math.random() > 0.35;
   return false;
@@ -81,7 +81,7 @@ function buildLandParticles() {
     if (!isLand(lat, lon)) continue;
     const v = latLonToVec3(lat, lon, R * (1 + Math.random() * 0.006));
     positions.push(v.x, v.y, v.z);
-    const c = colorForLat(lat);
+    const c = colorForLat(lat, lon);
     colors.push(c.r, c.g, c.b);
     placed++;
   }
@@ -90,7 +90,7 @@ function buildLandParticles() {
     const lon = (Math.random() * 360) - 180;
     const v = latLonToVec3(lat, lon, R * 0.995);
     positions.push(v.x, v.y, v.z);
-    colors.push(0.15, 0.18, 0.22);
+    colors.push(0.08, 0.09, 0.1);
   }
   return { positions, colors };
 }
@@ -132,7 +132,7 @@ async function tryTopoLand() {
         if (!pointInRing(lon, lat, ring)) continue;
         const v = latLonToVec3(lat, lon, R * (1 + Math.random() * 0.005));
         positions.push(v.x, v.y, v.z);
-        const c = colorForLat(lat);
+        const c = colorForLat(lat, lon);
         colors.push(c.r, c.g, c.b);
       }
     }
@@ -152,7 +152,7 @@ async function tryTopoLand() {
       const lon = (Math.random() * 360) - 180;
       const v = latLonToVec3(lat, lon, R * 0.995);
       positions.push(v.x, v.y, v.z);
-      colors.push(0.12, 0.15, 0.2);
+      colors.push(0.07, 0.08, 0.09);
     }
     return { positions, colors };
   } catch (e) {
@@ -197,13 +197,12 @@ async function boot(mount) {
   const globe = new THREE.Group();
   scene.add(globe);
 
-  // No solid core — faint depth cue only
   globe.add(new THREE.Mesh(
     new THREE.SphereGeometry(R * 1.1, 32, 32),
     new THREE.MeshBasicMaterial({
-      color: 0x1a3048,
+      color: 0x0a0c10,
       transparent: true,
-      opacity: 0.05,
+      opacity: 0.08,
       side: THREE.BackSide,
       depthWrite: false,
     })
@@ -254,7 +253,8 @@ async function boot(mount) {
     haloPos[i * 3] = haloBase[i * 3];
     haloPos[i * 3 + 1] = haloBase[i * 3 + 1];
     haloPos[i * 3 + 2] = haloBase[i * 3 + 2];
-    const c = new THREE.Color(0xffffff).lerp(new THREE.Color(0xff9e4a), Math.random());
+    const g = 0.25 + Math.random() * 0.35;
+    const c = new THREE.Color(g, g * 1.02, g * 1.05);
     haloCol[i * 3] = c.r; haloCol[i * 3 + 1] = c.g; haloCol[i * 3 + 2] = c.b;
     haloPhase[i] = Math.random() * Math.PI * 2;
     haloSpeed[i] = 0.3 + Math.random() * 1.4;
@@ -265,7 +265,7 @@ async function boot(mount) {
     geo.setAttribute('position', new THREE.BufferAttribute(haloPos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(haloCol, 3));
     const p = new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.022, vertexColors: true, transparent: true, opacity: 0.45,
+      size: 0.022, vertexColors: true, transparent: true, opacity: 0.4,
       blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     scene.add(p);
@@ -277,7 +277,7 @@ async function boot(mount) {
   const serverPos = latLonToVec3(SERVER.lat, SERVER.lon, R);
 
   const beaconMat = new THREE.MeshBasicMaterial({
-    color: 0xff9e4a, transparent: true, opacity: 1, depthWrite: false,
+    color: 0xff6a00, transparent: true, opacity: 1, depthWrite: false,
   });
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), beaconMat);
   beacon.position.copy(serverPos.clone().multiplyScalar(1.025));
@@ -286,7 +286,7 @@ async function boot(mount) {
   const beaconRing = new THREE.Mesh(
     new THREE.RingGeometry(0.04, 0.07, 32),
     new THREE.MeshBasicMaterial({
-      color: 0xff9e4a, transparent: true, opacity: 0.55,
+      color: 0xff6a00, transparent: true, opacity: 0.7,
       side: THREE.DoubleSide, depthWrite: false,
     })
   );
@@ -310,7 +310,7 @@ async function boot(mount) {
   function buildArcs(visitors) {
     clearArcs();
     const lineMat = new THREE.LineBasicMaterial({
-      color: 0xff9e4a, transparent: true, opacity: 0.45, depthWrite: false,
+      color: 0xff6a00, transparent: true, opacity: 0.75, depthWrite: false,
     });
     for (const v of visitors) {
       const from = latLonToVec3(v.lat, v.lon, R);
@@ -321,14 +321,14 @@ async function boot(mount) {
       ));
       const ping = new THREE.Mesh(
         new THREE.SphereGeometry(0.014, 8, 8),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0xc8cdd2, transparent: true, opacity: 0.9, depthWrite: false })
       );
       ping.position.copy(from.clone().multiplyScalar(1.02));
       arcsGroup.add(ping);
       pings.push(ping);
       const pulse = new THREE.Mesh(
         new THREE.SphereGeometry(0.016, 8, 8),
-        new THREE.MeshBasicMaterial({ color: 0xffc078, transparent: true, opacity: 1, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0xff8c1a, transparent: true, opacity: 1, depthWrite: false })
       );
       arcsGroup.add(pulse);
       pulses.push({ mesh: pulse, curve, t: Math.random(), speed: 0.1 + Math.random() * 0.1 });
@@ -439,7 +439,7 @@ async function boot(mount) {
     beacon.scale.setScalar(s);
     beaconMat.opacity = 0.75 + 0.25 * Math.sin(t * 3);
     beaconRing.scale.setScalar(1 + 0.3 * (0.5 + 0.5 * Math.sin(t * 2.2)));
-    beaconRing.material.opacity = 0.3 + 0.3 * (0.5 + 0.5 * Math.sin(t * 2.2));
+    beaconRing.material.opacity = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.2));
 
     for (const p of pulses) {
       p.t += p.speed * dt;
