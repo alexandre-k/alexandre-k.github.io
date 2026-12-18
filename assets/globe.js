@@ -1,5 +1,5 @@
 /**
- * Hero particle Earth — particles oscillate outside the core sphere.
+ * Hero particle swarm (no solid core) + visitor arcs to Tokyo k3s.
  * Mounts into #globe-canvas. Exposes window.updateVisitors(data).
  */
 import * as THREE from 'three';
@@ -184,7 +184,7 @@ async function boot(mount) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
-  camera.position.set(0, 0.15, 2.9);
+  camera.position.set(0, 0.12, 3.0);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -197,34 +197,17 @@ async function boot(mount) {
   const globe = new THREE.Group();
   scene.add(globe);
 
+  // Pure particle swarm — no solid core
   globe.add(new THREE.Mesh(
-    new THREE.SphereGeometry(R * 0.97, 48, 48),
-    new THREE.MeshBasicMaterial({ color: 0x07090e, transparent: true, opacity: 0.55 })
-  ));
-
-  globe.add(new THREE.Mesh(
-    new THREE.SphereGeometry(R * 1.06, 48, 48),
+    new THREE.SphereGeometry(R * 1.1, 32, 32),
     new THREE.MeshBasicMaterial({
-      color: 0x3a6090,
+      color: 0x1a3048,
       transparent: true,
-      opacity: 0.18,
+      opacity: 0.05,
       side: THREE.BackSide,
       depthWrite: false,
     })
   ));
-
-  {
-    const wire = new THREE.Mesh(
-      new THREE.SphereGeometry(R * 1.002, 32, 24),
-      new THREE.MeshBasicMaterial({
-        color: 0xff9e4a,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.12,
-      })
-    );
-    globe.add(wire);
-  }
 
   const land = await tryTopoLand();
   const landBase = new Float32Array(land.positions);
@@ -243,7 +226,7 @@ async function boot(mount) {
     geo.setAttribute('position', new THREE.BufferAttribute(landPos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(landCol, 3));
     landPts = new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.024,
+      size: 0.03,
       vertexColors: true,
       transparent: true,
       opacity: 0.95,
@@ -254,7 +237,7 @@ async function boot(mount) {
     globe.add(landPts);
   }
 
-  const haloN = 800;
+  const haloN = 1200;
   const haloBase = new Float32Array(haloN * 3);
   const haloPos = new Float32Array(haloN * 3);
   const haloCol = new Float32Array(haloN * 3);
@@ -262,7 +245,7 @@ async function boot(mount) {
   const haloSpeed = new Float32Array(haloN);
   const haloRadius = new Float32Array(haloN);
   for (let i = 0; i < haloN; i++) {
-    const r = R * (1.15 + Math.random() * 1.35);
+    const r = R * (0.85 + Math.random() * 2.0);
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
     haloBase[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -416,9 +399,9 @@ async function boot(mount) {
         _t2.crossVectors(_n, _t1);
         const ph = landPhase[i];
         const sp = landSpeed[i];
-        const breathe = 1 + 0.06 * Math.sin(t * sp + ph) + 0.03 * Math.sin(t * sp * 0.37 + ph * 2.1);
-        const d1 = 0.04 * Math.sin(t * sp * 0.7 + ph * 1.3);
-        const d2 = 0.04 * Math.cos(t * sp * 0.9 + ph * 0.8);
+        const breathe = 1 + 0.16 * Math.sin(t * sp + ph) + 0.1 * Math.sin(t * sp * 0.37 + ph * 2.1);
+        const d1 = 0.1 * Math.sin(t * sp * 0.7 + ph * 1.3);
+        const d2 = 0.1 * Math.cos(t * sp * 0.9 + ph * 0.8);
         landPos[i3]     = (_n.x * len * breathe) + _t1.x * d1 + _t2.x * d2;
         landPos[i3 + 1] = (_n.y * len * breathe) + _t1.y * d1 + _t2.y * d2;
         landPos[i3 + 2] = (_n.z * len * breathe) + _t1.z * d1 + _t2.z * d2;
@@ -429,19 +412,19 @@ async function boot(mount) {
       }
       landPts.geometry.attributes.position.needsUpdate = true;
       landPts.geometry.attributes.color.needsUpdate = true;
-      landPts.material.size = 0.02 + 0.008 * (0.5 + 0.5 * Math.sin(t * 1.2));
+      landPts.material.size = 0.024 + 0.014 * (0.5 + 0.5 * Math.sin(t * 1.2));
 
       for (let i = 0; i < haloN; i++) {
         const i3 = i * 3;
         const ph = haloPhase[i];
         const sp = haloSpeed[i];
         const ang = t * sp * 0.35 + ph;
-        const r = haloRadius[i] * (1 + 0.12 * Math.sin(t * sp + ph) + 0.06 * Math.sin(t * sp * 0.5 + ph * 1.7));
+        const r = haloRadius[i] * (1 + 0.25 * Math.sin(t * sp + ph) + 0.12 * Math.sin(t * sp * 0.5 + ph * 1.7));
         const x0 = haloBase[i3], y0 = haloBase[i3 + 1], z0 = haloBase[i3 + 2];
         const cos = Math.cos(ang * 0.15), sin = Math.sin(ang * 0.15);
         let x = x0 * cos - z0 * sin;
         let z = x0 * sin + z0 * cos;
-        let y = y0 + 0.1 * Math.sin(t * sp * 0.8 + ph);
+        let y = y0 + 0.2 * Math.sin(t * sp * 0.8 + ph);
         const scale = r / (Math.hypot(x, y, z) || 1);
         haloPos[i3] = x * scale;
         haloPos[i3 + 1] = y * scale;
