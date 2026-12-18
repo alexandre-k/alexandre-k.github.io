@@ -518,6 +518,50 @@ export class SettingsLayout {
 }
 
 /**
+ * Says which provider the chat is connected to on its Connect button.
+ *
+ * Once a visitor has connected, the runtime still offers "Connect with OpenRouter", which
+ * reads as if nothing happened. The button of the provider the chat uses now reads
+ * "Connected with OpenRouter" instead. It still works, to get a new key.
+ */
+export class ConnectedLabel {
+  /**
+   * Each Connect button, by its id, with the provider name it connects.
+   */
+  static BUTTONS = {
+    "#ns-connect-openrouter": "OpenRouter",
+    "#ns-connect-otari": "Otari",
+    "#pw-connect": "Packetwraith",
+  };
+
+  /**
+   * Relabel the button of the provider in use, and put back the others.
+   *
+   * :param root: The assistant's mount element.
+   * :param engine: The runtime's engine.
+   * :param providerName: The name of the provider the chat calls, from the "In use"
+   *   line's providerLabel(), or "" when no key is in use.
+   * :return: The name of the provider marked connected, or "".
+   */
+  static mark(root, engine, providerName) {
+    const key = String(engine?.byokKey || "");
+    const inUse = key && key !== "demo" ? String(providerName || "") : "";
+    let marked = "";
+    for (const [selector, name] of Object.entries(ConnectedLabel.BUTTONS)) {
+      const button = root.querySelector(selector);
+      if (!button) continue;
+      // "Otari EU" is still Otari.
+      const connected = !!inUse && (inUse === name || inUse.startsWith(`${name} `));
+      button.textContent = connected ? `✓ Connected with ${name}` : `Connect with ${name}`;
+      button.title = connected ? `This chat uses your ${name} key. Select it to connect again with a new key.` : "";
+      button.classList?.toggle("pw-connected", connected);
+      if (connected) marked = name;
+    }
+    return marked;
+  }
+}
+
+/**
  * Lets a busy free OpenRouter model fall back to another free model.
  *
  * Free models on OpenRouter share small limits with every other user, so one is often

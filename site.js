@@ -4,7 +4,7 @@
 // reviewDetails() below uses the page's own read-only email check. Import the page script
 // by the URL index.html loads it from, so both share one page.
 import { App } from "./assets/app.js";
-import { FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "./assets/ai-providers.js";
+import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "./assets/ai-providers.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -73,6 +73,9 @@ export class AssistantMount {
       });
       ModelPicker.mount(mount, window, modelSwitch.apply.bind(modelSwitch));
       SettingsLayout.arrange(mount);
+      // The provider in use reads "Connected with ..." rather than "Connect with ...".
+      ConnectedLabel.mark(mount, booted.engine,
+        InUseLine.providerLabel(booted.engine.top?.llm?.baseUrl || "", API_KEY_PROVIDERS, false));
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;

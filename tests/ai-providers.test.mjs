@@ -2,7 +2,7 @@
 // Run: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "../assets/ai-providers.js";
+import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "../assets/ai-providers.js";
 import { InUseLine } from "../runtime/in-use-line.js";
 import { effectiveModel, normalizeModelName } from "../runtime/model.js";
 import { API_KEY_PROVIDERS } from "../runtime/ui.js";
@@ -401,4 +401,27 @@ test("the panel shows the model first and hides the saved-setup list", () => {
   assert.deepEqual(moved, [picker]);
   // A panel without those parts is left alone.
   SettingsLayout.arrange({ querySelector: () => null });
+});
+
+test("the provider in use reads Connected with, and the others Connect with", () => {
+  const buttons = {};
+  for (const selector of Object.keys(ConnectedLabel.BUTTONS)) {
+    const names = new Set();
+    buttons[selector] = { textContent: "", title: "", classList: { toggle: (name, on) => (on ? names.add(name) : names.delete(name)), has: (name) => names.has(name) } };
+  }
+  const root = { querySelector: (selector) => buttons[selector] || null };
+  const engine = { byokKey: "sk-or-v1-0000000000004abf" };
+  const label = InUseLine.providerLabel("https://openrouter.ai/api/v1", API_KEY_PROVIDERS, false);
+  assert.equal(ConnectedLabel.mark(root, engine, label), "OpenRouter");
+  assert.equal(buttons["#ns-connect-openrouter"].textContent, "✓ Connected with OpenRouter");
+  assert.ok(buttons["#ns-connect-openrouter"].classList.has("pw-connected"));
+  assert.equal(buttons["#ns-connect-otari"].textContent, "Connect with Otari");
+  assert.equal(buttons["#pw-connect"].textContent, "Connect with Packetwraith");
+  // Otari EU counts as Otari.
+  assert.equal(ConnectedLabel.mark(root, engine, "Otari EU"), "Otari");
+  assert.equal(buttons["#ns-connect-openrouter"].textContent, "Connect with OpenRouter");
+  assert.ok(!buttons["#ns-connect-openrouter"].classList.has("pw-connected"));
+  // No key means nothing is connected, and a missing button is skipped.
+  assert.equal(ConnectedLabel.mark(root, { byokKey: "" }, "OpenRouter"), "");
+  assert.equal(ConnectedLabel.mark({ querySelector: () => null }, engine, "OpenRouter"), "");
 });
