@@ -70,12 +70,14 @@
 <main id="main">
   <section class="hero band" id="top">
     <div class="hero-text">
+      <p class="avail"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.avail">Open to engineering roles and freelance · Tokyo or remote</span></p>
       <h1>Alexandre<br>Krispin</h1>
       <p class="role" data-i18n="hero.role">Software engineer in Tokyo</p>
       <p class="lede" data-i18n="hero.lede">Python developer by trade, now building in Rust. I make secure, self-hosted systems and ship AI and Bitcoin products end to end, from the kernel sandbox to the phone in your hand.</p>
       <div class="cta">
         <a class="btn primary" href="#work" data-i18n="hero.cta1">See my work</a>
-        <a class="btn" href="https://github.com/alexandre-k" rel="me noopener" target="_blank" data-i18n="hero.cta2">GitHub profile</a>
+        <a class="btn" href="#contact" data-i18n="hero.cta2">Get in touch</a>
+        <button type="button" class="btn ghost" id="print-hero" data-i18n="hero.cta3">Résumé (PDF)</button>
       </div>
       <dl class="stats" id="stats"></dl>
     </div>
@@ -121,7 +123,7 @@
     <div class="wrap">
       <h2 data-i18n="hack.title">Thirteen hackathons, one award, and still building</h2>
       <p class="sub" data-i18n="hack.lede">I use hackathons to learn a new platform fast and ship something real under a deadline.</p>
-      <ol class="line" id="hack"></ol>
+      <ol class="hgroups" id="hack"></ol>
     </div>
   </section>
 
@@ -138,6 +140,7 @@
       </div>
       <p class="count" id="count" aria-live="polite"></p>
       <ul class="repos" id="list"></ul>
+      <button type="button" class="btn small more" id="more" aria-controls="list" hidden></button>
     </div>
   </section>
 

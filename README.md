@@ -8,11 +8,11 @@ The site uses the "Skytower" theme: clean, bright and futuristic, with white gla
 
 | Section | Content |
 |---|---|
-| Hero | Name, intro, key figures and the project map |
-| Selected work | Six featured open-source projects |
+| Hero | Availability, name, intro, contact and résumé buttons, key figures and the project map (on phones, a list of the four lines) |
+| Selected work | One lead project with its commands, then four more, each with a one-line summary |
 | Experience | Jobs from 2015 to 2026, education (including the Open University BSc Mathematics modules) and spoken languages |
-| Hackathons | All Devpost hackathons, with the projects and awards |
-| Repositories | Every original public repository, filterable by line and searchable |
+| Hackathons | All Devpost hackathons, grouped under "Now" and by year, with the projects and awards |
+| Repositories | Every original public repository, newest eight first with "Show all", filterable by line and searchable |
 | About | Portrait, background and toolbox |
 | Beyond the keyboard | FPV drones, OpenStreetMap mapping, ham radio, mathematics and running |
 | Ask | An assistant that answers from the site's data and can open a message to Alexandre in the visitor's email app |
@@ -57,8 +57,8 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 
 | To change | Edit in `assets/data.js` |
 |---|---|
-| A repository | `repos`. Set `featured: true` to show it in "Selected work". `line` sets its colour: `infra`, `ai`, `btc` or `apps`. |
-| A hackathon | `hackathons`, newest first. Use `prize` for an award and `status: "open"` for one in progress. |
+| A repository | `repos`. Set `featured: true` to show it in "Selected work", with `name` (display name) and `why` (one line on why it matters). `lead: true` puts it first, with the commands in `cmds`. `line` sets its colour: `infra`, `ai`, `btc` or `apps`. |
+| A hackathon | `hackathons`, newest first. Give each a `year`. Use `prize` for an award, and `status: "open"` or `"judging"` to list it under "Now". |
 | A job | `experience`, newest first |
 | A degree or module | `education`. The Open University entry lists `done` and `enrolled` modules and `credits`. |
 | A spoken language | `spoken`. `lvl` goes from 1 to 5. |

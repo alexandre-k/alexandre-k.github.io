@@ -78,8 +78,11 @@ export class App {
     }).join("");
     const hub = `<g class="hub"><rect x="298" y="198" width="44" height="44" rx="22"/><text x="362" y="206">${esc(t("map.hub"))}</text></g>`;
     metro.innerHTML = `<title>${esc(t("map.title"))}</title>${lines}${st}${hub}`;
-    document.getElementById("legend").innerHTML = Object.values(S.lines)
-      .map(l => `<li style="--c:${l.color}"><i></i>${esc(tx(l.name))}</li>`).join("");
+    document.getElementById("legend").innerHTML = Object.entries(S.lines).map(([k, l]) => {
+      const n = S.repos.filter(r => r.line === k).length;
+      const names = MAP.stations.filter(s => byId[s.id] && byId[s.id].line === k).map(s => s.l);
+      return `<li style="--c:${l.color}"><i></i><span class="ln">${esc(tx(l.name))}<span class="lc"> · ${esc(t("map.count").replace("{n}", n))}</span></span><a class="lx" href="#repos" data-line="${k}">${esc(names.join(" · "))}</a></li>`;
+    }).join("");
   };
 
   /* ---------- Stats ---------- */
@@ -98,22 +101,30 @@ export class App {
     if (r.devpost) out.push(`<a href="${esc(r.devpost)}" target="_blank" rel="noopener">${esc(t("card.devpost"))}</a>`);
     return out.join("");
   };
+  /* The lead project first, then the rest in data order. */
   const drawFeatured = () => {
-    document.getElementById("featured").innerHTML = S.repos.filter(r => r.featured).map(r => {
+    const feat = S.repos.filter(r => r.featured).sort((a, b) => (b.lead ? 1 : 0) - (a.lead ? 1 : 0));
+    document.getElementById("featured").innerHTML = feat.map(r => {
       const L = S.lines[r.line];
-      return `<article class="card" id="p-${esc(r.id)}" style="--c:${L.color}">
+      const term = r.lead && r.cmds ? `<figure class="term" aria-label="${esc(t("work.cmds"))}"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <pre>${r.cmds.map(([c, note]) => `<span class="cm"># ${esc(note)}</span>\n<span class="pr">$</span> ${esc(c)}`).join("\n\n")}</pre>
+        <figcaption>${esc(t("work.cmds"))}</figcaption></figure>` : "";
+      return `<article class="card${r.lead ? " lead" : ""}" id="p-${esc(r.id)}" style="--c:${L.color}">
+        <div class="card-copy">
         <div class="kicker"><span class="dot"></span>${esc(tx(L.name))}</div>
-        <h3><a href="${repoUrl(r)}" target="_blank" rel="noopener">${esc(r.id)}</a></h3>
+        <h3><a href="${repoUrl(r)}" target="_blank" rel="noopener">${esc(r.name || r.id)}</a></h3>
+        ${r.why ? `<p class="why">${esc(tx(r.why))}</p>` : ""}
         <p>${esc(tx(r.d))}</p>
         <ul class="tags">${r.tags.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
         <div class="links">${links(r)}</div>
+        </div>${term}
       </article>`;
     }).join("");
   };
 
   /* ---------- Hackathons ---------- */
   const drawHack = () => {
-    document.getElementById("hack").innerHTML = S.hackathons.map(h => {
+    const row = h => {
       const r = h.repo && byId[h.repo];
       const color = r ? S.lines[r.line].color : "var(--rule)";
       const status = h.prize ? `<span class="pill prize">★ ${esc(tx(h.prize))}</span>`
@@ -126,15 +137,28 @@ export class App {
         pj = `<p>${esc(t("hack.project"))}: ${name}${r ? ` · <a href="${repoUrl(r)}" target="_blank" rel="noopener">${esc(t("hack.code"))}</a>` : ""}</p>`;
       } else if (!h.status) pj = `<p>${esc(t("hack.joined"))}</p>`;
       return `<li class="hk${h.prize ? " win" : ""}" style="--hl:${color}">
-        <span class="yr">${h.year ? esc(h.year) : ""}</span>
         <h3><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.name)}</a></h3>
         <div class="pj">${pj}${status}</div>
       </li>`;
-    }).join("");
+    };
+    /* Open and judging entries go under "Now", the rest under their year, newest first. */
+    const groups = [];
+    for (const h of S.hackathons) {
+      const key = h.status === "open" || h.status === "judging" ? "now" : String(h.year || "");
+      let g = groups.find(x => x.key === key);
+      if (!g) groups.push(g = { key, items: [] });
+      g.items.push(h);
+    }
+    document.getElementById("hack").innerHTML = groups.map(g => `<li class="hgroup">
+        <h3 class="hy">${esc(g.key === "now" ? t("hack.now") : g.key)}</h3>
+        <ol class="line">${g.items.map(row).join("")}</ol>
+      </li>`).join("");
   };
 
   /* ---------- Repository index ---------- */
-  let filter = "all", shown = 0;
+  let filter = "all", shown = 0, showAll = false;
+  const FIRST = 8;
+  const more = document.getElementById("more");
   const q = document.getElementById("q");
   const drawChips = () => {
     const opts = [["all", t("repos.all"), "var(--ink)"], ...Object.entries(S.lines).map(([k, l]) => [k, tx(l.name), l.color])];
@@ -142,10 +166,15 @@ export class App {
       `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === filter}" style="--c:${c}">${k === "all" ? "" : '<span class="dot"></span>'}${esc(name)}</button>`).join("");
   };
   const drawList = () => {
-    const rows = S.repos
+    const all = S.repos
       .filter(r => Portfolio.matches(r, filter, q.value, tx))
       .sort(Portfolio.byNewest);
-    document.getElementById("count").textContent = t("repos.count").replace("{n}", rows.length);
+    const cut = !showAll && filter === "all" && !q.value.trim() && all.length > FIRST;
+    const rows = cut ? all.slice(0, FIRST) : all;
+    more.hidden = !(filter === "all" && !q.value.trim() && all.length > FIRST);
+    more.textContent = t(cut ? "repos.more" : "repos.less").replace("{n}", cut ? all.length : FIRST);
+    more.setAttribute("aria-expanded", String(!cut));
+    document.getElementById("count").textContent = t("repos.count").replace("{n}", all.length);
     document.getElementById("list").innerHTML = rows.length ? rows.map(r => {
       const L = S.lines[r.line];
       return `<li class="repo" id="r-${esc(r.id)}" style="--c:${L.color}">
@@ -174,6 +203,11 @@ export class App {
     showProjects({ line: b.dataset.f });
   });
   q.addEventListener("input", () => showProjects({ line: filter }));
+  more.addEventListener("click", () => { showAll = !showAll; drawList(); });
+  /* On phones the legend stands in for the map: a line's stations open its repositories. */
+  document.getElementById("legend").addEventListener("click", e => {
+    const a = e.target.closest("[data-line]"); if (a) showProjects({ line: a.dataset.line, query: "" });
+  });
 
   /* ---------- Skills ---------- */
   const SKILLS = Portfolio.SKILLS;
@@ -224,6 +258,7 @@ export class App {
   };
   const pr = document.getElementById("print");
   pr.addEventListener("click", () => { try { window.print(); } catch (e) {} });
+  document.getElementById("print-hero").addEventListener("click", () => { try { window.print(); } catch (e) {} });
 
   /* Contact email, assembled at runtime to keep it away from simple scrapers. */
   const mail = document.getElementById("mail");
