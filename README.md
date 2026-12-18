@@ -9,7 +9,7 @@ The site uses the "Skytower" theme: clean, bright and futuristic, with white gla
 | Section | Content |
 |---|---|
 | Hero | Availability, name, intro, contact and résumé buttons, key figures and the project map (on phones, a list of the four lines) |
-| Selected work | One lead project with its commands, then four more, each with a one-line summary |
+| Selected work | The projects online now (on packetwraith.site), one numbered card each: a picture, a one-line summary, what was built, tags, and links to the site and the code |
 | Experience | Jobs from 2015 to 2026, education (including the Open University BSc Mathematics modules) and spoken languages |
 | Hackathons | All Devpost hackathons, grouped under "Now" and by year, with the projects and awards |
 | Repositories | Every original public repository, newest eight first with "Show all", filterable by line and searchable |
@@ -59,7 +59,8 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 
 | To change | Edit in `assets/data.js` |
 |---|---|
-| A repository | `repos`. Set `featured: true` to show it in "Selected work", with `name` (display name) and `why` (one line on why it matters). `lead: true` puts it first, with the commands in `cmds`. `line` sets its colour: `infra`, `ai`, `btc` or `apps`. |
+| A project online now | `live`, in the order "Selected work" shows them: `name`, `url`, `code`, `img` (a picture under `assets/shots/`, 1200×750), `kind` (the line above the title), `d` (summary), `built` (what was built, one line each), `tags`, and `credit` for software made by others. Set `repo` to a `repos` id to tie the card to that repository, and mark that repository `featured: true`, so the map and the assistant link to the card. Only list sites that are online. |
+| A repository | `repos`. `name` is a display name and `why` one line on why it matters. `line` sets its colour: `infra`, `ai`, `btc` or `apps`. |
 | A hackathon | `hackathons`, newest first. Give each a `year`. Use `prize` for an award, and `status: "open"` or `"judging"` to list it under "Now". |
 | A job | `experience`, newest first |
 | A degree or module | `education`. The Open University entry lists `done` and `enrolled` modules and `credits`. |

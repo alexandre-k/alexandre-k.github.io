@@ -1041,6 +1041,9 @@ class AgentifiedSiteTest {
     assert.deepEqual(profile.hackathons.filter(h => h.status === "award").map(h => h.name), ["HelloSign Go Paperless Hackathon"]);
     assert.equal(profile.languages.find(l => l.language === "French").level, "Native");
     assert.equal(profile.skills.length, 5);
+    assert.deepEqual(profile.liveProjects.map(p => p.name), window.SITE.live.map(p => p.name));
+    assert.ok(profile.liveProjects.every(p => new URL(p.url).host.endsWith("packetwraith.site")));
+    assert.match(profile.liveProjects.find(p => p.name === "Liana in the browser").credit, /Wizardsardine/);
     assert.equal(profile.contact.email, "career.21ero@simplelogin.com");
     assert.equal(profile.contact.linkedin, window.SITE.links.linkedin);
     assert.equal(profile.contact.page, `${BASE}/#contact`);
@@ -1096,7 +1099,9 @@ class AgentifiedSiteTest {
     assert.equal(signer.onThisSite, `${BASE}/#r-share-document-signatures`);
     const box = (await AgentifiedSiteTest.readTool("get_project", { id: "box" })).project;
     assert.equal(box.hackathon, undefined);
-    assert.equal(box.onThisSite, `${BASE}/#p-box`);
+    assert.equal(box.onThisSite, `${BASE}/#r-box`);
+    const trail = (await AgentifiedSiteTest.readTool("get_project", { id: "trailgraph" })).project;
+    assert.equal(trail.onThisSite, `${BASE}/#p-trailgraph`);
     assert.deepEqual(document.snapshot(), page, "get_project changed the page.");
     await assert.rejects(AgentifiedSiteTest.readTool("get_project", { id: "altera-news" }), /Invalid arguments/);
   }

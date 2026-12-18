@@ -412,23 +412,24 @@ button.btn{font:inherit;font-weight:500;letter-spacing:.02em;color:var(--ink);cu
 .btn.ghost{background:none;border-color:transparent}
 .btn.ghost:hover{border-color:var(--rule)}
 
-/* Selected work: one lead project across the row, then two columns */
-.feat{grid-template-columns:repeat(2,minmax(0,1fr))}
-.card-copy{display:flex;flex-direction:column;gap:12px;flex:1}
-.card .why{color:var(--ink);font-size:17px;font-weight:500;line-height:1.45;flex:none}
-.card.lead{grid-column:1/-1;flex-direction:row;align-items:center;gap:40px;padding:36px}
-.card.lead .card-copy{flex:1 1 0}
-.card.lead h3{font-size:clamp(28px,3vw,36px)}
-.card.lead .why{font-size:19px}
-.term{margin:0;flex:1 1 0;min-width:0;background:#141b22;color:#c9d4de;border-radius:14px;padding:16px 22px 18px;font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.term-bar{display:flex;gap:6px;margin-bottom:12px}
-.term-bar i{width:10px;height:10px;border-radius:50%;background:var(--red)}
-.term-bar i:nth-child(2){background:var(--amber)}
-.term-bar i:nth-child(3){background:var(--green)}
-.term pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
-.term .cm{color:#8593a1}
-.term .pr{color:#7fd3ea}
-.term figcaption{margin-top:14px;font:12px var(--sans);color:#8593a1}
+/* Selected work: one numbered card per live site, its copy beside a picture of it */
+.work-list{list-style:none;margin:0;padding:0;display:grid;gap:24px}
+.card.work{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"num copy shot";gap:0 28px;align-items:start;padding:32px}
+.work .num{grid-area:num;font:300 28px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:var(--c)}
+.work-copy{grid-area:copy;display:flex;flex-direction:column;gap:12px;min-width:0}
+.work h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;font-size:clamp(24px,2.4vw,30px);line-height:1.2}
+.work .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px;border:1px solid var(--rule);color:var(--mute)}
+.work .live i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.card.work .why{color:var(--ink);font-size:17px;font-weight:500;line-height:1.45;flex:none}
+.built{margin:0;padding-left:20px;color:var(--mute);font-size:15px;display:grid;gap:6px}
+.built li::marker{color:var(--c)}
+.card.work .credit{flex:none;font-size:14px;padding:10px 14px;border-left:3px solid var(--c);background:var(--bg2);border-radius:0 8px 8px 0}
+.credit a{color:var(--ink)}
+.work .links{flex-wrap:wrap;row-gap:6px}
+.shot{grid-area:shot;display:block;border-radius:12px;overflow:hidden;border:1px solid var(--rule);background:var(--bg2);line-height:0}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform .3s ease}
+.shot:hover img{transform:scale(1.02)}
+@media (prefers-reduced-motion:reduce){.shot img{transition:none}.shot:hover img{transform:none}}
 
 /* Hackathons: one group per year, "Now" first */
 .hgroups{list-style:none;margin:0;padding:0;max-width:1080px}
@@ -452,13 +453,14 @@ button.btn{font:inherit;font-weight:500;letter-spacing:.02em;color:var(--ink);cu
   .top-in{flex-wrap:wrap;row-gap:2px}
   .nav{display:flex;order:3;flex:1 0 100%;margin:0 -12px;padding:0 0 2px}
   .nav a{padding:8px 12px;font-size:14px}
-  .card.lead{flex-direction:column;align-items:stretch;gap:24px;padding:24px}
+  .card.work{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"num shot" "num copy";gap:20px 16px;padding:24px}
 }
 @media (max-width:760px){
   .hgroup{grid-template-columns:minmax(0,1fr);gap:14px}
 }
 @media (max-width:600px){
   .feat{grid-template-columns:minmax(0,1fr)}
+  .card.work{grid-template-columns:minmax(0,1fr);grid-template-areas:"num" "shot" "copy";gap:14px;padding:20px}
   /* On a phone the map is too small to label, so the legend becomes a list of the lines */
   .map svg,:root .map::before{display:none}
   .map figcaption>span{display:block;font:300 22px/1.2 var(--display);color:var(--ink);letter-spacing:-.01em}
