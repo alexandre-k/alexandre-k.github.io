@@ -1,6 +1,6 @@
 /**
- * Hero particle swarm (no solid core) + visitor arcs to Tokyo k3s.
- * Mounts into #globe-canvas. Exposes window.updateVisitors(data).
+ * Hero Earth particle swarm (no solid core) + visitor arcs to Tokyo k3s.
+ * Soft radial CSS mask handles edge falloff — continents stay readable.
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -183,8 +183,8 @@ async function boot(mount) {
   mount.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
-  camera.position.set(0, 0.12, 3.0);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+  camera.position.set(0, 0.08, 2.75);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -197,7 +197,7 @@ async function boot(mount) {
   const globe = new THREE.Group();
   scene.add(globe);
 
-  // Pure particle swarm — no solid core
+  // No solid core — faint depth cue only
   globe.add(new THREE.Mesh(
     new THREE.SphereGeometry(R * 1.1, 32, 32),
     new THREE.MeshBasicMaterial({
@@ -245,7 +245,7 @@ async function boot(mount) {
   const haloSpeed = new Float32Array(haloN);
   const haloRadius = new Float32Array(haloN);
   for (let i = 0; i < haloN; i++) {
-    const r = R * (0.85 + Math.random() * 2.0);
+    const r = R * (1.05 + Math.random() * 0.95);
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
     haloBase[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -399,9 +399,9 @@ async function boot(mount) {
         _t2.crossVectors(_n, _t1);
         const ph = landPhase[i];
         const sp = landSpeed[i];
-        const breathe = 1 + 0.16 * Math.sin(t * sp + ph) + 0.1 * Math.sin(t * sp * 0.37 + ph * 2.1);
-        const d1 = 0.1 * Math.sin(t * sp * 0.7 + ph * 1.3);
-        const d2 = 0.1 * Math.cos(t * sp * 0.9 + ph * 0.8);
+        const breathe = 1 + 0.09 * Math.sin(t * sp + ph) + 0.05 * Math.sin(t * sp * 0.37 + ph * 2.1);
+        const d1 = 0.05 * Math.sin(t * sp * 0.7 + ph * 1.3);
+        const d2 = 0.05 * Math.cos(t * sp * 0.9 + ph * 0.8);
         landPos[i3]     = (_n.x * len * breathe) + _t1.x * d1 + _t2.x * d2;
         landPos[i3 + 1] = (_n.y * len * breathe) + _t1.y * d1 + _t2.y * d2;
         landPos[i3 + 2] = (_n.z * len * breathe) + _t1.z * d1 + _t2.z * d2;
@@ -419,12 +419,12 @@ async function boot(mount) {
         const ph = haloPhase[i];
         const sp = haloSpeed[i];
         const ang = t * sp * 0.35 + ph;
-        const r = haloRadius[i] * (1 + 0.25 * Math.sin(t * sp + ph) + 0.12 * Math.sin(t * sp * 0.5 + ph * 1.7));
+        const r = haloRadius[i] * (1 + 0.14 * Math.sin(t * sp + ph) + 0.08 * Math.sin(t * sp * 0.5 + ph * 1.7));
         const x0 = haloBase[i3], y0 = haloBase[i3 + 1], z0 = haloBase[i3 + 2];
         const cos = Math.cos(ang * 0.15), sin = Math.sin(ang * 0.15);
         let x = x0 * cos - z0 * sin;
         let z = x0 * sin + z0 * cos;
-        let y = y0 + 0.2 * Math.sin(t * sp * 0.8 + ph);
+        let y = y0 + 0.1 * Math.sin(t * sp * 0.8 + ph);
         const scale = r / (Math.hypot(x, y, z) || 1);
         haloPos[i3] = x * scale;
         haloPos[i3 + 1] = y * scale;
