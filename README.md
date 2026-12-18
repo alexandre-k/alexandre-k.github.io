@@ -50,6 +50,7 @@ It also includes:
 | `runtime/` | The browser runtime, copied unchanged from [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) `skills/agentify-website/runtime` (Apache 2.0) |
 | `tests/` | Node tests for the network, the actions and the dialog. Not deployed |
 | `.github/workflows/update-agent-runtime.yml`, `.github/scripts/update-agent-runtime.sh`, `.github/agent-runtime-version` | The weekly runtime update check (see "Runtime updates") |
+| `assets/version.js` | Shows the deployed commit and date at the top of the page, from the `version.json` the Cloudflare deploy writes. Select it to check GitHub for a newer commit |
 | `_headers` | Cloudflare Pages headers for the agent files |
 
 ## Editing content

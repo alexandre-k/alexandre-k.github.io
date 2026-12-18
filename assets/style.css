@@ -472,3 +472,11 @@ button.btn{font:inherit;font-weight:500;letter-spacing:.02em;color:var(--ink);cu
 
 /* The Connect button of the provider in use (ConnectedLabel in ai-providers.js). */
 #agent-app button.pw-connected{background:transparent;color:var(--ns-primary);border:1px solid var(--ns-primary)}
+
+/* The deployed version in the header (assets/version.js). */
+.ver{flex:none;font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);background:none;border:1px solid var(--rule);border-radius:999px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+.ver:hover{color:var(--ink)}
+.ver[data-state=latest]{color:var(--green);border-color:currentColor}
+.ver[data-state=behind]{color:light-dark(#9a6700,var(--amber));border-color:currentColor}
+@media (max-width:760px){.ver{font-size:10px;padding:3px 6px}}
+@media print{.ver{display:none!important}}
