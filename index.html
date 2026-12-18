@@ -6,16 +6,7 @@
 <title>Alexandre Krispin · Software engineer in Tokyo</title>
 <meta name="description" content="Portfolio of Alexandre Krispin, a Tokyo-based software engineer Python by trade, now building in Rust, across secure infrastructure, Bitcoin and AI apps.">
 <meta name="theme-color" content="#f6f8fa">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Alexandre Krispin · Software engineer in Tokyo">
-<meta property="og:description" content="Python by trade, now Rust, across secure infrastructure, Bitcoin and AI apps. Projects, hackathons and open source.">
-<meta property="og:url" content="https://alexandre-k.github.io/">
 <link rel="canonical" href="https://alexandre-k.github.io/">
-<link rel="alternate" hreflang="en" href="https://alexandre-k.github.io/?lang=en">
-<link rel="alternate" hreflang="ja" href="https://alexandre-k.github.io/?lang=ja">
-<link rel="alternate" hreflang="fr" href="https://alexandre-k.github.io/?lang=fr">
-<link rel="alternate" hreflang="pt-BR" href="https://alexandre-k.github.io/?lang=pt">
-<link rel="alternate" hreflang="x-default" href="https://alexandre-k.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +25,6 @@
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-
 <header class="top">
   <div class="top-in">
     <a class="brand" href="#top" aria-label="Alexandre Krispin">
@@ -65,7 +55,6 @@
     </div>
   </div>
 </header>
-
 <main id="main">
   <section class="hero band" id="top">
     <div class="hero-text">
@@ -84,20 +73,18 @@
       <div class="orb-wrap">
         <div class="orb-glow"></div>
         <div class="orb-core">
-          <div class="orb-ring orb-ring-1"></div>
-          <div class="orb-ring orb-ring-2"></div>
-          <div class="orb-ring orb-ring-3"></div>
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
           <div class="orb-ball"></div>
         </div>
         <div class="orb-particles">
-          <span></span><span></span><span></span><span></span>
-          <span></span><span></span><span></span><span></span>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
       </div>
-      <p class="orb-label">Thinking systems</p>
+      <p class="orb-caption">Thinking systems</p>
     </div>
   </section>
-
   <section class="band" id="work">
     <div class="wrap">
       <h2 data-i18n="work.title">Selected work</h2>
@@ -105,7 +92,6 @@
       <ol class="work-list" id="featured"></ol>
     </div>
   </section>
-
   <section class="band alt" id="experience">
     <div class="wrap">
       <div class="head-row">
@@ -129,7 +115,6 @@
       </div>
     </div>
   </section>
-
   <section class="band" id="hackathons">
     <div class="wrap">
       <h2 data-i18n="hack.title">Thirteen hackathons, one award, and still building</h2>
@@ -137,7 +122,6 @@
       <ol class="hgroups" id="hack"></ol>
     </div>
   </section>
-
   <section class="band alt" id="repos">
     <div class="wrap">
       <h2 data-i18n="repos.title">All repositories</h2>
@@ -154,7 +138,6 @@
       <button type="button" class="btn small more" id="more" aria-controls="list" hidden></button>
     </div>
   </section>
-
   <section class="band" id="about">
     <div class="wrap about">
       <div>
@@ -172,7 +155,6 @@
       </div>
     </div>
   </section>
-
   <section class="band alt" id="beyond">
     <div class="wrap">
       <h2 data-i18n="beyond.title">Beyond the keyboard</h2>
@@ -180,17 +162,16 @@
       <div class="beyond" id="beyond-list"></div>
     </div>
   </section>
-
   <section id="assistant" class="band assistant" aria-labelledby="assistant-heading">
-    <div class="wrap">
+    <div class="wrap assistant-grid">
       <div class="assistant-intro">
-        <p class="avail"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.avail">Open to engineering roles and freelance · Tokyo or remote</span></p>
+        <p class="avail avail-sm"><span class="dot" aria-hidden="true"></span> Available for select projects</p>
         <h2 id="assistant-heading" data-i18n="ask.title">Ask about my work</h2>
-        <p class="sub" data-i18n="ask.lede">An assistant that answers from this site: my projects, experience, hackathons and skills. It can also open a message to me in your own email app.</p>
-        <p class="assistant-note" data-i18n="ask.note">It runs in your browser with the AI provider and key you choose in the settings below. Your messages and this page's data go to that provider. You confirm anything that leaves the page before it happens.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <p class="sub" data-i18n="ask.lede">Curious about a project, tech choice, or approach? Ask anything.</p>
+        <p class="assistant-note" data-i18n="ask.note">Runs in your browser with the provider and key you choose.</p>
+        <p id="assistant-status" role="status">Connecting the assistant…</p>
       </div>
-      <div id="agent-app">
+      <div id="agent-app" class="agent-panel">
         <div data-ns-slot="header"></div>
         <div class="assistant-panels">
           <div data-ns-slot="chat"></div>
@@ -200,7 +181,6 @@
       </div>
     </div>
   </section>
-
   <section class="band contact" id="contact">
     <div class="wrap">
       <h2 data-i18n="contact.title">Let’s build something together</h2>
@@ -215,11 +195,9 @@
     </div>
   </section>
 </main>
-
 <footer class="foot">
   <div class="wrap"><span>© <span id="yr">2026</span> Alexandre Krispin</span><span data-i18n="foot.note">Built by hand with HTML, CSS and a little JavaScript. No trackers.</span></div>
 </footer>
-
 <script src="assets/data.js"></script>
 <script src="assets/i18n.js"></script>
 <script type="module" src="assets/app.js"></script>
