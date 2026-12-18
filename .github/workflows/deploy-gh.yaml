@@ -2,13 +2,14 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["gh-pages"] # Make sure this matches the branch you are pushing to
+    branches: ["gh-pages"]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write   # needed to delete stale github-pages artifacts on rerun
 
 concurrency:
   group: "pages"
@@ -24,13 +25,54 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Static site only — same idea as the Cloudflare workflow.
+      # Avoid uploading .git / .github / sources that are not part of the site.
+      - name: Collect site files
+        run: |
+          mkdir dist
+          cp index.html dist/ 2>/dev/null || true
+          [ -f llms.txt ] && cp llms.txt dist/
+          [ -f _headers ] && cp _headers dist/
+          [ -f site.js ] && cp site.js dist/
+          [ -f site-actions.js ] && cp site-actions.js dist/
+          [ -f action-definitions.js ] && cp action-definitions.js dist/
+          [ -f agent-manifest.json ] && cp agent-manifest.json dist/
+          [ -f portfolio.network.json ] && cp portfolio.network.json dist/
+          [ -f links.json ] && cp links.json dist/
+          [ -f agent-mcp.json ] && cp agent-mcp.json dist/
+          for d in assets runtime bridge .well-known; do
+            [ -d "$d" ] && cp -r "$d" dist/
+          done
+          printf '{"commit":"%s","date":"%s"}\n' "$GITHUB_SHA" "$(git log -1 --format=%cI)" > dist/version.json
+          ls -la dist
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      # Re-running a failed job re-uploads and leaves 2× "github-pages" artifacts
+      # on the same run; deploy-pages then hard-fails. Clear them first.
+      - name: Remove stale github-pages artifacts from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ids=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+            --jq '.artifacts[] | select(.name=="github-pages") | .id' || true)
+          if [ -n "${ids}" ]; then
+            echo "Deleting existing github-pages artifact(s):"
+            echo "$ids"
+            for id in $ids; do
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${id}" || true
+            done
+          else
+            echo "No existing github-pages artifacts on this run."
+          fi
+
+      - name: Upload Pages artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.' # If you have a build step (e.g., Vite/React), change '.' to './dist' or './build'
+          path: dist
 
       - name: Deploy to GitHub Pages
         id: deployment
