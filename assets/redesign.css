@@ -82,15 +82,13 @@
   #agent-app { min-height: 420px; }
 }
 
-/* Hero Earth swarm — soft radial field, dark grey */
-.hero {
-  overflow: visible;
-}
+/* Hero Earth swarm */
+.hero { overflow: visible; }
 .globe-stage {
   display: grid;
   place-items: center;
   position: relative;
-  min-height: 480px;
+  min-height: 520px;
   width: 100%;
   user-select: none;
   overflow: visible;
@@ -98,15 +96,15 @@
   padding: 24px 32px 8px;
 }
 #globe-canvas {
-  width: min(520px, 96vw);
+  width: min(560px, 98vw);
   aspect-ratio: 1;
   border-radius: 0;
   overflow: visible;
   background: transparent;
   box-shadow: none;
   position: relative;
-  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 0%, #000 42%, rgba(0,0,0,.65) 58%, transparent 72%);
-  mask-image: radial-gradient(circle at 50% 48%, #000 0%, #000 42%, rgba(0,0,0,.65) 58%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 0%, #000 52%, rgba(0,0,0,.55) 68%, transparent 82%);
+  mask-image: radial-gradient(circle at 50% 48%, #000 0%, #000 52%, rgba(0,0,0,.55) 68%, transparent 82%);
 }
 #globe-canvas::before {
   content: "";
