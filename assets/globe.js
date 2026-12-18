@@ -1,5 +1,5 @@
 /**
- * Hero Earth particle swarm — dark grey land, orange arcs, zoomed-out default.
+ * Hero Earth particle swarm — dark, strong swarm, orange arcs (no destination ring).
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -48,9 +48,9 @@ function latLonToVec3(lat, lon, radius = R) {
 
 function colorForLat(lat, lon = 0, t = Math.random()) {
   const inJapan = lat > 24 && lat < 46 && lon > 122 && lon < 150;
-  const base = inJapan ? 0.72 : 0.38 + t * 0.22;
-  const c = new THREE.Color(base, base * 1.02, base * 1.06);
-  if (inJapan) c.lerp(new THREE.Color(0xb8c0c8), 0.25);
+  const base = inJapan ? 0.55 : 0.22 + t * 0.16;
+  const c = new THREE.Color(base, base * 1.03, base * 1.08);
+  if (inJapan) c.lerp(new THREE.Color(0x8a929a), 0.2);
   return c;
 }
 
@@ -89,7 +89,7 @@ function buildLandParticles() {
     const lon = (Math.random() * 360) - 180;
     const v = latLonToVec3(lat, lon, R * 0.995);
     positions.push(v.x, v.y, v.z);
-    colors.push(0.08, 0.09, 0.1);
+    colors.push(0.04, 0.045, 0.05);
   }
   return { positions, colors };
 }
@@ -151,7 +151,7 @@ async function tryTopoLand() {
       const lon = (Math.random() * 360) - 180;
       const v = latLonToVec3(lat, lon, R * 0.995);
       positions.push(v.x, v.y, v.z);
-      colors.push(0.07, 0.08, 0.09);
+      colors.push(0.035, 0.04, 0.045);
     }
     return { positions, colors };
   } catch (e) {
@@ -182,15 +182,15 @@ async function boot(mount) {
   mount.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-  camera.position.set(0, 0.12, 3.6);
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+  camera.position.set(0, 0.15, 4.2);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.minDistance = 2.8; // prevent zooming into the square crop
-  controls.maxDistance = 5.5;
+  controls.minDistance = 3.2;
+  controls.maxDistance = 6.5;
   controls.rotateSpeed = 0.5;
   controls.enableZoom = true;
 
@@ -200,9 +200,9 @@ async function boot(mount) {
   globe.add(new THREE.Mesh(
     new THREE.SphereGeometry(R * 1.1, 32, 32),
     new THREE.MeshBasicMaterial({
-      color: 0x0a0c10,
+      color: 0x050608,
       transparent: true,
-      opacity: 0.08,
+      opacity: 0.04,
       side: THREE.BackSide,
       depthWrite: false,
     })
@@ -253,7 +253,7 @@ async function boot(mount) {
     haloPos[i * 3] = haloBase[i * 3];
     haloPos[i * 3 + 1] = haloBase[i * 3 + 1];
     haloPos[i * 3 + 2] = haloBase[i * 3 + 2];
-    const g = 0.25 + Math.random() * 0.35;
+    const g = 0.12 + Math.random() * 0.22;
     const c = new THREE.Color(g, g * 1.02, g * 1.05);
     haloCol[i * 3] = c.r; haloCol[i * 3 + 1] = c.g; haloCol[i * 3 + 2] = c.b;
     haloPhase[i] = Math.random() * Math.PI * 2;
@@ -279,20 +279,9 @@ async function boot(mount) {
   const beaconMat = new THREE.MeshBasicMaterial({
     color: 0xff6a00, transparent: true, opacity: 1, depthWrite: false,
   });
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 16), beaconMat);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 12), beaconMat);
   beacon.position.copy(serverPos.clone().multiplyScalar(1.025));
   globe.add(beacon);
-
-  const beaconRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.04, 0.07, 32),
-    new THREE.MeshBasicMaterial({
-      color: 0xff6a00, transparent: true, opacity: 0.7,
-      side: THREE.DoubleSide, depthWrite: false,
-    })
-  );
-  beaconRing.position.copy(beacon.position);
-  beaconRing.lookAt(0, 0, 0);
-  globe.add(beaconRing);
 
   let pulses = [];
   let pings = [];
@@ -399,9 +388,9 @@ async function boot(mount) {
         _t2.crossVectors(_n, _t1);
         const ph = landPhase[i];
         const sp = landSpeed[i];
-        const breathe = 1 + 0.035 * Math.sin(t * sp + ph) + 0.02 * Math.sin(t * sp * 0.37 + ph * 2.1);
-        const d1 = 0.022 * Math.sin(t * sp * 0.7 + ph * 1.3);
-        const d2 = 0.022 * Math.cos(t * sp * 0.9 + ph * 0.8);
+        const breathe = 1 + 0.11 * Math.sin(t * sp + ph) + 0.07 * Math.sin(t * sp * 0.37 + ph * 2.1);
+        const d1 = 0.07 * Math.sin(t * sp * 0.7 + ph * 1.3);
+        const d2 = 0.07 * Math.cos(t * sp * 0.9 + ph * 0.8);
         landPos[i3]     = (_n.x * len * breathe) + _t1.x * d1 + _t2.x * d2;
         landPos[i3 + 1] = (_n.y * len * breathe) + _t1.y * d1 + _t2.y * d2;
         landPos[i3 + 2] = (_n.z * len * breathe) + _t1.z * d1 + _t2.z * d2;
@@ -412,19 +401,19 @@ async function boot(mount) {
       }
       landPts.geometry.attributes.position.needsUpdate = true;
       landPts.geometry.attributes.color.needsUpdate = true;
-      landPts.material.size = 0.016 + 0.006 * (0.5 + 0.5 * Math.sin(t * 1.2));
+      landPts.material.size = 0.015 + 0.01 * (0.5 + 0.5 * Math.sin(t * 1.5));
 
       for (let i = 0; i < haloN; i++) {
         const i3 = i * 3;
         const ph = haloPhase[i];
         const sp = haloSpeed[i];
         const ang = t * sp * 0.35 + ph;
-        const r = haloRadius[i] * (1 + 0.14 * Math.sin(t * sp + ph) + 0.08 * Math.sin(t * sp * 0.5 + ph * 1.7));
+        const r = haloRadius[i] * (1 + 0.22 * Math.sin(t * sp + ph) + 0.12 * Math.sin(t * sp * 0.5 + ph * 1.7));
         const x0 = haloBase[i3], y0 = haloBase[i3 + 1], z0 = haloBase[i3 + 2];
         const cos = Math.cos(ang * 0.15), sin = Math.sin(ang * 0.15);
         let x = x0 * cos - z0 * sin;
         let z = x0 * sin + z0 * cos;
-        let y = y0 + 0.1 * Math.sin(t * sp * 0.8 + ph);
+        let y = y0 + 0.16 * Math.sin(t * sp * 0.8 + ph);
         const scale = r / (Math.hypot(x, y, z) || 1);
         haloPos[i3] = x * scale;
         haloPos[i3 + 1] = y * scale;
@@ -438,8 +427,6 @@ async function boot(mount) {
     const s = 0.8 + 0.25 * Math.sin(t * 3);
     beacon.scale.setScalar(s);
     beaconMat.opacity = 0.75 + 0.25 * Math.sin(t * 3);
-    beaconRing.scale.setScalar(1 + 0.3 * (0.5 + 0.5 * Math.sin(t * 2.2)));
-    beaconRing.material.opacity = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.2));
 
     for (const p of pulses) {
       p.t += p.speed * dt;
