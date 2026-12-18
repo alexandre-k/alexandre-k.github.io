@@ -6,10 +6,15 @@
 // - Packetwraith, Alexandre's own LLM gateway (https://llm.packetwraith.site/v1), with a
 //   Connect button that gets a key from the Packetwraith wallet in a popup.
 // - A model picker that lists the models the chosen provider offers: every model of the
-//   Packetwraith gateway, and every free model of OpenRouter.
+//   Packetwraith gateway, and every free model of OpenRouter. Picking one switches the
+//   chat to it at once (ModelSwitch).
+// - A simpler panel: the model first, and no "Saved setup" choice (SettingsLayout).
+// - A free OpenRouter model that is busy falls back to another free one
+//   (FreeModelFallback), instead of failing with HTTP 429.
 //
-// site.js calls PacketwraithProvider.register() before the runtime builds the panel, and
-// ModelPicker.mount() and PacketwraithProvider.mountButton() after it.
+// site.js calls PacketwraithProvider.register() and FreeModelFallback.install() before the
+// runtime builds the panel, and ModelPicker.mount(), PacketwraithProvider.mountButton() and
+// SettingsLayout.arrange() after it.
 
 /**
  * Alexandre's LLM gateway. Its keys start with "bk_" and come from the Packetwraith
@@ -305,9 +310,11 @@ export class ModelPicker {
    *
    * :param root: The assistant's mount element.
    * :param win: The window, for tests.
+   * :param onPick: Called with the model id when the visitor picks one, so it can be
+   *   applied at once (ModelSwitch.apply). Leave it out to only fill in the Model field.
    * :return: The picker's refresh function, or null when the panel is missing.
    */
-  static mount(root, win = globalThis) {
+  static mount(root, win = globalThis, onPick = null) {
     const actions = root.querySelector(".ns-start-actions");
     const keyEl = root.querySelector("#ns-key");
     const routerEl = root.querySelector("#ns-router");
@@ -354,7 +361,9 @@ export class ModelPicker {
       select.value = models.some((model) => model.id === current) ? current : "";
       const free = ModelPicker.isOpenRouter(router) ? "free " : "";
       const provider = ModelPicker.isPacketwraith(router) ? "Packetwraith" : ModelPicker.isOpenRouter(router) ? "OpenRouter" : "your provider";
-      hint.textContent = `${models.length} ${free}models from ${provider}. After you choose one, select Save and start.`;
+      hint.textContent = onPick
+        ? `${models.length} ${free}models from ${provider}. The one you choose is used from your next message.`
+        : `${models.length} ${free}models from ${provider}. After you choose one, select Save and start.`;
       box.hidden = false;
     };
     let timer = 0;
@@ -367,6 +376,7 @@ export class ModelPicker {
       modelEl.value = select.value;
       // The panel updates its setup name and hints as if the visitor had typed it.
       modelEl.dispatchEvent(new win.Event("input", { bubbles: true }));
+      if (onPick) onPick(select.value);
     });
     keyEl.addEventListener("input", later);
     routerEl.addEventListener("input", later);
@@ -377,6 +387,221 @@ export class ModelPicker {
     }
     refresh();
     return refresh;
+  }
+}
+
+/**
+ * Switches the chat to the model the visitor picks, without Save and start.
+ *
+ * The runtime applies a model only through Save and start, which saves the setup and
+ * reloads the page, so a pick from the list looked ignored: the "In use" line kept the old
+ * model and the chat kept using it. When the key and provider in the form are the ones the
+ * chat already uses, only the model changes, so this applies it at once, as Save and start
+ * would after its reload: the engine, this tab's setup, the saved setup and the "In use"
+ * line. With another key or provider in the form, it presses Save and start instead.
+ */
+export class ModelSwitch {
+  /**
+   * :param engine: The runtime's engine.
+   * :param root: The assistant's mount element.
+   * :param runtime: The runtime functions it uses: saveTabByokSetup, upsertByokProfile,
+   *   getSelectedByokProfile, portableByokRouter, guessByokProfileName and
+   *   resolveByokRouter (byok.js), normalizeModelName and effectiveModel (model.js),
+   *   InUseLine (in-use-line.js) and API_KEY_PROVIDERS (ui.js).
+   */
+  constructor(engine, root, runtime) {
+    this.engine = engine;
+    this.root = root;
+    this.runtime = runtime;
+  }
+
+  /**
+   * The Provider URL the chat calls now.
+   *
+   * :return: The address, or "".
+   */
+  activeRouter() {
+    return this.engine.top?.llm?.baseUrl || "";
+  }
+
+  /**
+   * Tell whether the form's key and provider are the ones the chat uses now.
+   *
+   * :param key: The key in the form.
+   * :param router: The Provider URL in the form.
+   * :return: True when only the model would change.
+   */
+  sameConnection(key, router) {
+    const { resolveByokRouter } = this.runtime;
+    const strip = (url) => String(resolveByokRouter(url || "") || "").trim().replace(/\/$/, "");
+    return !!key && key === this.engine.byokKey && !!router && strip(router) === strip(this.activeRouter());
+  }
+
+  /**
+   * The model the site's front agent declares, for the "In use" line.
+   *
+   * :return: The model name, or "".
+   */
+  siteModel() {
+    const network = this.engine.top?.network;
+    if (!network) return "";
+    const front = network.getAgentSpec?.(network.findFrontMan?.());
+    return this.runtime.effectiveModel("", front?.llm_config?.model_name, network.config?.llm_config?.model_name);
+  }
+
+  /**
+   * Use a model from the visitor's next message on.
+   *
+   * :param picked: The model id from the picker.
+   * :return: "applied" when it changed at once, "saving" when Save and start was pressed,
+   *   or "unchanged" when there was nothing to do.
+   */
+  apply(picked) {
+    const rt = this.runtime;
+    const model = rt.normalizeModelName(picked);
+    if (!model) return "unchanged";
+    const key = this.root.querySelector("#ns-key")?.value.trim() || "";
+    const router = this.root.querySelector("#ns-router")?.value.trim() || "";
+    if (!this.sameConnection(key, router)) {
+      // A new key or provider needs the runtime's own Save and start, which reloads.
+      if (!key) return "unchanged";
+      this.root.querySelector("#ns-apply")?.click();
+      return "saving";
+    }
+    this.engine.modelOverride = model;
+    rt.saveTabByokSetup({ key, router, model });
+    const selected = rt.getSelectedByokProfile();
+    const sameSetup = selected && selected.key === key;
+    rt.upsertByokProfile(sameSetup
+      ? { ...selected, model }
+      : { key, model, router: rt.portableByokRouter(router), name: rt.guessByokProfileName({ router, model }), runner: false },
+    { select: true });
+    const inUse = this.root.querySelector("#ns-in-use");
+    if (inUse) {
+      inUse.textContent = rt.InUseLine.text({
+        mock: false,
+        publisherFunded: this.engine.publisherFundedLLM,
+        key,
+        router: this.activeRouter(),
+        model,
+        siteModel: this.siteModel(),
+        providers: rt.API_KEY_PROVIDERS,
+        viaThisSite: false,
+      });
+    }
+    return "applied";
+  }
+}
+
+/**
+ * Puts the model first in ⚙ AI model settings and hides the choices visitors don't need.
+ *
+ * The runtime's panel opens with a "Saved setup" list that switches between setups kept
+ * in this browser. A visitor here needs one setup, which the panel still saves, so the list
+ * is hidden. The model picker moves right under the "In use" line.
+ */
+export class SettingsLayout {
+  /**
+   * Rearrange the panel once the runtime and the picker have built it.
+   *
+   * :param root: The assistant's mount element.
+   */
+  static arrange(root) {
+    const profile = root.querySelector("#ns-profile");
+    const profileLabel = profile?.closest?.("label");
+    // The runtime styles its labels, so the hidden attribute alone would not hide it.
+    if (profileLabel) profileLabel.style.display = "none";
+    const inUse = root.querySelector("#ns-in-use");
+    const picker = root.querySelector(".pw-model-picker");
+    if (inUse && picker) inUse.after(picker);
+  }
+}
+
+/**
+ * Lets a busy free OpenRouter model fall back to another free model.
+ *
+ * Free models on OpenRouter share small limits with every other user, so one is often
+ * busy, and OpenRouter answers HTTP 429 "Provider returned error". OpenRouter tries each
+ * model of a request's "models" list in turn when one is rate-limited or down. For a chat
+ * request to OpenRouter with a free model, this adds "openrouter/free", OpenRouter's own
+ * router that picks a free model with the features the request needs, such as tool calls.
+ * Both are free, so the visitor is never charged for the fallback. Paid models, other
+ * providers and requests that already list models are sent unchanged.
+ *
+ * The runtime sends its requests with the page's fetch, so this wraps fetch once, before
+ * the runtime starts.
+ */
+export class FreeModelFallback {
+  /**
+   * OpenRouter's router over its free models.
+   */
+  static FALLBACK = "openrouter/free";
+
+  /**
+   * Tell whether a model is one of OpenRouter's free models.
+   *
+   * :param model: The model id.
+   * :return: True for a ":free" model or the free router.
+   */
+  static isFree(model) {
+    return typeof model === "string" && (model.endsWith(":free") || model === FreeModelFallback.FALLBACK);
+  }
+
+  /**
+   * Tell whether an address is OpenRouter's chat endpoint.
+   *
+   * :param url: The request address.
+   * :return: True for https://openrouter.ai/api/v1/chat/completions.
+   */
+  static isOpenRouterChat(url) {
+    try {
+      const parsed = new URL(String(url));
+      return parsed.protocol === "https:" && parsed.host === "openrouter.ai"
+        && parsed.pathname.replace(/\/$/, "") === "/api/v1/chat/completions";
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Add the fallback to a chat request's body when it asks a free model.
+   *
+   * :param text: The request body as JSON text.
+   * :return: The body to send: changed, or the same text.
+   */
+  static withFallback(text) {
+    let body;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return text;
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body.models)) return text;
+    const model = body.model;
+    if (!FreeModelFallback.isFree(model) || model === FreeModelFallback.FALLBACK) return text;
+    return JSON.stringify({ ...body, models: [model, FreeModelFallback.FALLBACK] });
+  }
+
+  /**
+   * Wrap the window's fetch once.
+   *
+   * :param win: The window.
+   * :return: The wrapped fetch.
+   */
+  static install(win = globalThis) {
+    if (win.fetch?.freeModelFallback) return win.fetch;
+    const original = win.fetch.bind(win);
+    const wrapped = (input, init) => {
+      const url = typeof input === "string" || input instanceof URL ? input : input?.url;
+      if (init && String(init.method || "").toUpperCase() === "POST" && typeof init.body === "string"
+          && FreeModelFallback.isOpenRouterChat(url)) {
+        return original(input, { ...init, body: FreeModelFallback.withFallback(init.body) });
+      }
+      return original(input, init);
+    };
+    wrapped.freeModelFallback = true;
+    win.fetch = wrapped;
+    return wrapped;
   }
 }
 
