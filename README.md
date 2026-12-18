@@ -48,6 +48,7 @@ It also includes:
 | `bridge/bridge-actions.js` | The reads other agent sites may call |
 | `runtime/` | The browser runtime, copied unchanged from [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) `skills/agentify-website/runtime` (Apache 2.0) |
 | `tests/` | Node tests for the network, the actions and the dialog. Not deployed |
+| `.github/workflows/update-agent-runtime.yml`, `.github/scripts/update-agent-runtime.sh`, `.github/agent-runtime-version` | The weekly runtime update check (see "Runtime updates") |
 | `_headers` | Cloudflare Pages headers for the agent files |
 
 ## Editing content
@@ -82,6 +83,12 @@ After editing `portfolio.hocon` or `agent-manifest.json`, rebuild and test, from
 node ../agentic-web/skills/agentify-website/scripts/build_network.mjs portfolio.hocon --manifest agent-manifest.json
 node --test "tests/*.test.mjs"
 ```
+
+### Runtime updates
+
+The runtime isn't published as a package, so the site keeps its own copy. `.github/agent-runtime-version` records the agentic-web commit it came from. Every Monday, the `Update the agent runtime` workflow (`.github/workflows/update-agent-runtime.yml`) copies the newest runtime from agentic-web, rebuilds the network files with that version's build script and runs the tests. When the runtime changed, it opens or updates a pull request from the `agent-runtime-update` branch that says whether the build and the tests passed. Nothing goes live until you merge it. You can also run it by hand from the Actions tab.
+
+The workflow needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** turned on. Without it, the run fails at its last step and opens no pull request.
 
 To try the assistant, serve the site with `node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080` (it sends the CORS headers that `_headers` sets on Cloudflare), open http://127.0.0.1:8080/#assistant and add a key in **⚙ AI model settings**. On `127.0.0.1` the runtime also keeps the key in a cookie that any local site can read, so use a key with a low spending limit. Afterwards, select **Delete setup** under **Advanced settings (optional)** and close the tab.
 
