@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alexandre Krispin · Software engineer in Tokyo</title>
-<meta name="claude:search" content="Personal portfolio website of a Tokyo-based software engineer, laid out like a calm, minimal subway map in white glass, where four pastel lines meet. Visitors browse featured projects, a work and education timeline, hobbies, a timeline of hackathons and a filterable list of repositories, in English, Japanese, French or Brazilian Portuguese, with light and dark themes. Also a developer resume, CV site or GitHub showcase.">
 <meta name="description" content="Portfolio of Alexandre Krispin, a Tokyo-based software engineer Python by trade, now building in Rust, across secure infrastructure, Bitcoin and AI apps.">
 <meta name="theme-color" content="#f6f8fa">
 <meta property="og:type" content="website">
@@ -23,7 +22,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@200;300;500&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <script>
-/* Apply saved theme and language before paint to avoid a flash. */
 (function(){
   var r=document.documentElement;
   var t="light";try{var s=localStorage.getItem("ak-theme");if(s==="dark")t=s;}catch(e){}
@@ -82,10 +80,22 @@
       </div>
       <dl class="stats" id="stats"></dl>
     </div>
-    <figure class="map" aria-labelledby="map-cap">
-      <svg id="metro" viewBox="0 0 640 440" role="img" aria-labelledby="map-cap"></svg>
-      <figcaption id="map-cap"><span data-i18n="map.title">Project map — four lines of work</span><ul class="legend" id="legend"></ul></figcaption>
-    </figure>
+    <div class="orb-stage" aria-hidden="true">
+      <div class="orb-wrap">
+        <div class="orb-glow"></div>
+        <div class="orb-core">
+          <div class="orb-ring orb-ring-1"></div>
+          <div class="orb-ring orb-ring-2"></div>
+          <div class="orb-ring orb-ring-3"></div>
+          <div class="orb-ball"></div>
+        </div>
+        <div class="orb-particles">
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <p class="orb-label">Thinking systems</p>
+    </div>
   </section>
 
   <section class="band" id="work">
