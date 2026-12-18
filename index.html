@@ -49,6 +49,7 @@
       <a href="#hackathons" data-i18n="nav.hack">Hackathons</a>
       <a href="#repos" data-i18n="nav.repos">Repositories</a>
       <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#assistant" data-i18n="nav.ask">Ask</a>
       <a href="#contact" data-i18n="nav.contact">Contact</a>
     </nav>
     <div class="tools">
@@ -166,6 +167,23 @@
     </div>
   </section>
 
+  <section id="assistant" class="band assistant" aria-labelledby="assistant-heading">
+    <div class="wrap">
+      <h2 id="assistant-heading" data-i18n="ask.title">Ask about my work</h2>
+      <p class="sub" data-i18n="ask.lede">An assistant that answers from this site: my projects, experience, hackathons and skills. It can also open a message to me in your own email app.</p>
+      <p class="assistant-note" data-i18n="ask.note">It runs in your browser with the AI provider and key you choose in the settings below. Your messages and this page's data go to that provider. You confirm anything that leaves the page before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band contact" id="contact">
     <div class="wrap">
       <h2 data-i18n="contact.title">Let’s build something together</h2>
@@ -187,6 +205,7 @@
 
 <script src="assets/data.js"></script>
 <script src="assets/i18n.js"></script>
-<script src="assets/app.js"></script>
+<script type="module" src="assets/app.js"></script>
+<script type="module" src="site.js"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ The site uses the "Skytower" theme: clean, bright and futuristic, with white gla
 | Repositories | Every original public repository, filterable by line and searchable |
 | About | Portrait, background and toolbox |
 | Beyond the keyboard | FPV drones, OpenStreetMap mapping, ham radio, mathematics and running |
+| Ask | An assistant that answers from the site's data and can open a message to Alexandre in the visitor's email app |
 | Contact | Email, LinkedIn, GitHub, Devpost and OpenStreetMap |
 
 It also includes:
@@ -23,6 +24,7 @@ It also includes:
 - **Light and dark themes:** light by default. The toggle switches to dark and remembers the choice.
 - **A printable resume:** the "Print or save as PDF" button prints a clean, single-column version.
 - **No build step and no trackers:** plain HTML, CSS and JavaScript, served as is by GitHub Pages.
+- **An open agentic website:** see "The assistant and agent network" below.
 
 ## Files
 
@@ -30,12 +32,24 @@ It also includes:
 |---|---|
 | `index.html` | Page structure and metadata |
 | `assets/style.css` | Styles, the Skytower theme in light and dark, print layout |
-| `assets/app.js` | Rendering, language and theme switches, repository filters |
+| `assets/app.js` | Rendering, language and theme switches, repository filters. A module that exports `App.page`, the operations the page's controls and the assistant share |
+| `assets/portfolio.js` | The site's data as plain JSON (profile, project lists and filters, the email draft check), shared by the page, the assistant and the action bridge |
 | `assets/data.js` | All content: projects, hackathons, experience, education, languages, hobbies |
 | `assets/i18n.js` | Interface text in the four languages |
 | `assets/portrait.jpg` | Web-sized portrait, cropped from `resume/face.jpg` |
 | `assets/favicon.svg` | Site icon |
 | `resume/` | LaTeX resume sources (AltaCV), in English and Japanese |
+| `llms.txt` | A summary of the site for AI tools, with links to its agent files |
+| `site.js` | Boots the assistant in the "Ask" section and shows the confirmation dialog before an email draft opens |
+| `site-actions.js`, `action-definitions.js` | The assistant's actions on the page, each wrapping an `App.page` operation |
+| `portfolio.hocon` | Source of the agent network. Not deployed |
+| `portfolio.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/action-bridge.html`, `bridge/agent-manifest.json` | Generated from `portfolio.hocon` and the manifest. Don't edit them by hand |
+| `agent-manifest.json`, `links.json` | The network's public manifest and partner links (none yet) |
+| `bridge/bridge-actions.js` | The reads other agent sites may call |
+| `runtime/` | The browser runtime, copied unchanged from [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) `skills/agentify-website/runtime` (Apache 2.0) |
+| `tests/` | Node tests for the network, the actions and the dialog. Not deployed |
+| `.github/workflows/update-agent-runtime.yml`, `.github/scripts/update-agent-runtime.sh`, `.github/agent-runtime-version` | The weekly runtime update check (see "Runtime updates") |
+| `_headers` | Cloudflare Pages headers for the agent files |
 
 ## Editing content
 
@@ -52,6 +66,32 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 | Interface text | `assets/i18n.js` |
 | A station on the hero map | `MAP` in `assets/app.js` |
 
+## The assistant and agent network
+
+The site follows the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) MVP spec. The "Ask" section runs an agent network in the visitor's browser, with the AI provider, model and key the visitor chooses in **⚙ AI model settings**. The site pays for no model calls and keeps no keys. The assistant sends the visitor's messages, and the page data it reads, to that provider.
+
+| Agent | What it does | Site actions |
+|---|---|---|
+| `portfolio_guide` (front) | Answers about projects, experience, hackathons, skills and availability, and shows matching projects on the page | `get_profile`, `list_projects`, `get_project` (read), `show_projects` (sets the repository list's line and search) |
+| `contact_helper` | Opens a message to Alexandre in the visitor's own email app. The visitor confirms in a dialog first, and sends it from their email app: the site sends nothing | `draft_email` |
+
+The network URL is `https://me.packetwraith.site/portfolio`. Other agent sites can run the network in their visitor's browser. They get only the three reads in `bridge/bridge-actions.js`, shared with every site because they return only what the public page shows, without the email address. Their assistant points to this site's page for the rest.
+
+After editing `portfolio.hocon` or `agent-manifest.json`, rebuild and test, from a checkout of agentic-web next to this repository:
+
+```sh
+node ../agentic-web/skills/agentify-website/scripts/build_network.mjs portfolio.hocon --manifest agent-manifest.json
+node --test "tests/*.test.mjs"
+```
+
+### Runtime updates
+
+The runtime isn't published as a package, so the site keeps its own copy. `.github/agent-runtime-version` records the agentic-web commit it came from. Every Monday, the `Update the agent runtime` workflow (`.github/workflows/update-agent-runtime.yml`) copies the newest runtime from agentic-web, rebuilds the network files with that version's build script and runs the tests. When the runtime changed, it opens or updates a pull request from the `agent-runtime-update` branch that says whether the build and the tests passed. Nothing goes live until you merge it. You can also run it by hand from the Actions tab.
+
+The workflow needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** turned on. Without it, the run fails at its last step and opens no pull request.
+
+To try the assistant, serve the site with `node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080` (it sends the CORS headers that `_headers` sets on Cloudflare), open http://127.0.0.1:8080/#assistant and add a key in **⚙ AI model settings**. On `127.0.0.1` the runtime also keeps the key in a cookie that any local site can read, so use a key with a low spending limit. Afterwards, select **Delete setup** under **Advanced settings (optional)** and close the tab.
+
 ## Preview locally
 
 ```sh
@@ -64,7 +104,7 @@ python3 -m http.server 8000
 Every merge to `master` deploys in two places:
 
 - **GitHub Pages** serves the `master` branch at <https://alexandre-k.github.io>.
-- **Cloudflare Pages:** the `Deploy to Cloudflare Pages` workflow in `.github/workflows/cloudflare-pages.yml` publishes `index.html` and `assets/` (never `resume/`) to the `alexandre-k` Pages project at <https://alexandre-k.pages.dev>. You can also run it by hand from the Actions tab.
+- **Cloudflare Pages:** the `Deploy to Cloudflare Pages` workflow in `.github/workflows/cloudflare-pages.yml` publishes `index.html`, `assets/`, `llms.txt`, `_headers` and the assistant's files (never `resume/`, `tests/` or `portfolio.hocon`) to the `alexandre-k` Pages project at <https://alexandre-k.pages.dev>. You can also run it by hand from the Actions tab.
 
 The Cloudflare workflow needs two repository secrets:
 

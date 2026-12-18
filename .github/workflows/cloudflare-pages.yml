@@ -23,13 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # Publish only the website files. The resume/ sources (phone, address),
-      # README and workflow files stay out of the deployed site.
+      # Publish only the website files: the page, the assistant and its public agent
+      # files. The resume/ sources (phone, address), README, tests, the network's HOCON
+      # source and workflow files stay out of the deployed site.
       - name: Collect site files
         run: |
           mkdir dist
-          cp index.html dist/
-          cp -r assets dist/
+          cp index.html llms.txt _headers dist/
+          cp -r assets runtime bridge .well-known dist/
+          cp site.js site-actions.js action-definitions.js dist/
+          cp agent-manifest.json portfolio.network.json links.json agent-mcp.json dist/
 
       # Creates the Pages project on the first run. Later runs fail here
       # because the project already exists, which is expected and ignored.

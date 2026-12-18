@@ -1,3 +1,11 @@
+/* Page script, loaded as a module. It renders the page from data.js and i18n.js. App.page
+   holds the operations that the page's own controls and the assistant share. */
+import { Portfolio } from "./portfolio.js";
+
+export class App {
+  static page = null;
+}
+
 {
   const S = window.SITE, I = window.I18N, root = document.documentElement;
   const LANGS = ["en", "ja", "fr", "pt"];
@@ -126,7 +134,7 @@
   };
 
   /* ---------- Repository index ---------- */
-  let filter = "all";
+  let filter = "all", shown = 0;
   const q = document.getElementById("q");
   const drawChips = () => {
     const opts = [["all", t("repos.all"), "var(--ink)"], ...Object.entries(S.lines).map(([k, l]) => [k, tx(l.name), l.color])];
@@ -134,11 +142,9 @@
       `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === filter}" style="--c:${c}">${k === "all" ? "" : '<span class="dot"></span>'}${esc(name)}</button>`).join("");
   };
   const drawList = () => {
-    const term = q.value.trim().toLowerCase();
     const rows = S.repos
-      .filter(r => filter === "all" || r.line === filter)
-      .filter(r => !term || [r.id, r.lang, tx(r.d), ...r.tags].join(" ").toLowerCase().includes(term))
-      .sort((a, b) => b.year - a.year || a.id.localeCompare(b.id));
+      .filter(r => Portfolio.matches(r, filter, q.value, tx))
+      .sort(Portfolio.byNewest);
     document.getElementById("count").textContent = t("repos.count").replace("{n}", rows.length);
     document.getElementById("list").innerHTML = rows.length ? rows.map(r => {
       const L = S.lines[r.line];
@@ -148,21 +154,29 @@
         <div class="repo-f"><span class="lang"><span class="dot"></span>${esc(r.lang)}</span>${r.devpost ? `<a href="${esc(r.devpost)}" target="_blank" rel="noopener">Devpost</a>` : ""}${r.featured ? `<span class="badge">${esc(t("card.featured"))}</span>` : ""}</div>
       </li>`;
     }).join("") : `<li class="empty">${esc(t("repos.none"))}</li>`;
+    shown = rows.length;
+  };
+  /* Show the repositories of one line that match a search term. The chips, the search
+     box and the assistant all call this. */
+  const showProjects = (args = {}) => {
+    const line = args.line || "all";
+    if (line !== "all" && !Portfolio.lineIds().includes(line)) {
+      return { ok: false, reason: `There is no project line "${line}". Lines: all, ${Portfolio.lineIds().join(", ")}.`, field: "line" };
+    }
+    const query = String(args.query === undefined ? q.value : args.query);
+    filter = line;
+    if (q.value !== query) q.value = query;
+    drawChips(); drawList();
+    return { ok: true, line: line, query: query.trim(), shown: shown, onThisSite: "#repos" };
   };
   document.getElementById("chips").addEventListener("click", e => {
     const b = e.target.closest("[data-f]"); if (!b) return;
-    filter = b.dataset.f; drawChips(); drawList();
+    showProjects({ line: b.dataset.f });
   });
-  q.addEventListener("input", drawList);
+  q.addEventListener("input", () => showProjects({ line: filter }));
 
   /* ---------- Skills ---------- */
-  const SKILLS = [
-    ["skills.lang", "Python · Rust · Go · TypeScript · Java · PHP · Clojure · Dart · Haskell · C (Arduino)"],
-    ["skills.infra", "Kubernetes · Helm · FluxCD · Grafana & Loki · Podman · Docker · KVM / libkrun · Harbor · Linux · Routing & switching"],
-    ["skills.sec", "Hardware key attestation · OpenPGP · YubiKey · Bitcoin · Lightning · Nostr · IPFS"],
-    ["skills.ai", "Gemini / Firebase AI · LLM memory & embeddings · Supabase · PostgreSQL · MongoDB · Neo4j"],
-    ["skills.web", "React · Vue · Laravel · Flutter · Qt5 / QML · axum · FastAPI · Node.js · OAuth"]
-  ];
+  const SKILLS = Portfolio.SKILLS;
   const drawSkills = () => {
     document.getElementById("skills").innerHTML = SKILLS.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(v)}</dd></div>`).join("");
   };
@@ -213,8 +227,19 @@
 
   /* Contact email, assembled at runtime to keep it away from simple scrapers. */
   const mail = document.getElementById("mail");
-  const addr = ["career.21ero", "simplelogin.com"].join("@");
-  mail.href = "mailto:" + addr; mail.textContent = addr; mail.hidden = false;
+  mail.href = Portfolio.mailtoUrl(); mail.textContent = Portfolio.EMAIL; mail.hidden = false;
+
+  /* Open the visitor's own email app with a message to Alexandre filled in. Nothing is
+     sent from this site: the visitor sends it, or not, from their email app. */
+  const draftEmail = (args = {}) => {
+    const check = Portfolio.checkEmail(args);
+    if (!check.ok) return check;
+    window.location.assign(check.url);
+    return {
+      ok: true, opened: true, to: check.to, subject: check.subject, body: check.body,
+      note: "The visitor's email app should now show this draft. Nothing is sent until they press Send there."
+    };
+  };
 
   /* ---------- Language ---------- */
   const setLang = (l, save) => {
@@ -241,4 +266,20 @@
   document.getElementById("yr").textContent = new Date().getFullYear();
   setLang(lang, false);
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) metro.classList.add("draw");
+
+  /* ---------- Operations shared with the assistant ---------- */
+  const getState = () => ({
+    pageLanguage: lang,
+    theme: root.classList.contains("dark") ? "dark" : "light",
+    repositoryList: { line: filter, query: q.value.trim(), shown: shown }
+  });
+  App.page = {
+    getState: getState,
+    profile: () => ({ ...Portfolio.profile(true), page: getState() }),
+    listProjects: args => Portfolio.listProjects(args),
+    getProject: id => Portfolio.getProject(id),
+    showProjects: showProjects,
+    checkEmail: args => Portfolio.checkEmail(args),
+    draftEmail: draftEmail
+  };
 }

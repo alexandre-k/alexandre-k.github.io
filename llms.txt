@@ -1,0 +1,35 @@
+# Alexandre Krispin
+
+> Software engineer in Tokyo. Python developer by trade, now building in Rust: secure, self-hosted systems, Bitcoin tools and AI apps. Working since 2015; open to engineering roles and freelance projects in Tokyo or remote.
+
+This is the portfolio of Alexandre Krispin, in English, Japanese, French and Brazilian Portuguese (`?lang=ja`, `?lang=fr`, `?lang=pt`). It is also an open agentic website: its agent network runs in the visitor's browser with the model and key they choose, and other agent sites can call its public reads.
+
+## Agent access
+
+- [Agent manifest](https://me.packetwraith.site/agent-manifest.json): network `portfolio`, front agent `portfolio_guide`, network URL https://me.packetwraith.site/portfolio
+- [Network definition](https://me.packetwraith.site/portfolio.network.json): agents `portfolio_guide` and `contact_helper`
+- Site actions: `get_profile`, `list_projects` and `get_project` (reads, also shared with other agent sites through the action bridge), `show_projects` (filters the page's repository list), `draft_email` (opens a message to Alexandre in the visitor's own email app, after the visitor confirms; the site sends nothing itself)
+
+## Sections
+
+- [Selected work](https://me.packetwraith.site/#work): six featured open-source projects
+- [Experience](https://me.packetwraith.site/#experience): 8gears (Switzerland, remote backend and Kubernetes, 2022–2026), Upstairs (web, 2019–2022), TT1 · Sony (web and desktop tools, 2017–2019), Frontier Solutions at Sony HQ (network engineering, 2015–2016); a BSc (Honours) in Mathematics in progress at the Open University
+- [Hackathons](https://me.packetwraith.site/#hackathons): thirteen Devpost hackathons, one award (HelloSign Go Paperless 2022, Most Creative)
+- [Repositories](https://me.packetwraith.site/#repos): every original public repository, by line: infrastructure and security, AI and maps, Bitcoin and cryptography, apps and tools
+- [About](https://me.packetwraith.site/#about): background and toolbox
+- [Contact](https://me.packetwraith.site/#contact): email, LinkedIn, GitHub, Devpost and OpenStreetMap
+
+## Featured projects
+
+- [attest-gate](https://github.com/alexandre-k/attest-gate): self-hosted Rust microservice that replaces Google Play Integrity with Android hardware key attestation and mints Firebase App Check tokens
+- [box](https://github.com/alexandre-k/box): Rust CLI that launches hardware-isolated KVM microVM sandboxes with hardened filesystems and rootless DNS traffic auditing
+- [homelab-gitops](https://github.com/alexandre-k/homelab-gitops): GitOps repository for a single-node k3s cluster reconciled by Flux: Bitcoin and Lightning nodes, an Electrum server, Matrix, Forgejo and monitoring
+- [trailgraph](https://github.com/alexandre-k/trailgraph): GPS-anchored routing for trails, parks, ski slopes and the Tokyo subway on an embedded graph database, in Rust (axum)
+- [edge-mapper](https://github.com/alexandre-k/edge-mapper): offline-first Flutter app for OpenStreetMap field mapping, with on-device Gemini Nano and Firebase AI
+- [memory-enhanced-llm-chat-app](https://github.com/alexandre-k/memory-enhanced-llm-chat-app): LLM chat with long-term memory, with embeddings in Supabase and recall by semantic search
+
+## Optional
+
+- [GitHub](https://github.com/alexandre-k)
+- [LinkedIn](https://www.linkedin.com/in/alexandre-krispin-94a74335/)
+- [Devpost](https://devpost.com/alexandre-k)

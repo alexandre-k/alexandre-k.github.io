@@ -1,0 +1,66 @@
+name: Update the agent runtime
+
+# Once a week, copy the newest agent runtime from cognizant-ai-labs/agentic-web,
+# rebuild the network files, run the tests, and open a pull request when anything
+# changed. Nothing is deployed until the pull request is merged.
+on:
+  schedule:
+    - cron: "0 0 * * 1"  # Mondays 00:00 UTC (09:00 in Tokyo)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-agent-runtime
+  cancel-in-progress: false
+
+env:
+  BRANCH: agent-runtime-update
+
+jobs:
+  update:
+    name: Update
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Get the newest agentic-web
+        uses: actions/checkout@v6
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          path: _agentic-web
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copy the runtime, rebuild and test
+        run: .github/scripts/update-agent-runtime.sh _agentic-web
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf _agentic-web
+          if [ -z "$(git status --porcelain -- runtime/ portfolio.network.json agent-mcp.json .well-known/ bridge/)" ]; then
+            echo "The runtime is already up to date."
+            exit 0
+          fi
+          result="$(cat update-result)"
+          version="$(cut -c1-7 .github/agent-runtime-version)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add runtime/ portfolio.network.json agent-mcp.json .well-known/ bridge/ .github/agent-runtime-version
+          git commit -m "Update the agent runtime to agentic-web $version"
+          git push --force origin "$BRANCH"
+          title="Update the agent runtime to agentic-web $version"
+          [ "$result" = "failed" ] && title="$title (tests failed)"
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file update-summary.md
+          else
+            gh pr create --base master --head "$BRANCH" --title "$title" --body-file update-summary.md
+          fi

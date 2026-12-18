@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "portfolio",
+      "front_man": "portfolio_guide",
+      "aliases": [
+        "portfolio",
+        "portfolio_guide"
+      ],
+      "url": "portfolio"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
