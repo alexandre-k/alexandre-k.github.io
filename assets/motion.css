@@ -1,0 +1,142 @@
+/* Clerk-inspired motion: restrained, attention-guiding */
+:root {
+  --m-ease: cubic-bezier(0.33, 1, 0.68, 1);
+  --m-fast: 150ms;
+  --m-std: 280ms;
+  --m-slow: 450ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(18px);
+    transition:
+      opacity var(--m-slow) var(--m-ease),
+      filter var(--m-slow) var(--m-ease),
+      transform var(--m-slow) var(--m-ease);
+    will-change: opacity, transform, filter;
+  }
+  .reveal.is-in {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+
+  .reveal-stagger > .reveal-item {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(14px);
+    transition:
+      opacity var(--m-slow) var(--m-ease),
+      filter var(--m-slow) var(--m-ease),
+      transform var(--m-slow) var(--m-ease);
+  }
+  .reveal-stagger.is-in > .reveal-item {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+  .reveal-stagger.is-in > .reveal-item:nth-child(1) { transition-delay: 0ms; }
+  .reveal-stagger.is-in > .reveal-item:nth-child(2) { transition-delay: 60ms; }
+  .reveal-stagger.is-in > .reveal-item:nth-child(3) { transition-delay: 120ms; }
+  .reveal-stagger.is-in > .reveal-item:nth-child(4) { transition-delay: 180ms; }
+  .reveal-stagger.is-in > .reveal-item:nth-child(5) { transition-delay: 240ms; }
+  .reveal-stagger.is-in > .reveal-item:nth-child(6) { transition-delay: 300ms; }
+  .reveal-stagger.is-in > .reveal-item:nth-child(n+7) { transition-delay: 360ms; }
+
+  .hero-text .avail,
+  .hero-text h1,
+  .hero-text .role,
+  .hero-text .lede,
+  .hero-text .cta,
+  .hero-text .stats {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(20px);
+  }
+  .hero.is-ready .avail,
+  .hero.is-ready h1,
+  .hero.is-ready .role,
+  .hero.is-ready .lede,
+  .hero.is-ready .cta,
+  .hero.is-ready .stats {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+    transition:
+      opacity 0.55s var(--m-ease),
+      filter 0.55s var(--m-ease),
+      transform 0.55s var(--m-ease);
+  }
+  .hero.is-ready .avail { transition-delay: 40ms; }
+  .hero.is-ready h1 { transition-delay: 100ms; }
+  .hero.is-ready .role { transition-delay: 180ms; }
+  .hero.is-ready .lede { transition-delay: 240ms; }
+  .hero.is-ready .cta { transition-delay: 320ms; }
+  .hero.is-ready .stats { transition-delay: 400ms; }
+
+  .globe-stage {
+    opacity: 0;
+    transform: scale(0.94);
+    transition: opacity 0.7s var(--m-ease) 0.2s, transform 0.7s var(--m-ease) 0.2s;
+  }
+  .hero.is-ready .globe-stage {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .card.work,
+  .repos > li,
+  .hgroups > li,
+  .beyond > * {
+    transition: transform var(--m-std) var(--m-ease), box-shadow var(--m-std) var(--m-ease);
+  }
+  .card.work:hover,
+  .repos > li:hover {
+    transform: translateY(-3px);
+  }
+
+  .btn {
+    transition:
+      transform var(--m-fast) var(--m-ease),
+      background var(--m-fast) var(--m-ease),
+      border-color var(--m-fast) var(--m-ease),
+      box-shadow var(--m-std) var(--m-ease);
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn.primary {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn.primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.22) 50%, transparent 60%);
+    transform: translateX(-120%);
+    transition: transform 0.55s cubic-bezier(0.4, 0.36, 0, 1);
+    pointer-events: none;
+  }
+  .btn.primary:hover::after {
+    transform: translateX(120%);
+  }
+
+  .avail .dot {
+    animation: avail-pulse 2.2s var(--m-ease) infinite;
+  }
+  @keyframes avail-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green, #22c55e) 22%, transparent); }
+    50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--green, #22c55e) 8%, transparent); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-item, .hero-text *, .globe-stage {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
