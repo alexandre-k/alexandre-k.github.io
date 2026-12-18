@@ -95,30 +95,32 @@ export class App {
       .map(([n, k]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(n)}</dd></div>`).join("");
   };
 
-  /* ---------- Featured ---------- */
-  const links = r => {
-    const out = [`<a href="${repoUrl(r)}" target="_blank" rel="noopener">${esc(t("card.code"))}</a>`];
-    if (r.devpost) out.push(`<a href="${esc(r.devpost)}" target="_blank" rel="noopener">${esc(t("card.devpost"))}</a>`);
-    return out.join("");
-  };
-  /* The lead project first, then the rest in data order. */
+  /* ---------- Selected work: projects online now ---------- */
+  const host = url => new URL(url).host;
+  /* A link's own address, short: host and path, without "www." or a trailing slash. */
+  const label = url => { const u = new URL(url); return (u.host + u.pathname).replace(/^www\./, "").replace(/\/$/, ""); };
+  const ext = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  /* One numbered card per live site, in data order: what it is, a picture, what I built.
+     A card tied to a repository takes that repository's "p-" anchor, which the map links to. */
   const drawFeatured = () => {
-    const feat = S.repos.filter(r => r.featured).sort((a, b) => (b.lead ? 1 : 0) - (a.lead ? 1 : 0));
-    document.getElementById("featured").innerHTML = feat.map(r => {
-      const L = S.lines[r.line];
-      const term = r.lead && r.cmds ? `<figure class="term" aria-label="${esc(t("work.cmds"))}"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-        <pre>${r.cmds.map(([c, note]) => `<span class="cm"># ${esc(note)}</span>\n<span class="pr">$</span> ${esc(c)}`).join("\n\n")}</pre>
-        <figcaption>${esc(t("work.cmds"))}</figcaption></figure>` : "";
-      return `<article class="card${r.lead ? " lead" : ""}" id="p-${esc(r.id)}" style="--c:${L.color}">
-        <div class="card-copy">
-        <div class="kicker"><span class="dot"></span>${esc(tx(L.name))}</div>
-        <h3><a href="${repoUrl(r)}" target="_blank" rel="noopener">${esc(r.name || r.id)}</a></h3>
-        ${r.why ? `<p class="why">${esc(tx(r.why))}</p>` : ""}
-        <p>${esc(tx(r.d))}</p>
-        <ul class="tags">${r.tags.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
-        <div class="links">${links(r)}</div>
-        </div>${term}
-      </article>`;
+    document.getElementById("featured").innerHTML = (S.live || []).map((p, i) => {
+      const L = S.lines[p.line];
+      const id = p.repo ? "p-" + p.repo : "live-" + p.id;
+      const alt = p.alt ? tx(p.alt) : t("work.shot").replace("{name}", p.name);
+      const credit = p.credit ? `<p class="credit">${esc(tx(p.credit.text))} ${p.credit.links.map(u => ext(u, label(u))).join(" · ")}</p>` : "";
+      return `<li class="card work" id="${esc(id)}" style="--c:${L.color}">
+        <span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+        <div class="work-copy">
+          <div class="kicker"><span class="dot"></span>${esc(tx(p.kind))}</div>
+          <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><span class="live"><i aria-hidden="true"></i>${esc(t("work.live"))}</span></h3>
+          <p class="why">${esc(tx(p.d))}</p>
+          <ul class="built">${p.built.map(b => `<li>${esc(tx(b))}</li>`).join("")}</ul>
+          ${credit}
+          <ul class="tags">${p.tags.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
+          <div class="links">${ext(p.url, t("work.visit").replace("{host}", host(p.url)))}${p.code ? ext(p.code, t("card.code")) : ""}</div>
+        </div>
+        <a class="shot" href="${esc(p.url)}" target="_blank" rel="noopener" tabindex="-1"><img src="${esc(p.img)}" width="1200" height="750" alt="${esc(alt)}" loading="lazy" decoding="async"></a>
+      </li>`;
     }).join("");
   };
 

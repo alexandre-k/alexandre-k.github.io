@@ -26,7 +26,7 @@ export class ActionDefinitions {
   static getProfile(execute) {
     return {
       name: "get_profile",
-      description: "Read Alexandre Krispin's profile on this site: summary, about, toolbox, jobs, education, spoken languages, hackathons, interests, availability, contact links and today's date. Call it before answering about him, his background or how to reach him. Changes nothing.",
+      description: "Read Alexandre Krispin's profile on this site: summary, about, toolbox, jobs, education, spoken languages, hackathons, the projects online now (liveProjects, with their links and what he built), interests, availability, contact links and today's date. Call it before answering about him, his background or how to reach him. Changes nothing.",
       effect: "read",
       inputSchema: {
         type: "object",

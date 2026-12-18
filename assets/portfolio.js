@@ -143,6 +143,23 @@ export class Portfolio {
     return { ok: true, project: project };
   }
 
+  /** One project that is online now, as the "Selected work" section shows it. */
+  static live(p) {
+    const out = {
+      name: p.name,
+      url: p.url,
+      what: text(p.kind),
+      summary: text(p.d),
+      built: p.built.map(text),
+      tags: [...p.tags],
+      onThisSite: siteUrl() + "#" + (p.repo ? "p-" + p.repo : "live-" + p.id),
+    };
+    if (p.code) out.code = p.code;
+    if (p.repo) out.repository = p.repo;
+    if (p.credit) out.credit = [text(p.credit.text), ...p.credit.links].join(" ");
+    return out;
+  }
+
   /** Today's date, worked out from the clock on each call. */
   static today(now = new Date()) {
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} (${WEEKDAYS[now.getDay()]})`;
@@ -154,7 +171,7 @@ export class Portfolio {
 
   /**
    * Who Alexandre is: background, skills, experience, education, languages, hackathons,
-   * interests and how to reach him.
+   * the projects online now, interests and how to reach him.
    *
    * :param withEmail: Whether to include the email address the page shows.
    * :return: The profile as plain JSON.
@@ -194,6 +211,7 @@ export class Portfolio {
       hackathons: S.hackathons.map(Portfolio.hackathon),
       projectLines: Object.entries(S.lines).map(([id, l]) => ({ id: id, name: text(l.name) })),
       projectCount: S.repos.filter(r => !r.owner).length,
+      liveProjects: (S.live || []).map(Portfolio.live),
       beyondWork: S.beyond.map(b => ({ title: text(b.h), text: text(b.p) })),
       contact: contact,
     };
