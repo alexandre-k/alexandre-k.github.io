@@ -1,4 +1,4 @@
-/* REDESIGN + Hero swarm globe */
+/* REDESIGN + Hero Earth swarm */
 .tools { gap: 10px; }
 .langs {
   display: flex; background: var(--card); border: 1px solid var(--rule);
@@ -82,31 +82,38 @@
   #agent-app { min-height: 420px; }
 }
 
-/* Hero swarm — open field, no solid disc */
+/* Hero Earth swarm — soft radial field, no square crop, no solid core */
+.hero {
+  overflow: visible;
+}
 .globe-stage {
   display: grid;
   place-items: center;
   position: relative;
-  min-height: 420px;
+  min-height: 480px;
   width: 100%;
   user-select: none;
   overflow: visible;
+  margin: -24px -32px -8px;
+  padding: 24px 32px 8px;
 }
 #globe-canvas {
-  width: min(460px, 92vw);
+  width: min(520px, 96vw);
   aspect-ratio: 1;
   border-radius: 0;
   overflow: visible;
   background: transparent;
   box-shadow: none;
   position: relative;
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, #000 0%, #000 42%, rgba(0,0,0,.65) 58%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 48%, #000 0%, #000 42%, rgba(0,0,0,.65) 58%, transparent 72%);
 }
 #globe-canvas::before {
   content: "";
   position: absolute;
-  inset: 5%;
+  inset: 12%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(255,158,74,0.07) 0%, transparent 60%);
+  background: radial-gradient(circle at 50% 45%, rgba(255,158,74,0.06) 0%, transparent 62%);
   pointer-events: none;
   z-index: 0;
 }
@@ -121,7 +128,7 @@
 }
 #globe-canvas canvas:active { cursor: grabbing; }
 .globe-caption {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: .05em;
@@ -132,7 +139,11 @@
   z-index: 2;
 }
 @media (max-width: 1000px) {
-  .globe-stage { min-height: 340px; margin-top: 8px; }
-  #globe-canvas { width: min(360px, 88vw); }
+  .globe-stage {
+    min-height: 360px;
+    margin: 0;
+    padding: 8px 0 0;
+  }
+  #globe-canvas { width: min(400px, 92vw); }
 }
 .orb-stage, .map { display: none !important; }
