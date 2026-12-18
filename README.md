@@ -41,6 +41,7 @@ It also includes:
 | `resume/` | LaTeX resume sources (AltaCV), in English and Japanese |
 | `llms.txt` | A summary of the site for AI tools, with links to its agent files |
 | `site.js` | Boots the assistant in the "Ask" section and shows the confirmation dialog before an email draft opens |
+| `assets/ai-providers.js` | This site's additions to **⚙ AI model settings**, kept out of the copied `runtime/`: the Packetwraith gateway with its Connect button, the model picker, and the Otari sign-in fix |
 | `site-actions.js`, `action-definitions.js` | The assistant's actions on the page, each wrapping an `App.page` operation |
 | `portfolio.hocon` | Source of the agent network. Not deployed |
 | `portfolio.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/action-bridge.html`, `bridge/agent-manifest.json` | Generated from `portfolio.hocon` and the manifest. Don't edit them by hand |
@@ -69,6 +70,12 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 ## The assistant and agent network
 
 The site follows the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) MVP spec. The "Ask" section runs an agent network in the visitor's browser, with the AI provider, model and key the visitor chooses in **⚙ AI model settings**. The site pays for no model calls and keeps no keys. The assistant sends the visitor's messages, and the page data it reads, to that provider.
+
+`assets/ai-providers.js` adds three things to the panel without editing `runtime/`, which the weekly runtime update replaces:
+
+- **Packetwraith:** Alexandre's own gateway at `https://llm.packetwraith.site/v1`. **Connect with Packetwraith** opens the wallet at `pay.packetwraith.site`, where the visitor approves a key for this site (the `portfolio` app in homelab-gitops' `apps/billing/configmap.yaml`). A pasted key that starts with `bk_` works too. New setups use `openrouter/free`.
+- **Model picker:** lists every model the gateway offers the visitor's key, and every free OpenRouter model (from OpenRouter's public list, so no key is needed). Picking one fills in the Model field.
+- **Otari sign-in:** Otari's reply now names `https://api.otari.ai` as its sender, and the copied runtime expects `https://otari.ai`. The site accepts both before the runtime checks it. Remove this once agentic-web accepts the new address.
 
 | Agent | What it does | Site actions |
 |---|---|---|
