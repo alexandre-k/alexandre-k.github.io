@@ -1,12 +1,12 @@
 /**
- * Hero Earth particle swarm — dark grey land, orange visitor arcs to Tokyo.
+ * Hero Earth particle swarm — dark grey land, orange arcs, zoomed-out default.
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const SERVER = { lat: 35.6762, lon: 139.6503, label: 'Tokyo k3s' };
 const R = 1.0;
-const AUTO_ROTATE = 0.06;
+const AUTO_ROTATE = 0.05;
 
 const MOCK_VISITORS = [
   { lat: 37.7749, lon: -122.4194, label: 'San Francisco', count: 42 },
@@ -47,7 +47,6 @@ function latLonToVec3(lat, lon, radius = R) {
 }
 
 function colorForLat(lat, lon = 0, t = Math.random()) {
-  // Dark grey → cool silver; Japan region slightly brighter so it reads
   const inJapan = lat > 24 && lat < 46 && lon > 122 && lon < 150;
   const base = inJapan ? 0.72 : 0.38 + t * 0.22;
   const c = new THREE.Color(base, base * 1.02, base * 1.06);
@@ -62,7 +61,7 @@ function isLand(lat, lon) {
   if (lat > -35 && lat < 38 && lon > -18 && lon < 52) return Math.random() > 0.45;
   if (lat > 0 && lat < 75 && lon > 40 && lon < 150) return Math.random() > 0.35;
   if (lat > -45 && lat < -10 && lon > 112 && lon < 155) return Math.random() > 0.4;
-  if (lat > 24 && lat < 46 && lon > 122 && lon < 150) return Math.random() > 0.08; // denser Japan
+  if (lat > 24 && lat < 46 && lon > 122 && lon < 150) return Math.random() > 0.08;
   if (lat > -47 && lat < -34 && lon > 166 && lon < 179) return Math.random() > 0.5;
   if (lat > 60 && lat < 84 && lon > -60 && lon < -20) return Math.random() > 0.35;
   return false;
@@ -71,7 +70,7 @@ function isLand(lat, lon) {
 function buildLandParticles() {
   const positions = [];
   const colors = [];
-  const N = 18000;
+  const N = 28000;
   let placed = 0;
   let attempts = 0;
   while (placed < N && attempts < N * 8) {
@@ -125,7 +124,7 @@ async function tryTopoLand() {
         minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
       }
       const area = Math.max(0.05, (maxLon - minLon) * (maxLat - minLat));
-      const n = Math.max(4, Math.floor(density * Math.sqrt(area)));
+      const n = Math.max(8, Math.floor(density * Math.sqrt(area) * 1.65));
       for (let i = 0; i < n; i++) {
         const lon = minLon + Math.random() * (maxLon - minLon);
         const lat = minLat + Math.random() * (maxLat - minLat);
@@ -139,9 +138,9 @@ async function tryTopoLand() {
 
     function walk(geom) {
       if (!geom) return;
-      if (geom.type === 'Polygon') sampleRing(geom.coordinates[0], 28);
+      if (geom.type === 'Polygon') sampleRing(geom.coordinates[0], 42);
       else if (geom.type === 'MultiPolygon') {
-        for (const p of geom.coordinates) sampleRing(p[0], 28);
+        for (const p of geom.coordinates) sampleRing(p[0], 42);
       }
     }
 
@@ -183,16 +182,17 @@ async function boot(mount) {
   mount.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
-  camera.position.set(0, 0.08, 2.75);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+  camera.position.set(0, 0.12, 3.6);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.minDistance = 1.6;
-  controls.maxDistance = 4.2;
+  controls.minDistance = 2.8; // prevent zooming into the square crop
+  controls.maxDistance = 5.5;
   controls.rotateSpeed = 0.5;
+  controls.enableZoom = true;
 
   const globe = new THREE.Group();
   scene.add(globe);
@@ -225,7 +225,7 @@ async function boot(mount) {
     geo.setAttribute('position', new THREE.BufferAttribute(landPos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(landCol, 3));
     landPts = new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.03,
+      size: 0.018,
       vertexColors: true,
       transparent: true,
       opacity: 0.95,
@@ -399,9 +399,9 @@ async function boot(mount) {
         _t2.crossVectors(_n, _t1);
         const ph = landPhase[i];
         const sp = landSpeed[i];
-        const breathe = 1 + 0.09 * Math.sin(t * sp + ph) + 0.05 * Math.sin(t * sp * 0.37 + ph * 2.1);
-        const d1 = 0.05 * Math.sin(t * sp * 0.7 + ph * 1.3);
-        const d2 = 0.05 * Math.cos(t * sp * 0.9 + ph * 0.8);
+        const breathe = 1 + 0.035 * Math.sin(t * sp + ph) + 0.02 * Math.sin(t * sp * 0.37 + ph * 2.1);
+        const d1 = 0.022 * Math.sin(t * sp * 0.7 + ph * 1.3);
+        const d2 = 0.022 * Math.cos(t * sp * 0.9 + ph * 0.8);
         landPos[i3]     = (_n.x * len * breathe) + _t1.x * d1 + _t2.x * d2;
         landPos[i3 + 1] = (_n.y * len * breathe) + _t1.y * d1 + _t2.y * d2;
         landPos[i3 + 2] = (_n.z * len * breathe) + _t1.z * d1 + _t2.z * d2;
@@ -412,7 +412,7 @@ async function boot(mount) {
       }
       landPts.geometry.attributes.position.needsUpdate = true;
       landPts.geometry.attributes.color.needsUpdate = true;
-      landPts.material.size = 0.024 + 0.014 * (0.5 + 0.5 * Math.sin(t * 1.2));
+      landPts.material.size = 0.016 + 0.006 * (0.5 + 0.5 * Math.sin(t * 1.2));
 
       for (let i = 0; i < haloN; i++) {
         const i3 = i * 3;
