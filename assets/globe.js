@@ -227,12 +227,23 @@ async function boot(mount) {
   }
 
   const land = await tryTopoLand();
+  const landBase = new Float32Array(land.positions);
+  const landPos = new Float32Array(land.positions);
+  const landCol = new Float32Array(land.colors);
+  const landCount = landPos.length / 3;
+  const landPhase = new Float32Array(landCount);
+  const landSpeed = new Float32Array(landCount);
+  for (let i = 0; i < landCount; i++) {
+    landPhase[i] = Math.random() * Math.PI * 2;
+    landSpeed[i] = 0.4 + Math.random() * 1.2;
+  }
+  let landPts;
   {
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(land.positions, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(land.colors, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.022,
+    geo.setAttribute('position', new THREE.BufferAttribute(landPos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(landCol, 3));
+    landPts = new THREE.Points(geo, new THREE.PointsMaterial({
+      size: 0.024,
       vertexColors: true,
       transparent: true,
       opacity: 0.95,
@@ -240,28 +251,38 @@ async function boot(mount) {
       sizeAttenuation: true,
       blending: THREE.AdditiveBlending,
     }));
-    globe.add(pts);
+    globe.add(landPts);
   }
 
+  const haloN = 800;
+  const haloBase = new Float32Array(haloN * 3);
+  const haloPos = new Float32Array(haloN * 3);
+  const haloCol = new Float32Array(haloN * 3);
+  const haloPhase = new Float32Array(haloN);
+  const haloSpeed = new Float32Array(haloN);
+  const haloRadius = new Float32Array(haloN);
+  for (let i = 0; i < haloN; i++) {
+    const r = R * (1.2 + Math.random() * 0.85);
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    haloBase[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    haloBase[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+    haloBase[i * 3 + 2] = r * Math.cos(phi);
+    haloPos[i * 3] = haloBase[i * 3];
+    haloPos[i * 3 + 1] = haloBase[i * 3 + 1];
+    haloPos[i * 3 + 2] = haloBase[i * 3 + 2];
+    const c = new THREE.Color(0xffffff).lerp(new THREE.Color(0xff9e4a), Math.random());
+    haloCol[i * 3] = c.r; haloCol[i * 3 + 1] = c.g; haloCol[i * 3 + 2] = c.b;
+    haloPhase[i] = Math.random() * Math.PI * 2;
+    haloSpeed[i] = 0.3 + Math.random() * 1.4;
+    haloRadius[i] = r;
+  }
   const halo = (() => {
-    const n = 600;
-    const pos = new Float32Array(n * 3);
-    const col = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const r = R * (1.25 + Math.random() * 0.7);
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      pos[i * 3 + 2] = r * Math.cos(phi);
-      const c = new THREE.Color(0xffffff).lerp(new THREE.Color(0xff9e4a), Math.random());
-      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-    }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('position', new THREE.BufferAttribute(haloPos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(haloCol, 3));
     const p = new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.02, vertexColors: true, transparent: true, opacity: 0.4,
+      size: 0.022, vertexColors: true, transparent: true, opacity: 0.45,
       blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     scene.add(p);
@@ -371,12 +392,65 @@ async function boot(mount) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clock = new THREE.Clock();
 
+  const _v = new THREE.Vector3();
+  const _n = new THREE.Vector3();
+  const _t1 = new THREE.Vector3();
+  const _t2 = new THREE.Vector3();
+
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
 
     if (!interacting && !reduce) globe.rotation.y += AUTO_ROTATE * dt;
+
+    if (!reduce) {
+      for (let i = 0; i < landCount; i++) {
+        const i3 = i * 3;
+        _v.set(landBase[i3], landBase[i3 + 1], landBase[i3 + 2]);
+        const len = _v.length() || 1;
+        _n.copy(_v).multiplyScalar(1 / len);
+        _t1.set(-_n.z, 0, _n.x);
+        if (_t1.lengthSq() < 1e-6) _t1.set(1, 0, 0);
+        _t1.normalize();
+        _t2.crossVectors(_n, _t1);
+        const ph = landPhase[i];
+        const sp = landSpeed[i];
+        const breathe = 1 + 0.012 * Math.sin(t * sp + ph);
+        const d1 = 0.018 * Math.sin(t * sp * 0.7 + ph * 1.3);
+        const d2 = 0.018 * Math.cos(t * sp * 0.9 + ph * 0.8);
+        landPos[i3]     = (_n.x * len * breathe) + _t1.x * d1 + _t2.x * d2;
+        landPos[i3 + 1] = (_n.y * len * breathe) + _t1.y * d1 + _t2.y * d2;
+        landPos[i3 + 2] = (_n.z * len * breathe) + _t1.z * d1 + _t2.z * d2;
+        const tw = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * sp * 1.4 + ph));
+        landCol[i3]     = Math.min(1, land.colors[i3] * tw);
+        landCol[i3 + 1] = Math.min(1, land.colors[i3 + 1] * tw);
+        landCol[i3 + 2] = Math.min(1, land.colors[i3 + 2] * tw);
+      }
+      landPts.geometry.attributes.position.needsUpdate = true;
+      landPts.geometry.attributes.color.needsUpdate = true;
+      landPts.material.size = 0.02 + 0.008 * (0.5 + 0.5 * Math.sin(t * 1.2));
+
+      for (let i = 0; i < haloN; i++) {
+        const i3 = i * 3;
+        const ph = haloPhase[i];
+        const sp = haloSpeed[i];
+        const ang = t * sp * 0.35 + ph;
+        const r = haloRadius[i] * (1 + 0.04 * Math.sin(t * sp + ph));
+        const x0 = haloBase[i3], y0 = haloBase[i3 + 1], z0 = haloBase[i3 + 2];
+        const cos = Math.cos(ang * 0.15), sin = Math.sin(ang * 0.15);
+        let x = x0 * cos - z0 * sin;
+        let z = x0 * sin + z0 * cos;
+        let y = y0 + 0.04 * Math.sin(t * sp * 0.8 + ph);
+        const scale = r / (Math.hypot(x, y, z) || 1);
+        haloPos[i3] = x * scale;
+        haloPos[i3 + 1] = y * scale;
+        haloPos[i3 + 2] = z * scale;
+      }
+      halo.geometry.attributes.position.needsUpdate = true;
+      halo.rotation.y += dt * 0.08;
+      halo.rotation.x += dt * 0.02;
+    }
 
     const s = 0.8 + 0.25 * Math.sin(t * 3);
     beacon.scale.setScalar(s);
@@ -392,10 +466,6 @@ async function boot(mount) {
     }
     for (let i = 0; i < pings.length; i++) {
       pings[i].material.opacity = 0.5 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2 + i));
-    }
-    if (!reduce) {
-      halo.rotation.y += dt * 0.025;
-      halo.rotation.x += dt * 0.01;
     }
 
     controls.update();
