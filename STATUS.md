@@ -24,6 +24,9 @@ Last updated: 2026-12-19
   - `.card.work h3` spacing before the green `• Live` pill badge.
   - Mobile (`390×844`) sticky header preserves `AK` brand mark alongside `EN FR JP PT`.
   - `:root` specificity applied so `#BEC2FF` accents override legacy `assets/style.css` rules on `.btn.primary`, `.contact .btn.primary`, and `.role::before`.
+- **Content-hash cache busting** (`scripts/stamp-cache.py`, `index.html`, `_headers`, CI workflows):
+  - Zero-dependency Python script stamps 8-char SHA-256 `?v=<hash>` query strings on local CSS/JS assets and maintains an ES module `<script type="importmap">` (preserving singletons like `App.page` and Node test compatibility).
+  - `_headers` sets `Cache-Control: no-cache` for `/` and `/index.html`; both `cloudflare-pages.yml` and `deploy-gh.yaml` run `python3 scripts/stamp-cache.py dist` on deploy.
 - **Untouched boundaries**: `runtime/` was **not** modified (it is synced upstream from `agentic-web`).
 
 ## Verified

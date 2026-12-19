@@ -35,6 +35,8 @@ jobs:
           cp agent-manifest.json portfolio.network.json links.json agent-mcp.json dist/
           # The deployed version, which the header shows (assets/version.js).
           printf '{"commit":"%s","date":"%s"}\n' "$GITHUB_SHA" "$(git log -1 --format=%cI)" > dist/version.json
+          # Stamp content hashes onto local CSS/JS URLs in dist/index.html.
+          python3 scripts/stamp-cache.py dist
 
       # Creates the Pages project on the first run. Later runs fail here
       # because the project already exists, which is expected and ignored.

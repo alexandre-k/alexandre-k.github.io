@@ -44,6 +44,7 @@ jobs:
             [ -d "$d" ] && cp -r "$d" dist/
           done
           printf '{"commit":"%s","date":"%s"}\n' "$GITHUB_SHA" "$(git log -1 --format=%cI)" > dist/version.json
+          python3 scripts/stamp-cache.py dist
           ls -la dist
 
       - name: Setup Pages

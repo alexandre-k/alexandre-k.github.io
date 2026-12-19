@@ -98,6 +98,14 @@ The AES-256-GCM `CryptoKey` is generated with `extractable: false` and stored in
 - Selected via `?lang=` query param or `localStorage["ak-lang"]`.
 - `assets/app.js` updates elements with `data-i18n` and `data-i18n-aria`, and re-renders dynamic sections from `assets/data.js`.
 
+## Cache Busting (`scripts/stamp-cache.py`, `_headers`)
+
+- Local CSS and JS assets in `index.html` are stamped with 8-character SHA-256 content hashes (`?v=<hash>`) via `python3 scripts/stamp-cache.py [target_dir]`.
+- ES modules use transitive hashing (e.g., `site.js` hashes `site.js` plus `app.js`, `ai-providers.js`, and `key-vault.js`; `app.js` hashes `app.js` plus `portfolio.js`).
+- A `<script type="importmap">` in `index.html` maps `./assets/app.js`, `./assets/portfolio.js`, `./assets/ai-providers.js`, and `./assets/key-vault.js` to their `?v=<hash>` URLs so source files keep clean relative specifiers for `node --test` while browsers load a single shared module instance (preserving `App.page`).
+- `_headers` sets `Cache-Control: no-cache` on `/` and `/index.html` so Cloudflare Pages always revalidates `index.html` and discovers new asset hashes immediately.
+- Both `.github/workflows/cloudflare-pages.yml` and `.github/workflows/deploy-gh.yaml` run `python3 scripts/stamp-cache.py dist` during deployment. After local edits, run `python3 scripts/stamp-cache.py .` to refresh `index.html`.
+
 ## Local Development & Tests
 
 - Static server (use `no-store` headers while iterating to avoid ES module caching of `site.js` in the browser):
