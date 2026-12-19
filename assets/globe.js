@@ -24,8 +24,8 @@
     canvas.height = H;
     if (rect.width < 1024) {
       CX = W * 0.5;
-      CY = Math.min(H * 0.28, 240 * dpr);
-      R = Math.min(W, H) * 0.42;
+      R = Math.min(W * 0.34, H * 0.19, 148 * dpr);
+      CY = Math.round(64 * dpr + R * 1.24);
     } else {
       CX = W * 0.66;
       CY = H * 0.46;
