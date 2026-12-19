@@ -1014,7 +1014,7 @@
   stage.addEventListener('touchstart', function (e) {
     if (prefersReduced || !e.touches || !e.touches[0]) return;
     isPressing = true;
-    isDraggingSpin = true;
+    isDraggingSpin = false;
     dragState.lastX = e.touches[0].clientX;
     dragState.lastY = e.touches[0].clientY;
     spawnRippleFromClient(e.touches[0].clientX, e.touches[0].clientY, 0.9);
@@ -1022,17 +1022,28 @@
   }, { passive: true });
 
   stage.addEventListener('touchmove', function (e) {
-    if (prefersReduced || !e.touches || !e.touches[0]) return;
+    if (prefersReduced || !isPressing || !e.touches || !e.touches[0]) return;
     var tx = e.touches[0].clientX;
     var ty = e.touches[0].clientY;
     var dx = tx - dragState.lastX;
     var dy = ty - dragState.lastY;
+    if (!isDraggingSpin) {
+      if (Math.abs(dy) > Math.abs(dx) + 2) {
+        isPressing = false;
+        return;
+      }
+      if (Math.abs(dx) > 4 && Math.abs(dx) >= Math.abs(dy)) {
+        isDraggingSpin = true;
+      } else {
+        return;
+      }
+    }
     dragState.lastX = tx;
     dragState.lastY = ty;
     spinYaw -= dx * 0.011;
-    spinPitch = clamp(spinPitch - dy * 0.0085, -1.05, 1.05);
+    spinPitch = clamp(spinPitch - dy * 0.006, -1.05, 1.05);
     spinVelYaw = clamp(-dx * 0.48, -7, 7);
-    spinVelPitch = clamp(-dy * 0.34, -5, 5);
+    spinVelPitch = clamp(-dy * 0.25, -5, 5);
   }, { passive: true });
 
   stage.addEventListener('touchend', endPress, { passive: true });

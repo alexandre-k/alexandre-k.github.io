@@ -9,7 +9,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -64,26 +64,11 @@ body {
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.brand-name {
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 600;
-}
 .hero-mobile-stage {
   display: none;
 }
-@media (max-width: 640px) {
-  .brand .brand-mark {
-    display: inline-block !important;
-  }
-  .brand .brand-name {
-    display: inline !important;
-  }
-}
-@media (max-width: 379px) {
-  .brand .brand-name {
-    display: none !important;
-  }
+.brand .brand-mark {
+  display: inline-block;
 }
 .nav a {
   font-size: 14px;
@@ -334,6 +319,28 @@ footer.foot {
 #contact,
 footer.foot {
   background: #1A1B20;
+}
+footer.foot .wrap {
+  align-items: center;
+}
+footer.foot .ver {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #908F9C;
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity 140ms, color 140ms;
+}
+footer.foot .ver:hover {
+  opacity: 1;
+  color: #C7C5D2;
+}
+footer.foot .ver[hidden] {
+  display: none !important;
 }
 
 /* Selected work cards */
