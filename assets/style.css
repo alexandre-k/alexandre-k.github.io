@@ -8,23 +8,25 @@ TYPE    Figtree 800 for titles, Figtree for text, Noto Sans JP for Japanese
 LAYOUT  hero name + map, then bands: work, hackathon line, repository index, about, contact
 */
 :root{
-  color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0e1116);
-  --bg2:light-dark(#f3f4f6,#151a21);
-  --card:light-dark(#ffffff,#1a2029);
-  --ink:light-dark(#0b0d10,#eef1f4);
-  --mute:light-dark(#4b5563,#a3acb8);
-  --rule:light-dark(#dfe3e8,#2a323d);
-  --red:light-dark(#e6261f,#ff4d45);
-  --blue:light-dark(#0a5cff,#4d8bff);
-  --amber:light-dark(#ffb400,#ffc233);
-  --green:light-dark(#00a05a,#1fc47a);
-  --hub:light-dark(#ffffff,#0e1116);
-  --focus:light-dark(#0a5cff,#7aa7ff);
-  --r:14px;
-  --sans:"Figtree","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+  --bg:#121318;
+  --bg2:#1A1B20;
+  --card:rgba(30,31,37,0.92);
+  --ink:#E3E1E9;
+  --mute:#C7C5D2;
+  --rule:#464651;
+  --primary:#BEC2FF;
+  --on-primary:#222770;
+  --red:#f0a39c;
+  --blue:#7fd3ea;
+  --amber:#e2c27e;
+  --green:#93cdb6;
+  --hub:#121318;
+  --focus:#BEC2FF;
+  --r:16px;
+  --sans:"Instrument Sans","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:"Afacad Flux","Noto Sans JP",system-ui,sans-serif;
 }
-:root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 :lang(ja){--sans:"Noto Sans JP","Figtree",system-ui,"Hiragino Sans","Yu Gothic",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -58,15 +60,10 @@ p{margin:0 0 1em}
 .nav a:hover{color:var(--ink);background:var(--bg2)}
 .tools{display:flex;align-items:center;gap:8px;flex:none}
 .langs{display:flex;border:1px solid var(--rule);border-radius:999px;padding:3px}
-.langs button,.theme{font:600 14px var(--sans);color:var(--mute);background:none;border:0;border-radius:999px;min-height:38px;min-width:40px;padding:0 10px;cursor:pointer}
+.langs button{font:600 14px var(--sans);color:var(--mute);background:none;border:0;border-radius:999px;min-height:38px;min-width:40px;padding:0 10px;cursor:pointer}
 .langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .langs button:hover{color:var(--ink)}
 .langs button[aria-pressed=true]:hover{color:var(--bg)}
-.theme{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--rule)}
-.theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.theme .moon{fill:currentColor;stroke:none}
-.theme .sun,:root.dark .theme .moon{display:none}
-:root.dark .theme .sun{display:block}
 
 /* Hero */
 .hero{max-width:1340px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-top:clamp(36px,5vw,72px)}
@@ -238,13 +235,14 @@ p{margin:0 0 1em}
 :root .bar{height:4px}
 
 :root{
-  --bg:light-dark(#f6f8fa,#0b1015);--bg2:light-dark(#eef2f5,#0f151b);--card:light-dark(#ffffffd9,#141c24cc);
-  --ink:light-dark(#1d2630,#e9eef2);--mute:light-dark(#6b7785,#8d99a6);--rule:light-dark(#dde3e9,#24303b);
-  --red:light-dark(#e0827a,#f0a39c);--blue:light-dark(#3aa8c9,#7fd3ea);--amber:light-dark(#c9a45a,#e2c27e);--green:light-dark(#6aae95,#93cdb6);
-  --hub:var(--bg);--focus:var(--blue);--r:18px;
-  --sans:"Inter","Noto Sans JP",system-ui,sans-serif;--display:"Inter Tight","Noto Sans JP",sans-serif;
+  --bg:#121318;--bg2:#1A1B20;--card:rgba(30,31,37,0.92);
+  --ink:#E3E1E9;--mute:#C7C5D2;--rule:#464651;
+  --primary:#BEC2FF;--on-primary:#222770;
+  --red:#f0a39c;--blue:#7fd3ea;--amber:#e2c27e;--green:#93cdb6;
+  --hub:var(--bg);--focus:var(--primary);--r:16px;
+  --sans:"Instrument Sans","Noto Sans JP",system-ui,sans-serif;--display:"Afacad Flux","Noto Sans JP",sans-serif;
 }
-:root body{background-image:radial-gradient(90% 60% at 70% -10%,color-mix(in srgb,var(--blue) 12%,transparent),transparent 70%);background-attachment:fixed}
+:root body{background-color:#121318}
 :root :is(h1,h2,h3,.stats dd){font-family:var(--display);font-weight:300;letter-spacing:-.02em}
 :root .hero h1{font-weight:200;font-size:clamp(52px,8vw,108px)}
 :root h3{font-weight:500}
@@ -293,7 +291,7 @@ p{margin:0 0 1em}
 }
 @media (max-width:600px){
   body{font-size:16px}
-  .brand span{display:none}
+  .brand .brand-name{display:none}
   .top-in{gap:10px;justify-content:space-between}
   .langs button{min-width:36px;padding:0 7px;font-size:13px}
   .feat{grid-template-columns:minmax(0,1fr)}
@@ -432,14 +430,7 @@ p{margin:0 0 1em}
   box-shadow: 0 1px 2px #00000022;
 }
 
-/* Theme toggle polish */
-.theme {
-  border-radius: 999px;
-  transition: background 0.15s, border-color 0.15s;
-}
-.theme:hover {
-  background: var(--bg2);
-}
+/* Theme switcher removed: dark-only site */
 
 /* Agent section – product-like panel */
 #assistant {

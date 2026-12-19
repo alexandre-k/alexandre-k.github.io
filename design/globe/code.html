@@ -1,0 +1,1098 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Particle Earth</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4F559F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#686EBA',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#5A5C7B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D9DAFF',
+        'light-on-secondary-container': '#5D5E7D',
+        'light-tertiary': '#705D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C4AA3E',
+        'light-on-tertiary-container': '#4C3F00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B20',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#DAD9E0',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3FA',
+        'light-surface-container': '#EEEDF4',
+        'light-surface-container-high': '#E9E7EF',
+        'light-surface-container-highest': '#E3E1E9',
+        'light-on-surface': '#1A1B20',
+        'light-surface-variant': '#E3E1EF',
+        'light-on-surface-variant': '#464651',
+        'light-outline': '#777682',
+        'light-outline-variant': '#C7C5D2',
+        'light-inverse-surface': '#2F3036',
+        'light-inverse-on-surface': '#F1F0F7',
+        'light-inverse-primary': '#BEC2FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#BEC2FF',
+        'dark-on-primary': '#222770',
+        'dark-primary-container': '#848AD8',
+        'dark-on-primary-container': '#06095A',
+        'dark-secondary': '#C3C4E7',
+        'dark-on-secondary': '#2C2E4A',
+        'dark-secondary-container': '#424462',
+        'dark-on-secondary-container': '#B1B2D5',
+        'dark-tertiary': '#E1C557',
+        'dark-on-tertiary': '#3A3000',
+        'dark-tertiary-container': '#C4AA3E',
+        'dark-on-tertiary-container': '#4C3F00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121318',
+        'dark-on-background': '#E3E1E9',
+        'dark-surface': '#121318',
+        'dark-surface-dim': '#121318',
+        'dark-surface-bright': '#38393E',
+        'dark-surface-container-lowest': '#0D0E13',
+        'dark-surface-container-low': '#1A1B20',
+        'dark-surface-container': '#1E1F25',
+        'dark-surface-container-high': '#292A2F',
+        'dark-surface-container-highest': '#34343A',
+        'dark-on-surface': '#E3E1E9',
+        'dark-surface-variant': '#464651',
+        'dark-on-surface-variant': '#C7C5D2',
+        'dark-outline': '#908F9C',
+        'dark-outline-variant': '#464651',
+        'dark-inverse-surface': '#E3E1E9',
+        'dark-inverse-on-surface': '#2F3036',
+        'dark-inverse-primary': '#5157A2',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '280ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    [hidden] { display: none !important; }
+    .hero-radial-ground {
+      background-color: #EFEFF2;
+      background-image: radial-gradient(
+        ellipse 62% 52% at 50% 48%,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(235, 236, 240, 0.4) 55%,
+        rgba(224, 226, 232, 0) 100%
+      );
+    }
+    .sphere-floor-shadow {
+      background: radial-gradient(
+        ellipse 50% 50% at 50% 50%,
+        rgba(24, 26, 36, 0.20) 0%,
+        rgba(24, 26, 36, 0.08) 48%,
+        rgba(24, 26, 36, 0) 100%
+      );
+    }
+    @media (prefers-color-scheme: dark) {
+      .hero-radial-ground {
+        background-color: #18191E;
+        background-image: radial-gradient(
+          ellipse 62% 52% at 50% 48%,
+          rgba(40, 42, 52, 0.46) 0%,
+          rgba(26, 27, 34, 0.24) 52%,
+          rgba(24, 25, 30, 0) 100%
+        );
+      }
+      .sphere-floor-shadow {
+        background: radial-gradient(
+          ellipse 50% 50% at 50% 50%,
+          rgba(6, 7, 11, 0.72) 0%,
+          rgba(12, 13, 18, 0.34) 48%,
+          rgba(24, 25, 30, 0) 100%
+        );
+      }
+    }
+    html.dark .hero-radial-ground {
+      background-color: #18191E;
+      background-image: radial-gradient(
+        ellipse 62% 52% at 50% 48%,
+        rgba(40, 42, 52, 0.46) 0%,
+        rgba(26, 27, 34, 0.24) 52%,
+        rgba(24, 25, 30, 0) 100%
+      );
+    }
+    html.dark .sphere-floor-shadow {
+      background: radial-gradient(
+        ellipse 50% 50% at 50% 50%,
+        rgba(6, 7, 11, 0.72) 0%,
+        rgba(12, 13, 18, 0.34) 48%,
+        rgba(24, 25, 30, 0) 100%
+      );
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .motion-sphere-wrap {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface antialiased">
+
+  <main class="min-h-[1024px] hero-radial-ground flex flex-col items-center justify-center px-gutter-lg select-none" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sphere-stage" class="motion-sphere-wrap relative w-[280px] h-[280px] md:w-[380px] md:h-[380px] flex items-center justify-center cursor-pointer touch-none" role="img" aria-label="Interactive particle Earth sphere">
+      <canvas id="sculptural-sphere" width="680" height="680" class="w-full h-full block"></canvas>
+    </div>
+    <div id="sphere-shadow" class="sphere-floor-shadow w-[210px] md:w-[280px] h-8 md:h-10 -mt-gutter-xs pointer-events-none" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById('sculptural-sphere');
+      var stage = document.getElementById('sphere-stage');
+      var shadow = document.getElementById('sphere-shadow');
+      var readout = document.getElementById('motion-readout');
+      if (!canvas || !stage) return;
+
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var W = canvas.width;
+      var H = canvas.height;
+      var CX = W * 0.5;
+      var CY = H * 0.5;
+      var R = W * 0.305;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      // High-precision Earth continent polygons ([latDeg, lonDeg])
+      var CONTINENT_POLYS = [
+        // North America
+        [[70,-165],[71,-155],[69,-135],[70,-110],[68,-82],[62,-78],[53,-80],[52,-60],[47,-53],[44,-66],[41,-70],[35,-76],[25,-80],[30,-85],[29,-95],[22,-97],[18,-95],[21,-87],[16,-84],[9,-78],[8,-82],[14,-92],[19,-104],[24,-107],[32,-117],[38,-123],[48,-125],[58,-137],[60,-148],[55,-162],[61,-166],[66,-168]],
+        // Greenland
+        [[83,-35],[81,-18],[74,-20],[68,-30],[60,-44],[65,-53],[73,-56],[78,-70],[82,-52]],
+        // South America
+        [[11,-74],[10,-62],[6,-52],[0,-49],[-5,-35],[-13,-38],[-23,-42],[-34,-53],[-42,-64],[-52,-68],[-55,-67],[-53,-74],[-42,-74],[-30,-71],[-18,-70],[-5,-81],[2,-79],[8,-77]],
+        // Africa
+        [[36,-6],[37,10],[33,12],[31,32],[22,37],[12,44],[12,51],[2,45],[-10,40],[-25,35],[-34,26],[-34,18],[-22,14],[-12,13],[-4,11],[4,9],[5,-4],[10,-15],[20,-17],[30,-10]],
+        // Madagascar
+        [[-12,49],[-16,50],[-25,47],[-25,44],[-17,44]],
+        // Europe & Eurasia (Iberia, Scandinavia, Arabia, India, SE Asia, Korea, Siberia)
+        [[36,-9],[43,-9],[44,-2],[48,-5],[51,2],[54,8],[58,6],[63,5],[70,20],[71,28],[69,42],[68,65],[73,82],[76,104],[72,130],[70,160],[66,178],[60,165],[53,158],[51,141],[43,132],[39,128],[35,129],[35,126],[38,125],[40,121],[37,122],[32,121],[24,118],[21,108],[12,109],[9,105],[13,100],[7,100],[2,103],[8,98],[16,96],[22,91],[19,85],[8,77],[21,72],[25,66],[25,57],[29,48],[25,51],[22,59],[13,45],[21,39],[30,33],[36,36],[38,27],[41,28],[40,24],[38,21],[42,18],[45,14],[40,18],[38,15],[44,9],[42,3],[37,-2]],
+        // Great Britain & Ireland
+        [[58,-5],[57,-2],[52,2],[50,-5],[54,-4]],
+        [[55,-8],[54,-6],[52,-6],[52,-10]],
+        // Japan: Hokkaido & Honshu/Shikoku/Kyushu (slightly fuller coastline)
+        [[45.6,141.6],[44.3,145.6],[42.7,144.6],[41.3,141.0],[42.6,139.6]],
+        [[41.5,140.2],[40.6,142.0],[38.2,141.6],[35.4,141.1],[34.3,137.0],[33.3,135.8],[34.1,132.4],[33.0,131.8],[31.1,130.6],[32.8,129.5],[34.4,130.7],[35.7,133.5],[37.1,136.8],[38.7,139.1]],
+        // Taiwan & Philippines
+        [[25.2,121.5],[22.0,120.8],[23.5,120.1]],
+        [[18.4,121.5],[14.0,123.5],[7.0,126.2],[6.0,124.2],[12.0,121.5],[16.5,120.2]],
+        // Sumatra / Java, Borneo, New Guinea
+        [[5.5,95.3],[1.0,103.5],[-6.0,105.8],[-8.5,114.5],[-7.5,111.0],[-4.0,102.0],[1.5,98.5]],
+        [[6.8,116.8],[2.0,118.2],[-3.5,115.5],[-3.0,110.2],[2.0,109.5]],
+        [[-1.0,131.0],[-4.0,141.0],[-10.0,150.0],[-8.0,138.0],[-4.0,133.5]],
+        // Australia & New Zealand
+        [[-11,132],[-12,136],[-15,136],[-12,142],[-20,149],[-28,153],[-37,150],[-38,144],[-35,136],[-32,128],[-34,115],[-22,114],[-15,124]],
+        [[-35,173],[-38,178],[-42,174],[-46,168],[-44,169],[-39,174]]
+      ];
+
+      function pointInPoly(latDeg, lonDeg, poly) {
+        var inside = false;
+        for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          var yi = poly[i][0], xi = poly[i][1];
+          var yj = poly[j][0], xj = poly[j][1];
+          var intersect = ((yi > latDeg) !== (yj > latDeg)) &&
+            (lonDeg < (xj - xi) * (latDeg - yi) / ((yj - yi) || 1e-6) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function isEarthLand(latRad, lonRad) {
+        var latDeg = latRad * 57.2957795;
+        var lonDeg = lonRad * 57.2957795;
+        if (latDeg < -70 + 2.5 * Math.sin(lonRad * 3.0)) return true;
+        for (var p = 0; p < CONTINENT_POLYS.length; p++) {
+          if (pointInPoly(latDeg, lonDeg, CONTINENT_POLYS[p])) return true;
+        }
+        return false;
+      }
+
+      // Build high-resolution Fibonacci-sphere Earth + clouds + atmosphere + auroras + magnetic field
+      var TOTAL_SURFACE = 6400;
+      var TOTAL_CLOUDS = 360;
+      var TOTAL_ATMO = 1400;
+      var particles = [];
+      var goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+      for (var i = 0; i < TOTAL_SURFACE; i++) {
+        var y = 1 - (i / (TOTAL_SURFACE - 1)) * 2;
+        var radAtY = Math.sqrt(Math.max(0, 1 - y * y));
+        var theta = goldenAngle * i;
+        var x = Math.cos(theta) * radAtY;
+        var z = Math.sin(theta) * radAtY;
+
+        // North-up (+lat at -y on canvas) and East-right (lon=0 at +z, +lon at +x)
+        var lat = Math.asin(clamp(-y, -1, 1));
+        var lon = Math.atan2(x, z);
+        var isLand = isEarthLand(lat, lon);
+
+        particles.push({
+          bx: x, by: y, bz: z,
+          isLand: isLand,
+          isSwarm: false,
+          isAtmo: false,
+          isAurora: false,
+          isMagField: false,
+          phase: (i * 0.6180339) % (Math.PI * 2),
+          speed: 0.7 + ((i * 17) % 100) / 160,
+          baseSize: isLand ? 1.65 : 1.12,
+          sx: 0, sy: 0, sz: 0,
+          vx: 0, vy: 0, vz: 0
+        });
+      }
+
+      // Subtle extra fill for Japan archipelago (balanced, not over-packed)
+      for (var jp = 0; jp < 95; jp++) {
+        var jLatDeg = 30.5 + ((jp * 37) % 1000) / 1000 * 15.5;
+        var jLonDeg = 129.0 + ((jp * 73 + 19) % 1000) / 1000 * 17.0;
+        var jLat = jLatDeg / 57.2957795;
+        var jLon = jLonDeg / 57.2957795;
+        if (!isEarthLand(jLat, jLon)) continue;
+        var jy = -Math.sin(jLat);
+        var jCos = Math.cos(jLat);
+        particles.push({
+          bx: Math.sin(jLon) * jCos,
+          by: jy,
+          bz: Math.cos(jLon) * jCos,
+          isLand: true,
+          isSwarm: false,
+          isAtmo: false,
+          isAurora: false,
+          isMagField: false,
+          phase: (jp * 0.91) % (Math.PI * 2),
+          speed: 0.75 + ((jp * 13) % 100) / 160,
+          baseSize: 1.55,
+          sx: 0, sy: 0, sz: 0,
+          vx: 0, vy: 0, vz: 0
+        });
+      }
+
+      // White cloud particles drifting just above the surface
+      for (var j = 0; j < TOTAL_CLOUDS; j++) {
+        var sy = 1 - (j / (TOTAL_CLOUDS - 1)) * 2;
+        var sr = Math.sqrt(Math.max(0, 1 - sy * sy));
+        var st = goldenAngle * (j * 2.3);
+        var cLat = Math.asin(clamp(-sy, -1, 1));
+        var cLon = Math.atan2(Math.cos(st) * sr, Math.sin(st) * sr);
+        var cloudNoise = Math.sin(cLat * 4.5 + cLon * 3.0) + Math.cos(cLat * 7.0 - cLon * 5.0);
+        if (cloudNoise < -0.25) continue;
+
+        var shell = 1.02 + ((j * 37) % 100) * 0.0007;
+        particles.push({
+          bx: Math.cos(st) * sr * shell,
+          by: sy * shell,
+          bz: Math.sin(st) * sr * shell,
+          isLand: false,
+          isSwarm: true,
+          isAtmo: false,
+          isAurora: false,
+          isMagField: false,
+          phase: (j * 1.13) % (Math.PI * 2),
+          speed: 0.85 + ((j * 29) % 100) / 140,
+          baseSize: 1.1 + ((j * 13) % 10) * 0.05,
+          sx: 0, sy: 0, sz: 0,
+          vx: 0, vy: 0, vz: 0
+        });
+      }
+
+      // Dense outer atmospheric particle halo moving independently of the globe
+      for (var a = 0; a < TOTAL_ATMO; a++) {
+        var ay = 1 - (a / (TOTAL_ATMO - 1)) * 2;
+        var ar = Math.sqrt(Math.max(0, 1 - ay * ay));
+        var at = goldenAngle * (a * 3.17);
+        var atmoShell = 1.055 + ((a * 53) % 100) * 0.00095;
+        particles.push({
+          bx: Math.cos(at) * ar * atmoShell,
+          by: ay * atmoShell,
+          bz: Math.sin(at) * ar * atmoShell,
+          isLand: false,
+          isSwarm: false,
+          isAtmo: true,
+          isAurora: false,
+          isMagField: false,
+          phase: (a * 0.77) % (Math.PI * 2),
+          speed: 0.6 + ((a * 19) % 100) / 160,
+          baseSize: 0.95 + ((a * 11) % 10) * 0.07,
+          sx: 0, sy: 0, sz: 0,
+          vx: 0, vy: 0, vz: 0
+        });
+      }
+
+      // Artistic Aurora Borealis (North Pole) & Aurora Australis (South Pole) multi-ribbon curtains
+      var AURORA_COLS = 130;
+      var AURORA_ROWS = 9;
+      for (var pole = -1; pole <= 1; pole += 2) {
+        for (var band = 0; band < 2; band++) {
+          var bandOffset = band === 0 ? 0 : 0.075;
+          var cols = band === 0 ? AURORA_COLS : 90;
+          for (var col = 0; col < cols; col++) {
+            var auLon = (col / cols) * Math.PI * 2 + band * 0.25;
+            var ribbonWave = Math.sin(auLon * 4.0 + pole * 1.2 + band) * 0.065 +
+                             Math.cos(auLon * 3.0 - band * 0.8) * 0.035;
+            var auLat = pole * (1.11 + bandOffset + ribbonWave);
+            var aCos = Math.cos(auLat);
+            var aSin = Math.sin(auLat);
+            for (var row = 0; row < AURORA_ROWS; row++) {
+              var altLayer = row / (AURORA_ROWS - 1); // 0 (lower luminous edge) -> 1 (feathered top)
+              var auShell = 1.028 + altLayer * (band === 0 ? 0.17 : 0.14);
+              particles.push({
+                bx: Math.sin(auLon) * aCos * auShell,
+                by: -aSin * auShell,
+                bz: Math.cos(auLon) * aCos * auShell,
+                isLand: false,
+                isSwarm: false,
+                isAtmo: false,
+                isAurora: true,
+                isMagField: false,
+                isSolarWind: false,
+                auLon: auLon,
+                pole: pole,
+                auBand: band,
+                altLayer: altLayer,
+                phase: auLon * 2.0 + band * 1.4,
+                speed: 1.2,
+                baseSize: (band === 0 ? 1.65 : 1.35) + (1 - Math.abs(altLayer - 0.32)) * 0.85,
+                sx: 0, sy: 0, sz: 0,
+                vx: 0, vy: 0, vz: 0
+              });
+            }
+          }
+        }
+      }
+
+      // Earth dipole magnetic field lines (r = L * cos^2(lat)) arching pole-to-pole
+      var MAG_MERIDIANS = 10;
+      var MAG_L_SHELLS = [1.38, 1.56];
+      for (var ls = 0; ls < MAG_L_SHELLS.length; ls++) {
+        var Lval = MAG_L_SHELLS[ls];
+        for (var m = 0; m < MAG_MERIDIANS; m++) {
+          var mLon = (m / MAG_MERIDIANS) * Math.PI * 2 + ls * 0.31;
+          for (var s = 0; s < 26; s++) {
+            var mLat = (-1.12 + (s / 25) * 2.24); // -64° to +64°
+            var mCos = Math.cos(mLat);
+            var mR = Lval * mCos * mCos;
+            if (mR < 1.02) continue;
+            particles.push({
+              bx: Math.sin(mLon) * mCos * mR,
+              by: -Math.sin(mLat) * mR,
+              bz: Math.cos(mLon) * mCos * mR,
+              isLand: false,
+              isSwarm: false,
+              isAtmo: false,
+              isAurora: false,
+              isMagField: true,
+              isSolarWind: false,
+              phase: (s * 0.35 + m * 0.7) % (Math.PI * 2),
+              speed: 1.1,
+              baseSize: 1.15,
+              sx: 0, sy: 0, sz: 0,
+              vx: 0, vy: 0, vz: 0
+            });
+          }
+        }
+      }
+
+      // Solar wind particle stream flowing from the sunward side and deflecting around the magnetosphere
+      var TOTAL_SOLAR_WIND = 200;
+      for (var sw = 0; sw < TOTAL_SOLAR_WIND; sw++) {
+        var swAngle = ((sw * 2.399963) % (Math.PI * 2));
+        var swSpread = 0.28 + Math.sqrt(((sw * 47) % 100) / 100) * 1.32;
+        particles.push({
+          bx: 0, by: 0, bz: 0,
+          isLand: false,
+          isSwarm: false,
+          isAtmo: false,
+          isAurora: false,
+          isMagField: false,
+          isSolarWind: true,
+          swAngle: swAngle,
+          swSpread: swSpread,
+          swOffset: (sw / TOTAL_SOLAR_WIND),
+          phase: (sw * 0.83) % (Math.PI * 2),
+          speed: 0.32 + ((sw * 19) % 100) / 360,
+          baseSize: 0.85 + ((sw * 7) % 10) * 0.08,
+          sx: 0, sy: 0, sz: 0,
+          vx: 0, vy: 0, vz: 0
+        });
+      }
+
+      var spring = {
+        x: 0, vx: 0, targetX: 0,
+        y: 0, vy: 0, targetY: 0,
+        scale: 1, vScale: 0, targetScale: 1
+      };
+      var pointer = { x: 0, y: 0, active: false };
+      var ripples = [];
+      var lastHoverRipple = 0;
+      var impulse = 0;
+      var stiffness = 140;
+      var damping = 22;
+      var lastTime = performance.now();
+      var startTime = lastTime;
+
+      // Earth orientation & long-press rotation state (starts centered on Japan)
+      var spinYaw = 2.41;
+      var spinPitch = -0.25;
+      var spinVelYaw = 0;
+      var spinVelPitch = 0;
+      var isPressing = false;
+      var isDraggingSpin = false;
+      var pressTimer = null;
+      var dragState = { lastX: 0, lastY: 0, pointerId: null };
+
+      // Sun direction (strong side-front angle so day/night terminator crosses the globe)
+      var Lx = -0.84, Ly = -0.26, Lz = 0.48;
+      var Llen = Math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz);
+      Lx /= Llen; Ly /= Llen; Lz /= Llen;
+
+      function spawnRippleFromClient(clientX, clientY, strength) {
+        var rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var normRadius = R / (W * 0.5);
+        var sx = ((clientX - rect.left) / rect.width * 2 - 1) / normRadius;
+        var sy = ((clientY - rect.top) / rect.height * 2 - 1) / normRadius;
+        var r2 = sx * sx + sy * sy;
+        if (r2 > 1.25) return;
+        if (r2 > 1.0) {
+          var inv = 1 / Math.sqrt(r2);
+          sx *= inv;
+          sy *= inv;
+          r2 = 1.0;
+        }
+        var sz = Math.sqrt(Math.max(0.04, 1 - r2));
+
+        // Only spawn ripples when touching oceans (never on continents)
+        var rot = spinYaw + spring.x * 0.015;
+        var cosR = Math.cos(rot), sinR = Math.sin(rot);
+        var cosT = Math.cos(spinPitch), sinT = Math.sin(spinPitch);
+        var ry = sy * cosT + sz * sinT;
+        var rz = -sy * sinT + sz * cosT;
+        var rx = sx;
+        var bx = rx * cosR + rz * sinR;
+        var bz = -rx * sinR + rz * cosR;
+        var by = ry;
+        var lat = Math.asin(clamp(-by, -1, 1));
+        var lon = Math.atan2(bx, bz);
+        if (isEarthLand(lat, lon)) return;
+
+        ripples.push({ ox: sx, oy: sy, oz: sz, age: 0, strength: strength });
+        if (ripples.length > 6) ripples.shift();
+      }
+
+      function isDarkTheme() {
+        if (document.documentElement.classList.contains('dark')) return true;
+        return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+
+      function renderFrame(t, rotAngle, tiltAngle) {
+        var dark = isDarkTheme();
+        ctx.clearRect(0, 0, W, H);
+
+        // Day/night core backing: subtle sunlit glow on the left, deep obscurity on the right
+        var coreGrad = ctx.createLinearGradient(
+          CX - R * 0.95, CY - R * 0.28,
+          CX + R * 0.92, CY + R * 0.28
+        );
+        if (dark) {
+          coreGrad.addColorStop(0.0, 'rgba(64, 92, 148, 0.34)');
+          coreGrad.addColorStop(0.45, 'rgba(24, 32, 54, 0.44)');
+          coreGrad.addColorStop(0.72, 'rgba(10, 12, 22, 0.78)');
+          coreGrad.addColorStop(1.0, 'rgba(8, 10, 18, 0.86)');
+        } else {
+          coreGrad.addColorStop(0.0, 'rgba(222, 232, 248, 0.48)');
+          coreGrad.addColorStop(0.46, 'rgba(148, 162, 196, 0.36)');
+          coreGrad.addColorStop(0.74, 'rgba(32, 38, 62, 0.56)');
+          coreGrad.addColorStop(1.0, 'rgba(18, 22, 36, 0.68)');
+        }
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(CX, CY, R * 1.0, 0, Math.PI * 2);
+        ctx.fill();
+
+        var cosR = Math.cos(rotAngle);
+        var sinR = Math.sin(rotAngle);
+        var tilt = typeof tiltAngle === 'number' ? tiltAngle : -0.25;
+        var cosT = Math.cos(tilt);
+        var sinT = Math.sin(tilt);
+
+        // Independent atmosphere orbital rotation & gentle precession
+        var atmoRot = 0.65 + t * 0.22;
+        var cosAR = Math.cos(atmoRot);
+        var sinAR = Math.sin(atmoRot);
+        var atmoTilt = 0.18 + Math.sin(t * 0.25) * 0.08;
+        var cosAT = Math.cos(atmoTilt);
+        var sinAT = Math.sin(atmoTilt);
+
+        // Orthonormal basis perpendicular to sun direction L for solar wind & specular glint
+        var Hx = Lx, Hy = Ly, Hz = Lz + 1.0;
+        var Hlen = Math.sqrt(Hx * Hx + Hy * Hy + Hz * Hz) || 1;
+        Hx /= Hlen; Hy /= Hlen; Hz /= Hlen;
+
+        var Ux = 0, Uy = Lz, Uz = -Ly;
+        var Ulen = Math.sqrt(Ux * Ux + Uy * Uy + Uz * Uz) || 1;
+        Ux /= Ulen; Uy /= Ulen; Uz /= Ulen;
+        var Vx = Ly * Uz - Lz * Uy;
+        var Vy = Lz * Ux - Lx * Uz;
+        var Vz = Lx * Uy - Ly * Ux;
+
+        var projected = [];
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+
+          var wx, wy, wz;
+          var windFade = 1;
+          var tx = 0, ty = 0, tz = 0;
+
+          if (p.isSolarWind) {
+            // Solar wind streaming from sunward side and deflecting around Earth's bow shock
+            var prog = (p.swOffset + t * p.speed) % 1;
+            var along = 2.05 - prog * 3.85;
+            var deflect = p.swSpread + 0.72 * Math.exp(-along * along * 1.15);
+            var angSw = p.swAngle + t * 0.14;
+            var cSw = Math.cos(angSw), sSw = Math.sin(angSw);
+            wx = Lx * along + (Ux * cSw + Vx * sSw) * deflect;
+            wy = Ly * along + (Uy * cSw + Vy * sSw) * deflect;
+            wz = Lz * along + (Uz * cSw + Vz * sSw) * deflect;
+            windFade = Math.sin(prog * Math.PI);
+          } else {
+            var rx, ry, rz;
+            if (p.isAtmo) {
+              // Atmosphere moves independently of the globe's spin & tilt
+              rx = p.bx * cosAR - p.bz * sinAR;
+              rz = p.bx * sinAR + p.bz * cosAR;
+              ry = p.by;
+              ty = ry * cosAT - rz * sinAT;
+              tz = ry * sinAT + rz * cosAT;
+              tx = rx;
+            } else {
+              // Rotate around Y axis
+              rx = p.bx * cosR - p.bz * sinR;
+              rz = p.bx * sinR + p.bz * cosR;
+              ry = p.by;
+
+              // Apply axial tilt around Z/X
+              ty = ry * cosT - rz * sinT;
+              tz = ry * sinT + rz * cosT;
+              tx = rx;
+            }
+
+            if (p.isAurora) {
+              // Artistic multi-ribbon silk curtains with vertical ray striations
+              var fold = Math.sin(p.auLon * 4.0 - t * 1.35 + p.pole + p.auBand * 1.1) * 0.085 +
+                         Math.cos(p.auLon * 7.0 + t * 0.95 - p.auBand) * 0.042;
+              var lift = Math.sin(p.auLon * 3.0 + t * 1.55 + p.auBand) * 0.046;
+              var sway = 0.25 + p.altLayer * 1.05;
+              var rLen = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+              var rxU = tx / rLen, ryU = ty / rLen, rzU = tz / rLen;
+              wx = tx + rxU * (fold * sway) + Math.cos(p.auLon + t * 0.8) * 0.028 * sway + p.sx;
+              wy = ty + ryU * (lift * sway) + p.sy;
+              wz = tz + rzU * (fold * sway) + Math.sin(p.auLon + t * 0.8) * 0.028 * sway + p.sz;
+            } else if (p.isMagField) {
+              // Solar wind gently compresses the sunward magnetosphere & stretches the nightside tail
+              var mLen = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+              var sunAlign = (tx * Lx + ty * Ly + tz * Lz) / mLen;
+              var solarPush = -sunAlign * 0.075;
+              var mWave = Math.sin(t * 1.15 * p.speed + p.phase + ty * 3.2) * 0.012;
+              wx = tx * (1 + solarPush) - Lx * 0.04 + mWave + p.sx;
+              wy = ty * (1 + solarPush) - Ly * 0.04 + mWave + p.sy;
+              wz = tz * (1 + solarPush) - Lz * 0.04 + mWave * 0.7 + p.sz;
+            } else {
+              // Smooth swarm-like curl displacement
+              var swarmAmp = p.isAtmo ? 0.032 : (p.isSwarm ? 0.048 : (0.010 + impulse * 0.04));
+              var wave1 = Math.sin(t * 1.15 * p.speed + p.phase + ty * 3.2);
+              var wave2 = Math.cos(t * 0.95 * p.speed + p.phase * 1.3 + tx * 3.5);
+              wx = tx + wave1 * swarmAmp + p.sx;
+              wy = ty + wave2 * swarmAmp + p.sy;
+              wz = tz + Math.sin(t * 1.05 + p.phase + tx * 2.8) * swarmAmp * 0.7 + p.sz;
+            }
+          }
+
+          // Concentric 3D spherical surface ripples from touch/pointer (oceans only, never continents)
+          var rippleGlow = 0;
+          var isOcean = !p.isLand && !p.isSwarm && !p.isAtmo && !p.isAurora && !p.isMagField && !p.isSolarWind;
+          if (ripples.length > 0 && isOcean) {
+            var pLen = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+            var ux = tx / pLen, uy = ty / pLen, uz = tz / pLen;
+            for (var rIdx = 0; rIdx < ripples.length; rIdx++) {
+              var rp = ripples[rIdx];
+              var dot = clamp(ux * rp.ox + uy * rp.oy + uz * rp.oz, -1, 1);
+              var ang = Math.acos(dot);
+              var waveFront = rp.age * 2.1;
+              var band = ang - waveFront;
+              var env = Math.exp(-band * band * 14.0) * Math.exp(-rp.age * 1.35) * rp.strength;
+              if (env > 0.004) {
+                var disp = Math.sin(band * 12.0) * env * 0.11;
+                wx += ux * disp;
+                wy += uy * disp;
+                wz += uz * disp;
+                rippleGlow = Math.max(rippleGlow, clamp(env * 0.65, 0, 1));
+              }
+            }
+          }
+
+          // Perspective projection
+          var persp = 1 / (1 - wz * 0.22);
+          var px = CX + wx * R * persp;
+          var py = CY + wy * R * persp;
+
+          // Depth visibility (keep outer atmosphere, auroras, magnetic field, and solar wind visible around limb)
+          var depth = (wz + 1.0) * 0.5;
+          var minDepth = (p.isMagField || p.isAtmo || p.isAurora || p.isSolarWind) ? 0.03 : 0.12;
+          if (depth < minDepth) continue;
+
+          // Normal & varied solar impact (terminator, twilight scattering, ocean specular glint)
+          var nLen = Math.sqrt(wx * wx + wy * wy + wz * wz) || 1;
+          var nx = wx / nLen, ny = wy / nLen, nz = wz / nLen;
+          var rawNdotL = nx * Lx + ny * Ly + nz * Lz;
+          var ndotl = Math.max(0, rawNdotL);
+          var sTerm = clamp((rawNdotL + 0.18) / 0.50, 0, 1);
+          var sunFactor = sTerm * sTerm * (3 - 2 * sTerm);
+          var twilight = Math.exp(-Math.pow((rawNdotL + 0.04) / 0.17, 2));
+          var spec = isOcean ? Math.pow(Math.max(0, nx * Hx + ny * Hy + nz * Hz), 24) * sunFactor : 0;
+          var fresnel = Math.pow(1 - Math.max(0, nz), 2.8);
+          var rayStriation = p.isAurora ? (0.52 + 0.48 * Math.sin(p.auLon * 22.0 + t * 2.1 + p.auBand * 1.7)) : 1;
+
+          projected.push({
+            px: px,
+            py: py,
+            wz: wz,
+            depth: depth,
+            ndotl: ndotl,
+            sunFactor: sunFactor,
+            twilight: twilight,
+            spec: spec,
+            fresnel: fresnel,
+            rippleGlow: rippleGlow,
+            windFade: windFade,
+            rayStriation: rayStriation,
+            isLand: p.isLand,
+            isSwarm: p.isSwarm,
+            isAtmo: p.isAtmo,
+            isAurora: p.isAurora,
+            isMagField: p.isMagField,
+            isSolarWind: p.isSolarWind,
+            altLayer: p.altLayer || 0,
+            shimmer: 0.65 + 0.35 * Math.sin(t * 2.3 + p.phase),
+            size: p.baseSize * (0.72 + depth * 0.52) + rippleGlow * 0.8
+          });
+        }
+
+        // Depth sort back-to-front
+        projected.sort(function (a, b) { return a.wz - b.wz; });
+
+        for (var k = 0; k < projected.length; k++) {
+          var pt = projected[k];
+          var alpha;
+          var r, g, b;
+          var rg = pt.rippleGlow;
+          var sf = pt.sunFactor;
+          var night = 1 - sf;
+          var tw = pt.twilight;
+
+          if (pt.isSolarWind) {
+            // Luminous solar wind particles streaming from sunward side
+            if (dark) {
+              r = 255;
+              g = Math.round(205 + pt.shimmer * 40);
+              b = Math.round(110 + pt.shimmer * 75);
+              alpha = clamp((0.18 + pt.shimmer * 0.34) * pt.windFade * pt.depth, 0.02, 0.62);
+            } else {
+              r = 232;
+              g = Math.round(148 + pt.shimmer * 38);
+              b = Math.round(48 + pt.shimmer * 32);
+              alpha = clamp((0.16 + pt.shimmer * 0.28) * pt.windFade * pt.depth, 0.02, 0.52);
+            }
+          } else if (pt.isMagField) {
+            // Warm amber-gold magnetic field lines, energized on the sunward side
+            var magSun = 0.72 + sf * 0.45;
+            if (dark) {
+              r = 255;
+              g = Math.round((166 + pt.shimmer * 28) * Math.min(1.1, magSun));
+              b = Math.round(64 + pt.shimmer * 28 + sf * 36);
+              alpha = clamp((0.14 + pt.depth * 0.38 + pt.shimmer * 0.14) * magSun, 0.10, 0.76);
+            } else {
+              r = 218;
+              g = Math.round(122 + pt.shimmer * 24 + sf * 18);
+              b = Math.round(26 + pt.shimmer * 20 + sf * 18);
+              alpha = clamp((0.16 + pt.depth * 0.38 + pt.shimmer * 0.14) * magSun, 0.12, 0.72);
+            }
+          } else if (pt.isAurora) {
+            // Artistic aurora curtains: emerald -> cyan-teal -> amber-coral -> crimson-magenta -> violet
+            var al = pt.altLayer;
+            var edgeFade = Math.sin(Math.pow(clamp(al, 0.02, 0.98), 0.68) * Math.PI);
+            if (al < 0.28) {
+              var f1 = al / 0.28;
+              r = Math.round(32 * (1 - f1) + 74 * f1);
+              g = Math.round(255 * (1 - f1) + 236 * f1);
+              b = Math.round(156 * (1 - f1) + 218 * f1);
+            } else if (al < 0.56) {
+              var f2 = (al - 0.28) / 0.28;
+              r = Math.round(74 * (1 - f2) + 255 * f2);
+              g = Math.round(236 * (1 - f2) + 158 * f2);
+              b = Math.round(218 * (1 - f2) + 78 * f2);
+            } else if (al < 0.80) {
+              var f3 = (al - 0.56) / 0.24;
+              r = Math.round(255 * (1 - f3) + 242 * f3);
+              g = Math.round(158 * (1 - f3) + 68 * f3);
+              b = Math.round(78 * (1 - f3) + 114 * f3);
+            } else {
+              var f4 = (al - 0.80) / 0.20;
+              r = Math.round(242 * (1 - f4) + 160 * f4);
+              g = Math.round(68 * (1 - f4) + 106 * f4);
+              b = Math.round(114 * (1 - f4) + 255 * f4);
+            }
+            if (!dark) {
+              r = Math.round(r * 0.88);
+              g = Math.round(g * 0.82);
+              b = Math.round(b * 0.90);
+            }
+            alpha = clamp((0.36 + pt.depth * 0.44) * pt.shimmer * pt.rayStriation * (0.45 + edgeFade * 0.72) * (0.76 + night * 0.44), 0.14, 0.96);
+
+            // Soft luminous aurora veil halo on bright curtain cores
+            if (alpha > 0.45) {
+              ctx.fillStyle = 'rgba(' + clamp(r, 0, 255) + ',' + clamp(g, 0, 255) + ',' + clamp(b, 0, 255) + ',' + (alpha * 0.18).toFixed(3) + ')';
+              ctx.beginPath();
+              ctx.arc(pt.px, pt.py, pt.size * 2.15, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (dark) {
+            if (pt.isAtmo) {
+              // Atmospheric particle halo with warm twilight scattering along the terminator
+              r = Math.round(32 * night + (156 + pt.ndotl * 72) * sf + tw * 58 + rg * 30);
+              g = Math.round(48 * night + (202 + pt.ndotl * 46) * sf + tw * 22 + rg * 30);
+              b = Math.round(92 * night + (252 + pt.ndotl * 3) * sf - tw * 18);
+              alpha = clamp((0.05 + 0.16 * sf) + pt.fresnel * (0.16 + 0.56 * sf) + pt.depth * 0.10 * sf + tw * 0.10 + rg * 0.16, 0.04, 0.84);
+            } else if (pt.isSwarm) {
+              // White cloud particles with subtle golden-rose twilight rim
+              var cLitD = 54 * night + (226 + pt.ndotl * 29) * sf;
+              r = Math.round(cLitD + tw * 32);
+              g = Math.round(cLitD + 4 + tw * 10);
+              b = Math.round(Math.min(255, cLitD + 12 - tw * 14));
+              alpha = clamp(((pt.depth - 0.12) * 0.62 + pt.fresnel * 0.20) * (0.28 + 0.72 * sf) + rg * 0.18, 0.06, 0.94);
+            } else if (pt.isLand) {
+              // Light-gray-ish continent particles with warm sunlit & twilight tint
+              var lit = Math.pow(pt.ndotl, 0.82);
+              var grayD = 36 * night + (142 + lit * 84) * sf + pt.fresnel * 16 * sf;
+              r = Math.round(grayD + 6 * sf + tw * 26);
+              g = Math.round(grayD + 3 + tw * 8);
+              b = Math.round(grayD + 8 - tw * 10);
+              alpha = clamp((0.20 + pt.depth * 0.66) * (0.38 + 0.62 * sf) + pt.fresnel * 0.10 * sf, 0.14, 0.98);
+            } else {
+              // Navy-blue-ish sea particles with specular solar glint & ocean-only ripple glow
+              var litSeaD = Math.pow(pt.ndotl, 0.86);
+              r = Math.round(8 * night + (26 + litSeaD * 38) * sf + pt.fresnel * 18 * sf + pt.spec * 175 + rg * 32);
+              g = Math.round(14 * night + (52 + litSeaD * 58) * sf + pt.fresnel * 24 * sf + pt.spec * 165 + rg * 38);
+              b = Math.round(36 * night + (112 + litSeaD * 86) * sf + pt.fresnel * 42 * sf + pt.spec * 115 + rg * 48);
+              alpha = clamp((0.18 + pt.depth * 0.56) * (0.42 + 0.58 * sf) + pt.fresnel * 0.12 * sf + pt.spec * 0.35 + rg * 0.22, 0.10, 0.94);
+            }
+          } else {
+            if (pt.isAtmo) {
+              // Atmospheric particle halo in light theme with twilight scattering
+              r = Math.round(38 * night + (118 + pt.ndotl * 52) * sf + tw * 54 + rg * 24);
+              g = Math.round(54 * night + (168 + pt.ndotl * 46) * sf + tw * 20 + rg * 24);
+              b = Math.round(98 * night + (238 + pt.ndotl * 17) * sf - tw * 16);
+              alpha = clamp((0.06 + 0.14 * sf) + pt.fresnel * (0.18 + 0.52 * sf) + pt.depth * 0.10 * sf + tw * 0.08 + rg * 0.14, 0.05, 0.76);
+            } else if (pt.isSwarm) {
+              // White cloud particles in light theme
+              var cLitL = 62 * night + (238 + pt.ndotl * 17) * sf;
+              r = Math.round(cLitL + tw * 22);
+              g = Math.round(cLitL + 2 + tw * 6);
+              b = Math.round(Math.min(255, cLitL + 10 - tw * 12));
+              alpha = clamp(((pt.depth - 0.10) * 0.64 + pt.fresnel * 0.22) * (0.34 + 0.66 * sf) + rg * 0.18, 0.10, 0.94);
+            } else if (pt.isLand) {
+              // Light-gray-ish continent particles in light theme
+              var litL = Math.pow(pt.ndotl, 0.82);
+              var grayL = 42 * night + (152 + litL * 66) * sf + pt.fresnel * 14 * sf;
+              r = Math.round(grayL + 6 * sf + tw * 22);
+              g = Math.round(grayL + 3 + tw * 7);
+              b = Math.round(grayL + 9 - tw * 8);
+              alpha = clamp((0.24 + pt.depth * 0.64) * (0.44 + 0.56 * sf) + pt.fresnel * 0.08 * sf, 0.16, 0.98);
+            } else {
+              // Navy-blue-ish sea particles in light theme with solar glint & ocean-only ripple glow
+              var litSeaL = Math.pow(pt.ndotl, 0.86);
+              r = Math.round(10 * night + (24 + litSeaL * 34) * sf + pt.fresnel * 14 * sf + pt.spec * 175 + rg * 28);
+              g = Math.round(18 * night + (48 + litSeaL * 52) * sf + pt.fresnel * 20 * sf + pt.spec * 165 + rg * 34);
+              b = Math.round(42 * night + (104 + litSeaL * 78) * sf + pt.fresnel * 34 * sf + pt.spec * 110 + rg * 44);
+              alpha = clamp((0.20 + pt.depth * 0.58) * (0.46 + 0.54 * sf) + pt.fresnel * 0.10 * sf + pt.spec * 0.35 + rg * 0.20, 0.12, 0.92);
+            }
+          }
+
+          ctx.fillStyle = 'rgba(' + clamp(r, 0, 255) + ',' + clamp(g, 0, 255) + ',' + clamp(b, 0, 255) + ',' + alpha.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(pt.px, pt.py, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw initial resting frame immediately (centered on Japan, ~138°E)
+      stage.style.cursor = 'grab';
+      renderFrame(0, spinYaw, spinPitch);
+
+      function endPress() {
+        isPressing = false;
+        isDraggingSpin = false;
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+        stage.style.cursor = 'grab';
+      }
+
+      stage.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (prefersReduced) return;
+        if (isPressing && isDraggingSpin) {
+          var dx = e.clientX - dragState.lastX;
+          var dy = e.clientY - dragState.lastY;
+          dragState.lastX = e.clientX;
+          dragState.lastY = e.clientY;
+          spinYaw -= dx * 0.0085;
+          spinPitch = clamp(spinPitch - dy * 0.007, -1.05, 1.05);
+          spinVelYaw = clamp(-dx * 0.35, -6, 6);
+          spinVelPitch = clamp(-dy * 0.25, -4, 4);
+          return;
+        }
+        var nx = (e.clientX / window.innerWidth) * 2 - 1;
+        var ny = (e.clientY / window.innerHeight) * 2 - 1;
+        spring.targetX = nx * 10;
+        spring.targetY = ny * 8;
+        pointer.x = nx;
+        pointer.y = ny;
+        pointer.active = true;
+      }, { passive: true });
+
+      stage.addEventListener('pointermove', function (e) {
+        if (prefersReduced || isDraggingSpin) return;
+        var now = performance.now();
+        if (now - lastHoverRipple > 75) {
+          lastHoverRipple = now;
+          spawnRippleFromClient(e.clientX, e.clientY, 0.75);
+        }
+      }, { passive: true });
+
+      stage.addEventListener('pointerdown', function (e) {
+        if (prefersReduced) return;
+        isPressing = true;
+        isDraggingSpin = false;
+        dragState.lastX = e.clientX;
+        dragState.lastY = e.clientY;
+        dragState.pointerId = e.pointerId;
+        if (pressTimer) clearTimeout(pressTimer);
+        pressTimer = setTimeout(function () {
+          if (isPressing) {
+            isDraggingSpin = true;
+            spinVelYaw = 0;
+            spinVelPitch = 0;
+            stage.style.cursor = 'grabbing';
+          }
+        }, 220);
+
+        spawnRippleFromClient(e.clientX, e.clientY, 0.9);
+        spring.vScale = -1.1;
+        spring.vy = -75;
+      }, { passive: true });
+
+      window.addEventListener('pointerup', endPress, { passive: true });
+      window.addEventListener('pointercancel', endPress, { passive: true });
+
+      stage.addEventListener('touchstart', function (e) {
+        if (prefersReduced || !e.touches || !e.touches[0]) return;
+        dragState.lastX = e.touches[0].clientX;
+        dragState.lastY = e.touches[0].clientY;
+        spawnRippleFromClient(e.touches[0].clientX, e.touches[0].clientY, 0.9);
+        impulse = 0.85;
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', function (e) {
+        if (prefersReduced || !e.touches || !e.touches[0] || isDraggingSpin) return;
+        var now = performance.now();
+        if (now - lastHoverRipple > 75) {
+          lastHoverRipple = now;
+          spawnRippleFromClient(e.touches[0].clientX, e.touches[0].clientY, 0.75);
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchend', endPress, { passive: true });
+      stage.addEventListener('touchcancel', endPress, { passive: true });
+
+      window.addEventListener('scroll', function () {
+        if (prefersReduced) return;
+        var sy = Math.min(window.scrollY || 0, 240);
+        spring.targetY = -sy * 0.08;
+      }, { passive: true });
+
+      stage.addEventListener('click', function (e) {
+        if (prefersReduced || isDraggingSpin) return;
+        impulse = 0.85;
+        if (e && typeof e.clientX === 'number') {
+          spawnRippleFromClient(e.clientX, e.clientY, 0.9);
+        }
+      });
+
+      function tick(now) {
+        var dt = clamp((now - lastTime) / 1000, 0, 0.025);
+        lastTime = now;
+        var elapsed = (now - startTime) * 0.001;
+
+        var idleFloat = prefersReduced ? 0 : Math.sin(elapsed * 1.4) * 5;
+
+        // Spring integration for stage float
+        var fx = -stiffness * (spring.x - spring.targetX) - damping * spring.vx;
+        var fy = -stiffness * (spring.y - (spring.targetY + idleFloat)) - damping * spring.vy;
+        var fScale = -220 * (spring.scale - spring.targetScale) - 18 * spring.vScale;
+
+        spring.vx = clamp(spring.vx + fx * dt, -300, 300);
+        spring.vy = clamp(spring.vy + fy * dt, -300, 300);
+        spring.vScale = clamp(spring.vScale + fScale * dt, -4, 4);
+
+        spring.x = clamp(spring.x + spring.vx * dt, -14, 14);
+        spring.y = clamp(spring.y + spring.vy * dt, -14, 14);
+        spring.scale = clamp(spring.scale + spring.vScale * dt, 0.92, 1.08);
+
+        // Advance and prune active ripples
+        for (var r = ripples.length - 1; r >= 0; r--) {
+          ripples[r].age += dt;
+          if (ripples[r].age > 2.2) {
+            ripples.splice(r, 1);
+          }
+        }
+
+        // Decay swarm impulse & integrate per-particle spring return
+        impulse *= Math.pow(0.18, dt);
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          if (p.sx !== 0 || p.sy !== 0 || p.sz !== 0 || p.vx !== 0 || p.vy !== 0 || p.vz !== 0) {
+            var pfx = -95 * p.sx - 12 * p.vx;
+            var pfy = -95 * p.sy - 12 * p.vy;
+            var pfz = -95 * p.sz - 12 * p.vz;
+            p.vx += pfx * dt;
+            p.vy += pfy * dt;
+            p.vz += pfz * dt;
+            p.sx += p.vx * dt;
+            p.sy += p.vy * dt;
+            p.sz += p.vz * dt;
+          }
+        }
+
+        if (!prefersReduced) {
+          stage.style.transform =
+            'translate3d(' + spring.x.toFixed(2) + 'px, ' + spring.y.toFixed(2) + 'px, 0) scale(' + spring.scale.toFixed(4) + ')';
+          if (shadow) {
+            var shadowScale = clamp(1 - spring.y * 0.004, 0.94, 1.06);
+            shadow.style.transform = 'translate3d(' + (spring.x * 0.45).toFixed(2) + 'px, 0, 0) scale(' + shadowScale.toFixed(3) + ')';
+            shadow.style.opacity = clamp(0.78 - spring.y * 0.01, 0.45, 0.95).toFixed(2);
+          }
+
+          if (!isDraggingSpin) {
+            spinYaw += (-0.14 + spinVelYaw) * dt;
+            spinPitch = clamp(spinPitch + spinVelPitch * dt, -1.05, 1.05);
+            spinVelYaw *= Math.pow(0.06, dt);
+            spinVelPitch *= Math.pow(0.06, dt);
+          }
+          renderFrame(elapsed, spinYaw + spring.x * 0.015, spinPitch);
+
+          if (readout) {
+            var vel = Math.sqrt(spring.vx * spring.vx + spring.vy * spring.vy);
+            if (vel > 4) {
+              readout.textContent = 'spring · scroll-reactive · v ' + vel.toFixed(0) + 'px/s';
+            } else {
+              readout.textContent = 'spring · scroll-reactive · ζ 0.85';
+            }
+          }
+        }
+
+        if (!prefersReduced) {
+          requestAnimationFrame(tick);
+        }
+      }
+
+      if (!prefersReduced) {
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+
+
+</body></html>

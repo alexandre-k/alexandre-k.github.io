@@ -22,20 +22,12 @@ export class App {
   const repoUrl = r => `https://github.com/${r.owner || "alexandre-k"}/${r.id}`;
   const anchor = r => (r.featured ? "p-" : "r-") + r.id;
 
-  const themeBtn = document.getElementById("theme");
-  if (!root.dataset.theme) root.dataset.theme = "light";
+  root.dataset.theme = "dark";
+  root.classList.add("dark");
   const applyTheme = () => {
-    const dark = root.dataset.theme === "dark";
-    root.classList.toggle("dark", dark);
-    themeBtn.setAttribute("aria-label", t(dark ? "theme.toLight" : "theme.toDark"));
-    themeBtn.title = themeBtn.getAttribute("aria-label");
+    root.dataset.theme = "dark";
+    root.classList.add("dark");
   };
-  themeBtn.addEventListener("click", () => {
-    const next = root.classList.contains("dark") ? "light" : "dark";
-    root.dataset.theme = next;
-    store.set("ak-theme", next);
-    applyTheme();
-  });
 
   const MAP = {
     lines: [
