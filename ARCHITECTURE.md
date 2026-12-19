@@ -8,7 +8,7 @@ This is a static, zero-build portfolio site (`index.html` + plain ES modules + C
 |---|---|---|
 | `index.html` | Single-page markup, Google Fonts (`Afacad Flux`, `Instrument Sans`, `Noto Sans JP`), full-bleed `#sphere-stage` canvas, `#assistant` concierge layout, script loading. | Yes |
 | `site.js` | Boots the assistant runtime (`AssistantMount`), installs `EncryptedKeyVault`, wires `PacketwraithProvider`, `ModelPicker`, `SettingsLayout`, `ConnectedLabel`, `bindPromptStarters()`, and custom confirmation dialogs. | Yes |
-| `assets/globe.js` | Full-bleed interactive 2D-canvas Particle Earth engine (dark-only, responsive DPR, satellites, auroras, magnetic field, solar wind, ocean ripples, land pulses, long-press drag spin). | Yes |
+| `assets/globe.js` | Full-bleed interactive 2D-canvas Particle Earth engine (dark-only, responsive DPR, satellites, auroras, magnetic field, solar wind, ocean ripples, land pulses, long-press drag spin). See [GLOBE.md](GLOBE.md) for the full beginner-friendly math & animation guide. | Yes |
 | `assets/app.js` | Renders sections from `assets/data.js` and `assets/i18n.js`, manages language switching (`en`, `fr`, `ja`, `pt`), enforces dark theme only (`data-theme="dark"`, `.dark`), exports `App.page`. | Yes |
 | `assets/ai-providers.js` | Site-level extensions to the assistant settings panel (`PacketwraithProvider`, `ModelPicker`, `ModelSwitch`, `SettingsLayout.arrange` & `decorateOidc`, `ConnectedLabel`, `FreeModelFallback`, `OtariIssuer`). | Yes |
 | `assets/key-vault.js` | `EncryptedKeyVault`: Web Crypto AES-256-GCM + IndexedDB non-extractable key wrapper for BYOK/OIDC storage keys. | Yes |
