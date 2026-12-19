@@ -1,78 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alexandre Krispin · Software engineer in Tokyo</title>
-<meta name="claude:search" content="Personal portfolio website of a Tokyo-based software engineer, laid out like a calm, minimal subway map in white glass, where four pastel lines meet. Visitors browse featured projects, a work and education timeline, hobbies, a timeline of hackathons and a filterable list of repositories, in English, Japanese, French or Brazilian Portuguese, with light and dark themes. Also a developer resume, CV site or GitHub showcase.">
+<title>Alexandre Krispin — Software engineer in Tokyo</title>
 <meta name="description" content="Portfolio of Alexandre Krispin, a Tokyo-based software engineer Python by trade, now building in Rust, across secure infrastructure, Bitcoin and AI apps.">
-<meta name="theme-color" content="#f6f8fa">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Alexandre Krispin · Software engineer in Tokyo">
-<meta property="og:description" content="Python by trade, now Rust, across secure infrastructure, Bitcoin and AI apps. Projects, hackathons and open source.">
-<meta property="og:url" content="https://alexandre-k.github.io/">
+<meta name="theme-color" content="#121318">
 <link rel="canonical" href="https://alexandre-k.github.io/">
-<link rel="alternate" hreflang="en" href="https://alexandre-k.github.io/?lang=en">
-<link rel="alternate" hreflang="ja" href="https://alexandre-k.github.io/?lang=ja">
-<link rel="alternate" hreflang="fr" href="https://alexandre-k.github.io/?lang=fr">
-<link rel="alternate" hreflang="pt-BR" href="https://alexandre-k.github.io/?lang=pt">
-<link rel="alternate" hreflang="x-default" href="https://alexandre-k.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@200;300;500&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<script>
-/* Apply saved theme and language before paint to avoid a flash. */
-(function(){
-  var r=document.documentElement;
-  var t="light";try{var s=localStorage.getItem("ak-theme");if(s==="dark")t=s;}catch(e){}
-  r.dataset.theme=t;if(t==="dark")r.classList.add("dark");
-  var q=new URLSearchParams(location.search).get("lang"),l=null;
-  try{l=q||localStorage.getItem("ak-lang");}catch(e){l=q;}
-  if(l&&/^(en|ja|fr|pt)$/.test(l))r.lang=l==="pt"?"pt-BR":l;
-})();
-</script>
+<link rel="stylesheet" href="assets/redesign.css">
 </head>
 <body>
+<div id="sphere-stage" class="motion-sphere-wrap hero-radial-ground" role="img" aria-label="Interactive particle Earth background">
+  <canvas id="sculptural-sphere" width="1280" height="1024"></canvas>
+</div>
+<div class="hero-text-scrim" aria-hidden="true"></div>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-
 <header class="top">
   <div class="top-in">
     <a class="brand" href="#top" aria-label="Alexandre Krispin">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="5"/><text x="20" y="25.5" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">AK</text></svg>
-      <span>Alexandre Krispin</span>
+      <span class="brand-mark" aria-hidden="true">AK</span>
+      <span class="brand-name">Alexandre Krispin</span>
     </a>
     <button type="button" class="ver" id="ver" hidden></button>
     <nav class="nav scroll" aria-label="Main">
       <a href="#work" data-i18n="nav.work">Work</a>
-      <a href="#experience" data-i18n="nav.cv">Experience</a>
+      <a href="#cv" data-i18n="nav.cv">CV</a>
       <a href="#hackathons" data-i18n="nav.hack">Hackathons</a>
-      <a href="#repos" data-i18n="nav.repos">Repositories</a>
+      <a href="#repos" data-i18n="nav.repos">Repos</a>
       <a href="#about" data-i18n="nav.about">About</a>
       <a href="#assistant" data-i18n="nav.ask">Ask</a>
       <a href="#contact" data-i18n="nav.contact">Contact</a>
     </nav>
     <div class="tools">
       <div class="langs" role="group" data-i18n-aria="lang.label" aria-label="Language">
-        <button type="button" data-lang="en" lang="en">EN</button>
-        <button type="button" data-lang="ja" lang="ja">日本語</button>
-        <button type="button" data-lang="fr" lang="fr">FR</button>
-        <button type="button" data-lang="pt" lang="pt-BR">PT</button>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" data-lang="ja" aria-pressed="false">JP</button>
+        <button type="button" data-lang="pt" aria-pressed="false">PT</button>
       </div>
-      <button type="button" class="theme" id="theme" aria-label="Switch theme">
-        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
-        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
-      </button>
     </div>
   </div>
 </header>
-
 <main id="main">
   <section class="hero band" id="top">
     <div class="hero-text">
       <p class="avail"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.avail">Open to engineering roles and freelance · Tokyo or remote</span></p>
-      <h1>Alexandre<br>Krispin</h1>
+      <h1>Alexandre Krispin</h1>
       <p class="role" data-i18n="hero.role">Software engineer in Tokyo</p>
       <p class="lede" data-i18n="hero.lede">Python developer by trade, now building in Rust. I make secure, self-hosted systems and ship AI and Bitcoin products end to end, from the kernel sandbox to the phone in your hand.</p>
       <div class="cta">
@@ -82,12 +60,8 @@
       </div>
       <dl class="stats" id="stats"></dl>
     </div>
-    <figure class="map" aria-labelledby="map-cap">
-      <svg id="metro" viewBox="0 0 640 440" role="img" aria-labelledby="map-cap"></svg>
-      <figcaption id="map-cap"><span data-i18n="map.title">Project map: four lines meeting in Tokyo</span><ul class="legend" id="legend"></ul></figcaption>
-    </figure>
+    <div class="hero-open" aria-hidden="true"></div>
   </section>
-
   <section class="band" id="work">
     <div class="wrap">
       <h2 data-i18n="work.title">Selected work</h2>
@@ -95,14 +69,11 @@
       <ol class="work-list" id="featured"></ol>
     </div>
   </section>
-
-  <section class="band alt" id="experience">
+  <section class="band alt" id="cv">
     <div class="wrap">
-      <div class="head-row">
-        <div>
-          <h2 data-i18n="cv.title">More than a decade of shipping software</h2>
-          <p class="sub" data-i18n="cv.lede">From network engineering at Sony’s headquarters in Tokyo to remote backend and Kubernetes work for 8gears, a Swiss company, while travelling abroad.</p>
-        </div>
+      <h2 data-i18n="cv.title">Curriculum vitae</h2>
+      <p class="sub" data-i18n="cv.lede">Experience building secure systems at scale, most recently for Swissquote and for Gatewatcher, a Swiss company, while travelling abroad.</p>
+      <div class="cv-actions">
         <button type="button" class="btn small" id="print" data-i18n="cv.print">Print or save as PDF</button>
       </div>
       <div class="cv">
@@ -119,24 +90,21 @@
       </div>
     </div>
   </section>
-
   <section class="band" id="hackathons">
     <div class="wrap">
-      <h2 data-i18n="hack.title">Thirteen hackathons, one award, and still building</h2>
+      <h2 data-i18n="hack.title">Hackathons</h2>
       <p class="sub" data-i18n="hack.lede">I use hackathons to learn a new platform fast and ship something real under a deadline.</p>
       <ol class="hgroups" id="hack"></ol>
     </div>
   </section>
-
   <section class="band alt" id="repos">
     <div class="wrap">
-      <h2 data-i18n="repos.title">All repositories</h2>
+      <h2 data-i18n="repos.title">Open source</h2>
       <p class="sub" data-i18n="repos.lede">Original public work, newest first.</p>
       <div class="filters">
         <div class="chips scroll" id="chips" role="group"></div>
         <label class="search"><span class="vh" data-i18n="repos.search">Search repositories</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-          <input id="q" type="search" autocomplete="off" data-i18n-ph="repos.search" placeholder="Search repositories">
+          <input type="search" id="q" autocomplete="off" spellcheck="false">
         </label>
       </div>
       <p class="count" id="count" aria-live="polite"></p>
@@ -144,7 +112,6 @@
       <button type="button" class="btn small more" id="more" aria-controls="list" hidden></button>
     </div>
   </section>
-
   <section class="band" id="about">
     <div class="wrap about">
       <div>
@@ -162,7 +129,6 @@
       </div>
     </div>
   </section>
-
   <section class="band alt" id="beyond">
     <div class="wrap">
       <h2 data-i18n="beyond.title">Beyond the keyboard</h2>
@@ -170,24 +136,69 @@
       <div class="beyond" id="beyond-list"></div>
     </div>
   </section>
-
   <section id="assistant" class="band assistant" aria-labelledby="assistant-heading">
-    <div class="wrap">
-      <h2 id="assistant-heading" data-i18n="ask.title">Ask about my work</h2>
-      <p class="sub" data-i18n="ask.lede">An assistant that answers from this site: my projects, experience, hackathons and skills. It can also open a message to me in your own email app.</p>
-      <p class="assistant-note" data-i18n="ask.note">It runs in your browser with the AI provider and key you choose in the settings below. Your messages and this page's data go to that provider. You confirm anything that leaves the page before it happens.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
-      <div id="agent-app">
-        <div data-ns-slot="header"></div>
-        <div class="assistant-panels">
-          <div data-ns-slot="chat"></div>
-          <div data-ns-slot="agents"></div>
+    <div class="wrap assistant-grid">
+      <div class="assistant-intro">
+        <p class="avail avail-sm"><span class="dot" aria-hidden="true"></span><span>Available for select projects</span></p>
+        <div class="ask-copy">
+          <h2 id="assistant-heading" data-i18n="ask.title">Ask about my work</h2>
+          <p class="sub" data-i18n="ask.lede">Curious about a project, tech choice, or approach? Ask anything.</p>
         </div>
+        <div class="ask-starters">
+          <div class="ask-starters-head">
+            <svg class="ask-starters-head-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/>
+              <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>
+            </svg>
+            <span class="ask-starters-label">Try asking</span>
+          </div>
+          <div class="ask-starters-list">
+            <button type="button" class="prompt-starter" data-prompt="Summarize Alexandre's Rust and systems engineering projects.">
+              <span class="prompt-starter-lead">
+                <svg class="prompt-starter-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 17 10 11 4 5"/>
+                  <line x1="12" y1="19" x2="20" y2="19"/>
+                </svg>
+                <span>Summarize Rust &amp; systems projects</span>
+              </span>
+              <span class="prompt-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="prompt-starter" data-prompt="Which hackathons did Alexandre win and what did he build?">
+              <span class="prompt-starter-lead">
+                <svg class="prompt-starter-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                  <path d="M4 22h16"/>
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                </svg>
+                <span>Hackathon wins &amp; prototypes</span>
+              </span>
+              <span class="prompt-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="prompt-starter" data-prompt="Draft an intro email to Alexandre about a senior backend role.">
+              <span class="prompt-starter-lead">
+                <svg class="prompt-starter-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="16" x="2" y="4" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                <span>Draft an intro email for a role</span>
+              </span>
+              <span class="prompt-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+        <p id="assistant-status" role="status">Connecting the assistant…</p>
+      </div>
+      <div id="agent-app" class="agent-panel">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="agents"></div>
         <div data-ns-slot="settings"></div>
+        <div data-ns-slot="chat"></div>
       </div>
     </div>
   </section>
-
   <section class="band contact" id="contact">
     <div class="wrap">
       <h2 data-i18n="contact.title">Let’s build something together</h2>
@@ -202,7 +213,6 @@
     </div>
   </section>
 </main>
-
 <footer class="foot">
   <div class="wrap"><span>© <span id="yr">2026</span> Alexandre Krispin</span><span data-i18n="foot.note">Built by hand with HTML, CSS and a little JavaScript. No trackers.</span></div>
 </footer>
@@ -212,5 +222,6 @@
 <script type="module" src="assets/app.js"></script>
 <script type="module" src="site.js"></script>
 <script type="module" src="assets/version.js"></script>
+<script src="assets/globe.js" defer></script>
 </body>
 </html>

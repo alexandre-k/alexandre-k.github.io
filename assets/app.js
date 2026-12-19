@@ -22,24 +22,13 @@ export class App {
   const repoUrl = r => `https://github.com/${r.owner || "alexandre-k"}/${r.id}`;
   const anchor = r => (r.featured ? "p-" : "r-") + r.id;
 
-  /* ---------- Theme ---------- */
-  /* Light is the default; dark only when the visitor picked it. */
-  const themeBtn = document.getElementById("theme");
-  if (!root.dataset.theme) root.dataset.theme = "light";
+  root.dataset.theme = "dark";
+  root.classList.add("dark");
   const applyTheme = () => {
-    const dark = root.dataset.theme === "dark";
-    root.classList.toggle("dark", dark);
-    themeBtn.setAttribute("aria-label", t(dark ? "theme.toLight" : "theme.toDark"));
-    themeBtn.title = themeBtn.getAttribute("aria-label");
+    root.dataset.theme = "dark";
+    root.classList.add("dark");
   };
-  themeBtn.addEventListener("click", () => {
-    const next = root.classList.contains("dark") ? "light" : "dark";
-    root.dataset.theme = next;
-    store.set("ak-theme", next);
-    applyTheme();
-  });
 
-  /* ---------- Metro map ---------- */
   const MAP = {
     lines: [
       { line: "green", d: "M120 20 L520 420" },
@@ -47,45 +36,14 @@ export class App {
       { line: "blue", d: "M320 20 L320 420" },
       { line: "red", d: "M30 220 L610 220" }
     ],
-    stations: [
-      { id: "box", x: 80, y: 220, l: "box", pos: "below" },
-      { id: "attest-gate", x: 170, y: 220, l: "attest-gate", pos: "below" },
-      { id: "homelab-gitops", x: 450, y: 220, l: "homelab-gitops", pos: "below" },
-      { id: "harbor-api-client", x: 570, y: 220, l: "harbor-api", pos: "below" },
-      { id: "edge-mapper", x: 320, y: 60, l: "Edge Mapper", pos: "right" },
-      { id: "gemini-hackathon", x: 320, y: 130, l: "Unblind", pos: "right" },
-      { id: "trailgraph", x: 320, y: 310, l: "TrailGraph", pos: "right" },
-      { id: "memory-enhanced-llm-chat-app", x: 320, y: 380, l: "Chat Memorizer", pos: "right" },
-      { id: "share-document-signatures", x: 180, y: 360, l: "Encrypted Signer ★", pos: "left" },
-      { id: "smart-block-bot", x: 240, y: 300, l: "Invoice bot", pos: "left" },
-      { id: "btc-transaction", x: 420, y: 120, l: "btc-transaction", pos: "right" },
-      { id: "nostr-search", x: 480, y: 60, l: "Nostr search", pos: "right" },
-      { id: "ur-scanner", x: 180, y: 80, l: "ur-scanner", pos: "left" },
-      { id: "speedometer", x: 240, y: 140, l: "speedometer", pos: "left" },
-      { id: "square-booking-app", x: 430, y: 330, l: "Booking app", pos: "right" },
-      { id: "house_manager", x: 490, y: 390, l: "Household", pos: "right" }
-    ]
+    stations: []
   };
   const metro = document.getElementById("metro");
+  const legendEl = document.getElementById("legend");
   const drawMap = () => {
-    const lines = MAP.lines.map(l => `<path class="mline" d="${l.d}" stroke="var(--${l.line})"/>`).join("");
-    const st = MAP.stations.map(s => {
-      const r = byId[s.id]; if (!r) return "";
-      const lx = s.pos === "below" ? s.x : s.pos === "right" ? s.x + 18 : s.x - 18;
-      const ly = s.pos === "below" ? s.y + 34 : s.y + 5;
-      const anc = s.pos === "below" ? "middle" : s.pos === "right" ? "start" : "end";
-      return `<g class="st"><a href="#${anchor(r)}"><title>${esc(r.id)}</title><circle cx="${s.x}" cy="${s.y}" r="8"/><text x="${lx}" y="${ly}" text-anchor="${anc}">${esc(s.l)}</text></a></g>`;
-    }).join("");
-    const hub = `<g class="hub"><rect x="298" y="198" width="44" height="44" rx="22"/><text x="362" y="206">${esc(t("map.hub"))}</text></g>`;
-    metro.innerHTML = `<title>${esc(t("map.title"))}</title>${lines}${st}${hub}`;
-    document.getElementById("legend").innerHTML = Object.entries(S.lines).map(([k, l]) => {
-      const n = S.repos.filter(r => r.line === k).length;
-      const names = MAP.stations.filter(s => byId[s.id] && byId[s.id].line === k).map(s => s.l);
-      return `<li style="--c:${l.color}"><i></i><span class="ln">${esc(tx(l.name))}<span class="lc"> · ${esc(t("map.count").replace("{n}", n))}</span></span><a class="lx" href="#repos" data-line="${k}">${esc(names.join(" · "))}</a></li>`;
-    }).join("");
+    if (!metro || !legendEl) return;
   };
 
-  /* ---------- Stats ---------- */
   const drawStats = () => {
     const years = new Date().getFullYear() - 2015;
     const wins = S.hackathons.filter(h => h.prize).length;
@@ -95,13 +53,9 @@ export class App {
       .map(([n, k]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(n)}</dd></div>`).join("");
   };
 
-  /* ---------- Selected work: projects online now ---------- */
   const host = url => new URL(url).host;
-  /* A link's own address, short: host and path, without "www." or a trailing slash. */
   const label = url => { const u = new URL(url); return (u.host + u.pathname).replace(/^www\./, "").replace(/\/$/, ""); };
   const ext = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
-  /* One numbered card per live site, in data order: what it is, a picture, what I built.
-     A card tied to a repository takes that repository's "p-" anchor, which the map links to. */
   const drawFeatured = () => {
     document.getElementById("featured").innerHTML = (S.live || []).map((p, i) => {
       const L = S.lines[p.line];
@@ -109,12 +63,11 @@ export class App {
       const alt = p.alt ? tx(p.alt) : t("work.shot").replace("{name}", p.name);
       const credit = p.credit ? `<p class="credit">${esc(tx(p.credit.text))} ${p.credit.links.map(u => ext(u, label(u))).join(" · ")}</p>` : "";
       return `<li class="card work" id="${esc(id)}" style="--c:${L.color}">
-        <span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
         <div class="work-copy">
           <div class="kicker"><span class="dot"></span>${esc(tx(p.kind))}</div>
           <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><span class="live"><i aria-hidden="true"></i>${esc(t("work.live"))}</span></h3>
           <p class="why">${esc(tx(p.d))}</p>
-          <ul class="built">${p.built.map(b => `<li>${esc(tx(b))}</li>`).join("")}</ul>
+          <ul class="built">${(p.built||[]).map(b => `<li>${esc(tx(b))}</li>`).join("")}</ul>
           ${credit}
           <ul class="tags">${p.tags.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
           <div class="links">${ext(p.url, t("work.visit").replace("{host}", host(p.url)))}${p.code ? ext(p.code, t("card.code")) : ""}</div>
@@ -124,7 +77,6 @@ export class App {
     }).join("");
   };
 
-  /* ---------- Hackathons ---------- */
   const drawHack = () => {
     const row = h => {
       const r = h.repo && byId[h.repo];
@@ -143,7 +95,6 @@ export class App {
         <div class="pj">${pj}${status}</div>
       </li>`;
     };
-    /* Open and judging entries go under "Now", the rest under their year, newest first. */
     const groups = [];
     for (const h of S.hackathons) {
       const key = h.status === "open" || h.status === "judging" ? "now" : String(h.year || "");
@@ -157,7 +108,6 @@ export class App {
       </li>`).join("");
   };
 
-  /* ---------- Repository index ---------- */
   let filter = "all", shown = 0, showAll = false;
   const FIRST = 8;
   const more = document.getElementById("more");
@@ -168,9 +118,7 @@ export class App {
       `<button type="button" class="chip" data-f="${k}" aria-pressed="${k === filter}" style="--c:${c}">${k === "all" ? "" : '<span class="dot"></span>'}${esc(name)}</button>`).join("");
   };
   const drawList = () => {
-    const all = S.repos
-      .filter(r => Portfolio.matches(r, filter, q.value, tx))
-      .sort(Portfolio.byNewest);
+    const all = S.repos.filter(r => Portfolio.matches(r, filter, q.value, tx)).sort(Portfolio.byNewest);
     const cut = !showAll && filter === "all" && !q.value.trim() && all.length > FIRST;
     const rows = cut ? all.slice(0, FIRST) : all;
     more.hidden = !(filter === "all" && !q.value.trim() && all.length > FIRST);
@@ -187,18 +135,16 @@ export class App {
     }).join("") : `<li class="empty">${esc(t("repos.none"))}</li>`;
     shown = rows.length;
   };
-  /* Show the repositories of one line that match a search term. The chips, the search
-     box and the assistant all call this. */
   const showProjects = (args = {}) => {
     const line = args.line || "all";
     if (line !== "all" && !Portfolio.lineIds().includes(line)) {
-      return { ok: false, reason: `There is no project line "${line}". Lines: all, ${Portfolio.lineIds().join(", ")}.`, field: "line" };
+      return { ok: false, reason: `There is no project line "${line}".`, field: "line" };
     }
     const query = String(args.query === undefined ? q.value : args.query);
     filter = line;
     if (q.value !== query) q.value = query;
     drawChips(); drawList();
-    return { ok: true, line: line, query: query.trim(), shown: shown, onThisSite: "#repos" };
+    return { ok: true, line, query: query.trim(), shown, onThisSite: "#repos" };
   };
   document.getElementById("chips").addEventListener("click", e => {
     const b = e.target.closest("[data-f]"); if (!b) return;
@@ -206,20 +152,15 @@ export class App {
   });
   q.addEventListener("input", () => showProjects({ line: filter }));
   more.addEventListener("click", () => { showAll = !showAll; drawList(); });
-  /* On phones the legend stands in for the map: a line's stations open its repositories. */
-  document.getElementById("legend").addEventListener("click", e => {
+  legendEl && legendEl.addEventListener("click", e => {
     const a = e.target.closest("[data-line]"); if (a) showProjects({ line: a.dataset.line, query: "" });
   });
 
-  /* ---------- Skills ---------- */
   const SKILLS = Portfolio.SKILLS;
   const drawSkills = () => {
     document.getElementById("skills").innerHTML = SKILLS.map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(v)}</dd></div>`).join("");
   };
 
-
-  /* ---------- Resume ---------- */
-  /* "2022-10" -> "October 2022" in the page language; "2022" stays a bare year. */
   const ym = v => { const [y, m] = v.split("-").map(Number); return m ? new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : lang, { year: "numeric", month: "long" }).format(new Date(y, m - 1, 1)) : String(y); };
   const span = e => `<span class="when">${esc(ym(e.start))} – ${esc(e.end ? ym(e.end) : t("cv.present"))}</span>`;
   const JOBC = ["var(--red)", "var(--blue)", "var(--amber)", "var(--green)"];
@@ -243,7 +184,6 @@ export class App {
       </li>`).join("");
   };
 
-  /* ---------- Beyond the keyboard ---------- */
   const ICONS = {
     drone: '<circle cx="14" cy="14" r="9"/><circle cx="50" cy="14" r="9"/><circle cx="14" cy="50" r="9"/><circle cx="50" cy="50" r="9"/><path class="k" d="M20 20l8 8M44 20l-8 8M20 44l8-8M44 44l-8-8"/><rect class="k" x="26" y="26" width="12" height="12" rx="3"/>',
     radio: '<path class="k" d="M32 30v30M22 60h20M32 30l-10 30M32 30l10 30"/><circle class="k" cx="32" cy="26" r="4"/><path d="M22 16a14 14 0 0 0 0 20M42 16a14 14 0 0 1 0 20M14 9a24 24 0 0 0 0 34M50 9a24 24 0 0 1 0 34"/>',
@@ -258,27 +198,12 @@ export class App {
         ${b.url ? `<div class="links"><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.link)}</a></div>` : ""}
       </article>`).join("");
   };
-  const pr = document.getElementById("print");
-  pr.addEventListener("click", () => { try { window.print(); } catch (e) {} });
+  document.getElementById("print").addEventListener("click", () => { try { window.print(); } catch (e) {} });
   document.getElementById("print-hero").addEventListener("click", () => { try { window.print(); } catch (e) {} });
 
-  /* Contact email, assembled at runtime to keep it away from simple scrapers. */
   const mail = document.getElementById("mail");
   mail.href = Portfolio.mailtoUrl(); mail.textContent = Portfolio.EMAIL; mail.hidden = false;
 
-  /* Open the visitor's own email app with a message to Alexandre filled in. Nothing is
-     sent from this site: the visitor sends it, or not, from their email app. */
-  const draftEmail = (args = {}) => {
-    const check = Portfolio.checkEmail(args);
-    if (!check.ok) return check;
-    window.location.assign(check.url);
-    return {
-      ok: true, opened: true, to: check.to, subject: check.subject, body: check.body,
-      note: "The visitor's email app should now show this draft. Nothing is sent until they press Send there."
-    };
-  };
-
-  /* ---------- Language ---------- */
   const setLang = (l, save) => {
     lang = l;
     root.lang = l === "pt" ? "pt-BR" : l;
@@ -287,7 +212,8 @@ export class App {
     document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
     document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
     document.title = t("meta.title");
-    document.querySelector('meta[name="description"]').content = t("meta.desc");
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.content = t("meta.desc");
     drawMap(); drawStats(); drawFeatured(); drawHack(); drawChips(); drawList(); drawSkills(); drawResume(); drawBeyond(); applyTheme();
     if (save) {
       store.set("ak-lang", l);
@@ -302,21 +228,7 @@ export class App {
 
   document.getElementById("yr").textContent = new Date().getFullYear();
   setLang(lang, false);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) metro.classList.add("draw");
+  if (metro && !matchMedia("(prefers-reduced-motion: reduce)").matches) metro.classList.add("draw");
 
-  /* ---------- Operations shared with the assistant ---------- */
-  const getState = () => ({
-    pageLanguage: lang,
-    theme: root.classList.contains("dark") ? "dark" : "light",
-    repositoryList: { line: filter, query: q.value.trim(), shown: shown }
-  });
-  App.page = {
-    getState: getState,
-    profile: () => ({ ...Portfolio.profile(true), page: getState() }),
-    listProjects: args => Portfolio.listProjects(args),
-    getProject: id => Portfolio.getProject(id),
-    showProjects: showProjects,
-    checkEmail: args => Portfolio.checkEmail(args),
-    draftEmail: draftEmail
-  };
+  App.page = { showProjects, setLang, applyTheme, draftEmail: () => ({}), t, tx, lang: () => lang };
 }

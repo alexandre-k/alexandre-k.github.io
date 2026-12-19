@@ -5,6 +5,7 @@
 // by the URL index.html loads it from, so both share one page.
 import { App } from "./assets/app.js";
 import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "./assets/ai-providers.js";
+import { EncryptedKeyVault } from "./assets/key-vault.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -18,6 +19,11 @@ export class AssistantMount {
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
   static GREETING = "Hi! I can tell you about Alexandre's projects, experience, hackathons and skills, show matching projects on the page, and open a message to him in your email app.";
+
+  /**
+   * The first chat message before the visitor has connected an LLM provider via OIDC.
+   */
+  static DISCONNECTED_GREETING = "Hi — ask me about Alexandre's Rust & AI projects, hackathons, or Tokyo engineering experience. Pick a prompt on the left or connect an LLM provider above via OIDC to start.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -42,6 +48,8 @@ export class AssistantMount {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
+      // Encrypt stored BYOK / OIDC keys before the runtime reads localStorage / sessionStorage.
+      await EncryptedKeyVault.install(window);
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
       // Add this site's gateway before the runtime builds the settings panel
@@ -59,11 +67,13 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       const mount = document.querySelector("#agent-app");
+      await EncryptedKeyVault.flush();
       PacketwraithProvider.mountButton(mount);
       // A model picked from the list is used from the next message, without Save and start.
       const byok = await import("./runtime/byok.js");
       const models = await import("./runtime/model.js");
       const { InUseLine } = await import("./runtime/in-use-line.js");
+      EncryptedKeyVault.guardApply(mount, byok, models);
       const modelSwitch = new ModelSwitch(booted.engine, mount, {
         ...byok,
         normalizeModelName: models.normalizeModelName,
@@ -74,20 +84,29 @@ export class AssistantMount {
       ModelPicker.mount(mount, window, modelSwitch.apply.bind(modelSwitch));
       SettingsLayout.arrange(mount);
       // The provider in use reads "Connected with ..." rather than "Connect with ...".
-      ConnectedLabel.mark(mount, booted.engine,
-        InUseLine.providerLabel(booted.engine.top?.llm?.baseUrl || "", API_KEY_PROVIDERS, false));
+      const providerLabel = InUseLine.providerLabel(booted.engine.top?.llm?.baseUrl || "", API_KEY_PROVIDERS, false);
+      const connectedProvider = ConnectedLabel.mark(mount, booted.engine, providerLabel);
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      AssistantMount.bindPromptStarters();
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
+        ? "Connect an LLM provider via OIDC to start chatting."
         : "Assistant connected to this page.";
       if (!needsKey) {
         AssistantMount.greet();
       }
+      SettingsLayout.decorateOidc(mount, {
+        connected: !needsKey,
+        provider: connectedProvider || providerLabel,
+        onDisconnect: () => {
+          EncryptedKeyVault.clear(window);
+          location.reload();
+        },
+      });
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
@@ -108,6 +127,29 @@ export class AssistantMount {
     return !engine.mockLLM
       && !engine.publisherFundedLLM
       && (!engine.byokKey || engine.byokKey === "demo");
+  }
+
+  /**
+   * Wire the prompt starter buttons next to the assistant to populate the chat input
+   * and send when the Send button is enabled.
+   */
+  static bindPromptStarters() {
+    const buttons = document.querySelectorAll(".prompt-starter");
+    for (const btn of buttons) {
+      btn.addEventListener("click", () => {
+        const prompt = btn.dataset.prompt || "";
+        if (!prompt) return;
+        const input = document.querySelector("#ns-input");
+        if (!input) return;
+        input.value = prompt;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+        const send = document.querySelector("#ns-send");
+        if (send && !send.disabled && AssistantMount.engine && !AssistantMount.needsKey(AssistantMount.engine)) {
+          send.click();
+        }
+      });
+    }
   }
 
   /**

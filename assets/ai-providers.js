@@ -515,6 +515,282 @@ export class SettingsLayout {
     const picker = root.querySelector(".pw-model-picker");
     if (inUse && picker) inUse.after(picker);
   }
+
+  /**
+   * Align the assistant workspace closely with design/chat-connection/code.html:
+   * - Header bar: circular compass avatar + "Alexandre's Concierge" + "Inspect instructions →"
+   *   button on the left; binary Connected/Not connected pill + Disconnect (when connected) +
+   *   moved "New" button + subtle Developer toggle on the right.
+   * - Hides separate "AGENTS WORKING FOR YOU" panel (visible in Developer mode only),
+   *   "AI model settings" summary, "#ns-in-use" line, raw API key help/input, advanced
+   *   settings, and redundant "website actions connected" bar.
+   * - Renders the 3 OIDC LLM provider buttons (Otari, OpenRouter, Packetwraith) as compact
+   *   horizontal icon-box cards with "Free" pills and short OIDC subtitles.
+   * - Enhances the welcome bubble with a sparkle avatar + two-line structure, and wraps the
+   *   composer bar with a chat icon and "Send ↑" button.
+   *
+   * :param root: The assistant's mount element.
+   * :param opts: Optional { connected: boolean, provider: string, onDisconnect: Function }.
+   */
+  static decorateOidc(root, opts = {}) {
+    if (!root?.querySelector) return;
+    const connected = !!opts?.connected;
+    const provider = String(opts?.provider || "").trim();
+    const doc = root.ownerDocument || (typeof document !== "undefined" ? document : null);
+    if (!doc) return;
+
+    // Backup hiding in addition to CSS
+    const keyEl = root.querySelector("#ns-key");
+    const keyLabel = keyEl?.closest?.("label");
+    if (keyLabel) keyLabel.style.display = "none";
+    for (const sel of [".ns-key-help", ".ns-settings-advanced", ".ns-action-status", "#ns-apply", "#ns-in-use", ".ns-settings > summary"]) {
+      const el = root.querySelector(sel);
+      if (el) el.style.display = "none";
+    }
+
+    // --- 1. Workspace Header Bar ---
+    const header = root.querySelector(".ns-header");
+    if (header) {
+      const oldTitle = header.querySelector(".ns-title");
+      if (oldTitle) oldTitle.style.display = "none";
+
+      let idBlock = header.querySelector(".pw-header-id");
+      if (!idBlock) {
+        idBlock = doc.createElement("div");
+        idBlock.className = "pw-header-id";
+        idBlock.innerHTML =
+          `<div class="pw-avatar-lg" aria-hidden="true">` +
+            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>` +
+          `</div>` +
+          `<div class="pw-header-text">` +
+            `<span class="pw-header-name">Alexandre&#39;s Concierge</span>` +
+            `<button type="button" class="pw-inspect-btn" title="Inspect concierge instructions and session activity">` +
+              `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>` +
+              `<span>Inspect instructions →</span>` +
+            `</button>` +
+          `</div>`;
+        header.prepend(idBlock);
+        idBlock.querySelector(".pw-inspect-btn")?.addEventListener("click", () => {
+          root.querySelector(".ns-anode")?.click();
+        });
+      }
+
+      // Right-side controls group
+      let controls = header.querySelector(".pw-header-controls");
+      if (!controls) {
+        controls = doc.createElement("div");
+        controls.className = "pw-header-controls";
+        header.append(controls);
+      }
+
+      // Binary Connected / Not connected badge
+      const badge = root.querySelector(".ns-llmbadge");
+      if (badge) {
+        badge.classList.remove("mock", "real", "pending", "error", "pw-badge-connected", "pw-badge-disconnected");
+        if (connected) {
+          badge.classList.add("pw-badge-connected");
+          const label = provider ? `Connected · ${provider}` : "Connected";
+          badge.innerHTML =
+            `<svg class="pw-badge-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>` +
+            `<span></span>`;
+          badge.querySelector("span").textContent = label;
+        } else {
+          badge.classList.add("pw-badge-disconnected");
+          badge.innerHTML =
+            `<svg class="pw-badge-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 15 6-6"/><path d="M11 6.5 12.5 5a4.2 4.2 0 0 1 6 6L17 12.5"/><path d="M13 17.5 11.5 19a4.2 4.2 0 0 1-6-6L7 11.5"/><line x1="3" y1="3" x2="21" y2="21"/></svg>` +
+            `<span>Not connected</span>`;
+        }
+        controls.append(badge);
+      }
+
+      // Disconnect button (visible only when connected)
+      let disconnectBtn = root.querySelector("#pw-disconnect");
+      if (!disconnectBtn) {
+        disconnectBtn = doc.createElement("button");
+        disconnectBtn.id = "pw-disconnect";
+        disconnectBtn.type = "button";
+        disconnectBtn.title = "Clear encrypted session credentials and disconnect";
+        disconnectBtn.innerHTML =
+          `<svg class="pw-btn-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>` +
+          `<span>Disconnect</span>`;
+        disconnectBtn.addEventListener("click", () => {
+          if (typeof opts?.onDisconnect === "function") opts.onDisconnect();
+        });
+      }
+      disconnectBtn.hidden = !connected;
+      controls.append(disconnectBtn);
+
+      // Move #ns-newchat from composer into header and relabel as compact "New" pill
+      const newChatBtn = root.querySelector("#ns-newchat");
+      if (newChatBtn) {
+        newChatBtn.removeAttribute("style");
+        newChatBtn.innerHTML =
+          `<svg class="pw-btn-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>` +
+          `<span>New</span>`;
+        newChatBtn.setAttribute("aria-label", "Start new chat");
+        controls.append(newChatBtn);
+      }
+
+      // Subtle Developer toggle
+      const devToggle = root.querySelector("#ns-devtoggle");
+      if (devToggle) {
+        devToggle.innerHTML =
+          `<svg class="pw-btn-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>` +
+          `<span class="pw-dev-label">Dev</span>`;
+        devToggle.title = "Toggle developer execution trace";
+        controls.append(devToggle);
+      }
+    }
+
+    // --- 2. Provider Connection Card ---
+    const settingsSlot = root.querySelector('[data-ns-slot="settings"]');
+    const settingsEl = root.querySelector(".ns-settings");
+    if (settingsEl) {
+      settingsEl.open = !connected;
+    }
+
+    const actions = root.querySelector(".ns-start-actions");
+    if (actions && !root.querySelector(".pw-oidc-intro")) {
+      const intro = doc.createElement("div");
+      intro.className = "pw-oidc-intro";
+      intro.innerHTML =
+        `<span class="pw-oidc-title">` +
+          `<svg class="pw-oidc-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><path d="M7 5.5a8 8 0 1 0 10 0"/></svg>` +
+          `<span>Connect an LLM provider (OIDC)</span>` +
+        `</span>` +
+        `<span class="pw-oidc-lock">` +
+          `<svg class="pw-oidc-lock-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>` +
+          `<span>Encrypted in browser</span>` +
+        `</span>`;
+      actions.before(intro);
+    }
+
+    const providerSpecs = {
+      "#ns-connect-otari": {
+        name: "Otari",
+        free: false,
+        sub: "OIDC · Spend limit",
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4Z"/></svg>`,
+      },
+      "#ns-connect-openrouter": {
+        name: "OpenRouter",
+        free: true,
+        sub: "OIDC · 1-click",
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M6.8 7.3 9.7 10"/><path d="M17.2 7.3 14.3 10"/><path d="M6.8 16.7 9.7 14"/><path d="M17.2 16.7 14.3 14"/></svg>`,
+      },
+      "#pw-connect": {
+        name: "Packetwraith",
+        free: true,
+        sub: "OIDC · Wallet",
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.8v5.9c0 4.8 3.2 9.1 7.5 10.3 4.3-1.2 7.5-5.5 7.5-10.3V5.8L12 2.5Z"/></svg>`,
+      },
+    };
+    for (const [selector, spec] of Object.entries(providerSpecs)) {
+      const btn = root.querySelector(selector);
+      if (!btn) continue;
+      const isActive = connected && !!provider && (provider === spec.name || provider.startsWith(`${spec.name} `));
+      btn.classList.add("pw-provider-card");
+      btn.classList.toggle("pw-connected", isActive);
+      btn.innerHTML =
+        `<span class="pw-provider-icon" aria-hidden="true">${spec.icon}</span>` +
+        `<span class="pw-provider-meta">` +
+          `<span class="pw-provider-top">` +
+            `<span class="pw-provider-name">${isActive ? `✓ ${spec.name}` : spec.name}</span>` +
+            (spec.free ? `<span class="pw-free-pill">Free</span>` : "") +
+          `</span>` +
+          `<span class="pw-provider-sub">${spec.sub}</span>` +
+        `</span>`;
+    }
+
+    // When connected, hide provider intro + cards; hide entire settings slot if model picker is hidden too.
+    const oidcIntro = root.querySelector(".pw-oidc-intro");
+    if (oidcIntro) oidcIntro.style.display = connected ? "none" : "";
+    if (actions) actions.style.display = connected ? "none" : "";
+    if (settingsSlot) {
+      const picker = root.querySelector(".pw-model-picker");
+      const showPicker = connected && picker && !picker.hidden;
+      settingsSlot.style.display = (!connected || showPicker) ? "" : "none";
+      if (settingsEl && showPicker) settingsEl.open = true;
+    }
+
+    // --- 3. Welcome Message (sparkle avatar + two-line layout) ---
+    const msgs = root.querySelector("#ns-msgs");
+    const firstMsg = msgs?.querySelector(".ns-msg.bot");
+    if (firstMsg && !msgs.querySelector(".pw-welcome-row")) {
+      const row = doc.createElement("div");
+      row.className = "pw-welcome-row";
+
+      const avatar = doc.createElement("div");
+      avatar.className = "pw-bot-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>`;
+
+      firstMsg.before(row);
+      row.append(avatar, firstMsg);
+    }
+    if (firstMsg) {
+      const subText = connected
+        ? "Ask anything or pick a prompt on the left"
+        : "Pick a prompt or connect an OIDC provider above";
+      firstMsg.innerHTML =
+        `<p class="pw-welcome-lead">Hi — ask me about Alexandre&#39;s Rust &amp; AI projects, hackathons, or Tokyo engineering experience.</p>` +
+        `<div class="pw-welcome-sub">` +
+          `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a2 2 0 1 1 4 0v5"/><path d="M13 10.5V9a2 2 0 1 1 4 0v2.5"/><path d="M17 11a2 2 0 1 1 4 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-2a6.5 6.5 0 0 1-5.6-3.2L4.2 13.4a1.9 1.9 0 0 1 2.7-2.6L9 12.6"/></svg>` +
+          `<span>${subText}</span>` +
+        `</div>`;
+    }
+
+    // --- 4. Composer Footer Bar ---
+    const inputBar = root.querySelector(".ns-inputbar");
+    if (inputBar) {
+      if (!inputBar.parentElement?.classList?.contains("pw-composer-wrap")) {
+        const wrap = doc.createElement("div");
+        wrap.className = "pw-composer-wrap";
+        inputBar.before(wrap);
+        wrap.append(inputBar);
+      }
+      const input = inputBar.querySelector("#ns-input");
+      if (input) {
+        input.placeholder = "Ask about projects, experience, or drafting an email...";
+        if (!inputBar.querySelector(".pw-composer-icon")) {
+          const icon = doc.createElement("span");
+          icon.className = "pw-composer-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>`;
+          inputBar.prepend(icon);
+        }
+      }
+      const sendBtn = inputBar.querySelector("#ns-send");
+      if (sendBtn && !sendBtn.querySelector("svg")) {
+        sendBtn.innerHTML =
+          `<span>Send</span>` +
+          `<svg class="pw-send-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`;
+      }
+    }
+
+    // Ensure inspector modal still opens cleanly from .ns-anode
+    const anode = root.querySelector(".ns-anode");
+    if (anode) {
+      anode.setAttribute("title", "Inspect concierge instructions and session activity");
+      anode.setAttribute("aria-label", "Inspect concierge instructions and session activity");
+    }
+
+    // Scrub any key suffix if #ns-in-use is ever read programmatically
+    const inUse = root.querySelector("#ns-in-use");
+    if (inUse) {
+      const scrub = () => {
+        const current = inUse.textContent || "";
+        const cleaned = current.replace(/\s*·\s*key ending\s+[^\s·]+/i, "");
+        if (cleaned !== current) inUse.textContent = cleaned;
+      };
+      scrub();
+      if (typeof MutationObserver !== "undefined" && !inUse.dataset.pwScrubbed) {
+        inUse.dataset.pwScrubbed = "1";
+        const obs = new MutationObserver(scrub);
+        obs.observe(inUse, { childList: true, characterData: true, subtree: true });
+      }
+    }
+  }
 }
 
 /**
