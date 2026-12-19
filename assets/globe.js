@@ -1,6 +1,6 @@
 /**
- * Hero Earth particle swarm — motion.dev-like waves on touch,
- * atmosphere ejection on drag, cool gradient, zoomed-out Earth.
+ * Hero Earth particle swarm — warm Earth look, water-like ripples on touch,
+ * atmosphere ejection on drag, zoomed-out continents.
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -33,7 +33,7 @@ if (!mount) {
 } else {
   boot(mount).catch((err) => {
     console.error('[globe] boot failed', err);
-    mount.innerHTML = '<p style="color:#7ec8e3;font:12px system-ui;text-align:center;padding:2rem">Globe failed to load</p>';
+    mount.innerHTML = '<p style="color:#c4a882;font:12px system-ui;text-align:center;padding:2rem">Globe failed to load</p>';
   });
 }
 
@@ -47,17 +47,15 @@ function latLonToVec3(lat, lon, radius = R) {
   );
 }
 
-/** Cool motion.dev-ish gradient: deep slate → silver → soft cyan, Japan a bit brighter */
+/** Warm Earth: deep charcoal land → warm stone → amber highlight; Japan brighter */
 function colorForLat(lat, lon = 0, t = Math.random()) {
   const inJapan = lat > 24 && lat < 46 && lon > 122 && lon < 150;
   const elev = 0.5 + 0.5 * Math.sin((lat * Math.PI) / 180);
   const c = new THREE.Color();
-  // dark slate base
-  c.setRGB(0.12 + t * 0.08, 0.14 + t * 0.1, 0.18 + t * 0.12);
-  // lift toward cool silver / cyan with latitude
-  c.lerp(new THREE.Color(0x6a7a88), 0.25 + elev * 0.35);
-  c.lerp(new THREE.Color(0x7ec8e3), 0.08 + elev * 0.12);
-  if (inJapan) c.lerp(new THREE.Color(0xc5d4de), 0.35);
+  c.setRGB(0.14 + t * 0.06, 0.13 + t * 0.05, 0.12 + t * 0.04);
+  c.lerp(new THREE.Color(0x8a7e72), 0.3 + elev * 0.25);
+  c.lerp(new THREE.Color(0xc4a882), 0.12 + elev * 0.1);
+  if (inJapan) c.lerp(new THREE.Color(0xe8d4b8), 0.4);
   return c;
 }
 
@@ -204,7 +202,6 @@ async function boot(mount) {
   const globe = new THREE.Group();
   scene.add(globe);
 
-  // Invisible hit sphere for wave raycasts
   const hitSphere = new THREE.Mesh(
     new THREE.SphereGeometry(R * 1.02, 32, 32),
     new THREE.MeshBasicMaterial({ visible: false })
@@ -239,7 +236,6 @@ async function boot(mount) {
     globe.add(landPts);
   }
 
-  // Atmosphere halo — will eject on drag
   const haloN = 1600;
   const haloBase = new Float32Array(haloN * 3);
   const haloPos = new Float32Array(haloN * 3);
@@ -247,7 +243,7 @@ async function boot(mount) {
   const haloPhase = new Float32Array(haloN);
   const haloSpeed = new Float32Array(haloN);
   const haloRadius = new Float32Array(haloN);
-  const haloEject = new Float32Array(haloN); // outward impulse residual
+  const haloEject = new Float32Array(haloN);
   for (let i = 0; i < haloN; i++) {
     const r = R * (1.08 + Math.random() * 1.15);
     const theta = Math.random() * Math.PI * 2;
@@ -258,11 +254,10 @@ async function boot(mount) {
     haloPos[i * 3] = haloBase[i * 3];
     haloPos[i * 3 + 1] = haloBase[i * 3 + 1];
     haloPos[i * 3 + 2] = haloBase[i * 3 + 2];
-    const g = 0.18 + Math.random() * 0.35;
-    // cyan-silver atmosphere
-    haloCol[i * 3] = g * 0.75;
-    haloCol[i * 3 + 1] = g * 0.95;
-    haloCol[i * 3 + 2] = g * 1.15;
+    const g = 0.2 + Math.random() * 0.35;
+    haloCol[i * 3] = g * 1.05;
+    haloCol[i * 3 + 1] = g * 0.85;
+    haloCol[i * 3 + 2] = g * 0.55;
     haloPhase[i] = Math.random() * Math.PI * 2;
     haloSpeed[i] = 0.35 + Math.random() * 1.5;
     haloRadius[i] = r;
@@ -345,10 +340,9 @@ async function boot(mount) {
 
   buildArcs(MOCK_VISITORS);
 
-  // --- Interaction: waves + atmosphere eject ---
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  const waveHits = []; // { dir: Vector3, t0: number, amp: number }
+  const waveHits = [];
   let interacting = false;
   let tEnd = null;
   let lastPointer = { x: 0, y: 0 };
@@ -356,7 +350,6 @@ async function boot(mount) {
 
   function spawnWave(worldPoint, amp = 1) {
     const dir = worldPoint.clone().normalize();
-    // transform to globe-local
     const inv = new THREE.Matrix4().copy(globe.matrixWorld).invert();
     dir.applyMatrix4(inv).normalize();
     waveHits.push({ dir, t0: performance.now() * 0.001, amp });
@@ -379,7 +372,7 @@ async function boot(mount) {
     lastPointer = { x: cx, y: cy };
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObject(hitSphere);
-    if (hits.length) spawnWave(hits[0].point, 1.2);
+    if (hits.length) spawnWave(hits[0].point, 1.45);
     else spawnWave(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(-1).add(camera.position), 0.7);
   }
 
@@ -391,7 +384,6 @@ async function boot(mount) {
     dragSpeed = Math.min(1, Math.hypot(dx, dy) * 0.08);
     lastPointer = { x: cx, y: cy };
 
-    // Eject atmosphere particles proportional to drag speed
     if (dragSpeed > 0.02) {
       const boost = dragSpeed * 0.55;
       for (let i = 0; i < haloN; i++) {
@@ -401,7 +393,6 @@ async function boot(mount) {
       }
     }
 
-    // Occasional ripple while dragging
     if (Math.random() < 0.08 * (0.3 + dragSpeed)) {
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObject(hitSphere);
@@ -445,29 +436,38 @@ async function boot(mount) {
   const _n = new THREE.Vector3();
   const _t1 = new THREE.Vector3();
   const _t2 = new THREE.Vector3();
-  const _wave = new THREE.Vector3();
 
   function waveDisplacement(nx, ny, nz, now) {
+    // Water-like ripples: several concentric rings expanding on the sphere
     let d = 0;
     for (let w = 0; w < waveHits.length; w++) {
       const hit = waveHits[w];
       const age = now - hit.t0;
-      if (age > 1.6) continue;
+      if (age > 2.4) continue;
       const dot = nx * hit.dir.x + ny * hit.dir.y + nz * hit.dir.z;
-      // angular distance on sphere
       const ang = Math.acos(Math.max(-1, Math.min(1, dot)));
-      const waveR = age * 2.2; // expanding ring
-      const ring = Math.exp(-Math.pow((ang - waveR) * 4.5, 2));
-      const decay = Math.exp(-age * 1.4);
-      d += ring * decay * hit.amp * 0.22;
+      const speed = 1.55;
+      const rings = [
+        { delay: 0,    width: 5.5, strength: 1.0 },
+        { delay: 0.18, width: 4.2, strength: 0.55 },
+        { delay: 0.36, width: 3.4, strength: 0.28 },
+      ];
+      const envelope = Math.exp(-age * 0.95) * hit.amp;
+      for (const ring of rings) {
+        const tRing = age - ring.delay;
+        if (tRing < 0) continue;
+        const waveR = tRing * speed;
+        const crest = Math.exp(-Math.pow((ang - waveR) * ring.width, 2));
+        const trough = -0.25 * Math.exp(-Math.pow((ang - waveR + 0.12) * ring.width * 0.85, 2));
+        d += (crest + trough) * envelope * ring.strength * 0.2;
+      }
     }
     return d;
   }
 
-  // prune old waves
   function pruneWaves(now) {
     for (let i = waveHits.length - 1; i >= 0; i--) {
-      if (now - waveHits[i].t0 > 1.8) waveHits.splice(i, 1);
+      if (now - waveHits[i].t0 > 2.6) waveHits.splice(i, 1);
     }
   }
 
@@ -495,36 +495,33 @@ async function boot(mount) {
         const ph = landPhase[i];
         const sp = landSpeed[i];
 
-        // Base swarm
         const breathe = 1 + 0.1 * Math.sin(t * sp + ph) + 0.06 * Math.sin(t * sp * 0.37 + ph * 2.1);
         const d1 = 0.065 * Math.sin(t * sp * 0.7 + ph * 1.3);
         const d2 = 0.065 * Math.cos(t * sp * 0.9 + ph * 0.8);
 
-        // Touch waves — radial push along surface normal
         const wave = waveDisplacement(_n.x, _n.y, _n.z, now);
 
         landPos[i3]     = (_n.x * len * (breathe + wave)) + _t1.x * d1 + _t2.x * d2;
         landPos[i3 + 1] = (_n.y * len * (breathe + wave)) + _t1.y * d1 + _t2.y * d2;
         landPos[i3 + 2] = (_n.z * len * (breathe + wave)) + _t1.z * d1 + _t2.z * d2;
 
-        const tw = 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(t * sp * 1.4 + ph));
-        const bright = 1 + wave * 2.5;
-        landCol[i3]     = Math.min(1, land.colors[i3] * tw * bright);
-        landCol[i3 + 1] = Math.min(1, land.colors[i3 + 1] * tw * bright);
-        landCol[i3 + 2] = Math.min(1, land.colors[i3 + 2] * tw * bright);
+        const tw = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * sp * 1.4 + ph));
+        const bright = 1 + Math.abs(wave) * 2.2;
+        const warm = Math.max(0, wave) * 1.8;
+        landCol[i3]     = Math.min(1, land.colors[i3] * tw * bright + warm * 0.35);
+        landCol[i3 + 1] = Math.min(1, land.colors[i3 + 1] * tw * bright + warm * 0.18);
+        landCol[i3 + 2] = Math.min(1, land.colors[i3 + 2] * tw * bright + warm * 0.05);
       }
       landPts.geometry.attributes.position.needsUpdate = true;
       landPts.geometry.attributes.color.needsUpdate = true;
       landPts.material.size = 0.014 + 0.01 * (0.5 + 0.5 * Math.sin(t * 1.4));
 
-      // Atmosphere: swarm + eject impulse + mild wave
       for (let i = 0; i < haloN; i++) {
         const i3 = i * 3;
         const ph = haloPhase[i];
         const sp = haloSpeed[i];
         const ang = t * sp * 0.35 + ph;
 
-        // decay eject
         haloEject[i] *= Math.exp(-dt * 1.8);
 
         const eject = haloEject[i];
