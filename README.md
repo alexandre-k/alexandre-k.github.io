@@ -43,7 +43,7 @@ It also includes:
 | `site.js` | Boots the assistant in the "Ask" section and shows the confirmation dialog before an email draft opens |
 | `assets/ai-providers.js` | This site's additions to **⚙ AI model settings**, kept out of the copied `runtime/`: the Packetwraith gateway, the model picker and the panel layout |
 | `assets/llm-connect.js` | Shows the [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider) panel, where visitors connect Otari, OpenRouter or the Packetwraith wallet, in place of the runtime's Connect buttons |
-| `assets/vendor/connect-llm-provider@<version>/` | The connect-llm-provider package, copied unchanged from npm (Apache 2.0). See "Updating connect-llm-provider" |
+| `assets/vendor/connect-llm-provider@<version>/` | The connect-llm-provider package, copied unchanged from npm (Apache 2.0). Kept up to date by the weekly workflow in "JavaScript dependency updates" |
 | `site-actions.js`, `action-definitions.js` | The assistant's actions on the page, each wrapping an `App.page` operation |
 | `portfolio.hocon` | Source of the agent network. Not deployed |
 | `portfolio.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/action-bridge.html`, `bridge/agent-manifest.json` | Generated from `portfolio.hocon` and the manifest. Don't edit them by hand |
@@ -52,6 +52,7 @@ It also includes:
 | `runtime/` | The browser runtime, copied unchanged from [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) `skills/agentify-website/runtime` (Apache 2.0) |
 | `tests/` | Node tests for the network, the actions and the dialog. Not deployed |
 | `.github/workflows/update-agent-runtime.yml`, `.github/scripts/update-agent-runtime.sh`, `.github/agent-runtime-version` | The weekly runtime update check (see "Runtime updates") |
+| `.github/workflows/update-js-deps.yml`, `.github/scripts/update-js-deps.sh`, `.github/js-dependencies.json` | The weekly JavaScript package update check (see "JavaScript dependency updates") |
 | `assets/version.js` | Shows the deployed commit and date at the top of the page, from the `version.json` the Cloudflare deploy writes. Select it to check GitHub for a newer commit |
 | `_headers` | Cloudflare Pages headers for the agent files |
 
@@ -104,19 +105,15 @@ The runtime isn't published as a package, so the site keeps its own copy. `.gith
 
 The workflow needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** turned on. Without it, the run fails at its last step and opens no pull request.
 
-### Updating connect-llm-provider
+### JavaScript dependency updates
 
-Visitors connect an AI provider in the [connect-llm-provider] panel(https://www.npmjs.com/package/connect-llm-provider). The site has no build step, so the package's files are copied unchanged into `assets/vendor/connect-llm-provider@<version>/`, and the version in that folder name keeps browsers from using an old copy. To move to a new version:
+The site has no build step, so the npm packages it uses are copied unchanged into `assets/vendor/<name>@<version>/`, and the version in the folder name keeps browsers from using an old copy. `.github/js-dependencies.json` lists each package and the version the site uses. Today that is only [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider), which runs the "Choose your AI" panel where visitors connect an AI provider.
 
-```sh
-npm pack connect-llm-provider@<version>
-tar xzf connect-llm-provider-<version>.tgz
-mkdir assets/vendor/connect-llm-provider@<version>
-cp -r package/src package/LICENSE package/NOTICE package/package.json package/README.md package/index.d.ts assets/vendor/connect-llm-provider@<version>/
-git rm -r assets/vendor/connect-llm-provider@<old version>
-```
+Every Monday, the `Update JavaScript dependencies` workflow (`.github/workflows/update-js-deps.yml`) checks npm for newer releases. For each one, `.github/scripts/update-js-deps.sh` copies the new release in (checked against the registry's integrity hash), removes the old copy, points the imports at the new folder, re-stamps `index.html` and runs the tests. When anything changed, it opens or updates a pull request from the `js-dependencies-update` branch that lists the new versions and says whether the tests passed. Nothing merges by itself, and nothing goes live until you merge it. You can also run it by hand from the Actions tab, or run the script locally.
 
-Then change the version in the import at the top of `assets/llm-connect.js`, and run the tests.
+Like the runtime update, it needs **Allow GitHub Actions to create and approve pull requests** turned on.
+
+To add a package, copy its release into `assets/vendor/<name>@<version>/` once, import it from there, and add it to `.github/js-dependencies.json`.
 
 To try the assistant, serve the site with `node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080` (it sends the CORS headers that `_headers` sets on Cloudflare), open http://127.0.0.1:8080/#assistant and add a key in **⚙ AI model settings**. On `127.0.0.1` the runtime also keeps the key in a cookie that any local site can read, so use a key with a low spending limit. Afterwards, select **Delete setup** under **Advanced settings (optional)** and close the tab.
 

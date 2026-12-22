@@ -58,7 +58,7 @@ function browser(search = "") {
 const { ProviderConnect } = await import("../assets/llm-connect.js");
 const { PacketwraithProvider } = await import("../assets/ai-providers.js");
 const byok = await import("../runtime/byok.js");
-const { startSignIn } = await import("../assets/vendor/connect-llm-provider@0.1.1/src/headless.js");
+const { startSignIn } = await import("../assets/vendor/connect-llm-provider@0.4.1/src/headless.js");
 const provider = (id) => ProviderConnect.providers().find((p) => p.id === id);
 
 test("the panel offers Otari, OpenRouter and Packetwraith with the site's models", () => {
@@ -215,10 +215,11 @@ test("the panel takes the place of the runtime's Connect buttons", async () => {
   assert.equal(root.els[".ns-start-actions"].nextElementSibling.hidden, true);
   // A returning sign-in's result shows in the panel, which applies nothing itself.
   assert.deepEqual(panel.shown, [[result, { apply: false }]]);
-  // A new setup and a Disconnect reload the page through onSaved(), not the panel.
+  // A new setup, a Disconnect and a removed setup reload the page through onSaved(), not the panel.
   assert.equal(panel.dispatch("llm-apply").defaultPrevented, true);
+  panel.dispatch("llm-disconnect");
   panel.dispatch("llm-remove");
-  assert.equal(saved, 2);
+  assert.equal(saved, 3);
   // Mounting again keeps the same panel.
   assert.equal(await ProviderConnect.mount(root, { doc, define: () => defined++ }), panel);
   assert.equal(defined, 1);
