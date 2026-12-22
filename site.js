@@ -73,12 +73,12 @@ export class AssistantMount {
       });
       const mount = document.querySelector("#agent-app");
       await EncryptedKeyVault.flush();
-      PacketwraithProvider.mountButton(mount);
-      // The provider cards sign in with connect-llm-provider. A new key is saved where the
-      // runtime reads it, so the page reloads to start the chat with it.
-      ProviderConnect.wire(mount, {
-        onStatus: (text) => { status.textContent = text; },
-        onConnected: async () => {
+      // Visitors connect with connect-llm-provider's own panel, in place of the runtime's
+      // Connect buttons. A saved or removed setup only changes storage, so the page
+      // reloads, once the encrypted key is written, to start the chat with it.
+      await ProviderConnect.mount(mount, {
+        result: signIn,
+        onSaved: async () => {
           await EncryptedKeyVault.flush();
           location.reload();
         },
@@ -113,7 +113,7 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
-      // Say what a sign-in this page came back from came to.
+      // Say what a sign-in this page came back from came to (the panel shows it too).
       const signInText = ProviderConnect.describe(signIn);
       if (signInText) status.textContent = signInText;
       SettingsLayout.decorateOidc(mount, {

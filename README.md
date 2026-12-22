@@ -41,8 +41,8 @@ It also includes:
 | `resume/` | LaTeX resume sources (AltaCV), in English and Japanese |
 | `llms.txt` | A summary of the site for AI tools, with links to its agent files |
 | `site.js` | Boots the assistant in the "Ask" section and shows the confirmation dialog before an email draft opens |
-| `assets/ai-providers.js` | This site's additions to **⚙ AI model settings**, kept out of the copied `runtime/`: the Packetwraith gateway with its Connect card, the model picker and the panel layout |
-| `assets/llm-connect.js` | The sign-ins behind the Otari, OpenRouter and Packetwraith cards, run by the [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider) package |
+| `assets/ai-providers.js` | This site's additions to **⚙ AI model settings**, kept out of the copied `runtime/`: the Packetwraith gateway, the model picker and the panel layout |
+| `assets/llm-connect.js` | Shows the [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider) panel, where visitors connect Otari, OpenRouter or the Packetwraith wallet, in place of the runtime's Connect buttons |
 | `assets/vendor/connect-llm-provider@<version>/` | The connect-llm-provider package, copied unchanged from npm (Apache 2.0). See "Updating connect-llm-provider" |
 | `site-actions.js`, `action-definitions.js` | The assistant's actions on the page, each wrapping an `App.page` operation |
 | `portfolio.hocon` | Source of the agent network. Not deployed |
@@ -106,7 +106,7 @@ The workflow needs **Settings → Actions → General → Allow GitHub Actions t
 
 ### Updating connect-llm-provider
 
-The provider cards sign in with [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider). The site has no build step, so the package's files are copied unchanged into `assets/vendor/connect-llm-provider@<version>/`, and the version in that folder name keeps browsers from using an old copy. To move to a new version:
+Visitors connect an AI provider in the [connect-llm-provider] panel(https://www.npmjs.com/package/connect-llm-provider). The site has no build step, so the package's files are copied unchanged into `assets/vendor/connect-llm-provider@<version>/`, and the version in that folder name keeps browsers from using an old copy. To move to a new version:
 
 ```sh
 npm pack connect-llm-provider@<version>

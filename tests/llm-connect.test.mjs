@@ -1,4 +1,4 @@
-// Checks the provider cards' sign-ins, run by connect-llm-provider (assets/llm-connect.js).
+// Checks the connect-llm-provider panel and its sign-ins (assets/llm-connect.js).
 // Run: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -58,8 +58,10 @@ function browser(search = "") {
 const { ProviderConnect } = await import("../assets/llm-connect.js");
 const { PacketwraithProvider } = await import("../assets/ai-providers.js");
 const byok = await import("../runtime/byok.js");
+const { startSignIn } = await import("../assets/vendor/connect-llm-provider@0.1.1/src/headless.js");
+const provider = (id) => ProviderConnect.providers().find((p) => p.id === id);
 
-test("the cards offer Otari, OpenRouter and Packetwraith with the site's models", () => {
+test("the panel offers Otari, OpenRouter and Packetwraith with the site's models", () => {
   const providers = ProviderConnect.providers();
   assert.deepEqual(providers.map((p) => p.id), ["otari", "openrouter", "packetwraith-pay"]);
   const [otariP, openrouterP, wallet] = providers;
@@ -80,74 +82,22 @@ test("the cards offer Otari, OpenRouter and Packetwraith with the site's models"
   assert.equal(wallet.accept({ type: "other", app: "portfolio", api_key: "bk_abc" }), null);
 });
 
-/**
- * Just enough of a button: a click handler list, cloneNode and replaceWith.
- */
-class FakeButton {
-  constructor(id) {
-    this.id = id;
-    this.handlers = [];
-    this.replacedBy = null;
-  }
-
-  addEventListener(type, fn) {
-    if (type === "click") this.handlers.push(fn);
-  }
-
-  click() {
-    return Promise.all(this.handlers.map((fn) => fn()));
-  }
-
-  cloneNode() {
-    return new FakeButton(this.id);
-  }
-
-  replaceWith(other) {
-    this.replacedBy = other;
-    this.root.els[`#${this.id}`] = other;
-  }
-}
-
-/**
- * A panel with the runtime's three Connect buttons and the Packetwraith one.
- *
- * :return: The root, whose querySelector finds the buttons by id.
- */
-function panel() {
-  const root = { els: {}, querySelector: (selector) => root.els[selector] || null };
-  for (const id of ["ns-connect-otari", "ns-connect-otari-eu", "ns-connect-openrouter", "pw-connect"]) {
-    const button = new FakeButton(id);
-    button.root = root;
-    // The runtime's own handler, which must no longer run.
-    button.addEventListener("click", () => { throw new Error(`the runtime's ${id} handler ran`); });
-    root.els[`#${id}`] = button;
-  }
-  return root;
-}
-
 test("Connect with Packetwraith saves the wallet's key where the runtime reads it", async () => {
   const { opened, listeners } = browser();
-  const root = panel();
-  const statuses = [];
   let connected = null;
-  const wired = ProviderConnect.wire(root, {
-    onStatus: (text) => statuses.push(text),
-    onConnected: (result) => { connected = result; },
-  });
-  assert.equal(Object.keys(wired).length, 4);
-  const clicked = root.querySelector("#pw-connect").click();
+  const signIn = startSignIn(provider("packetwraith-pay"), { siteName: ProviderConnect.SITE_NAME });
+  signIn.done.then((result) => { connected = result; });
   assert.equal(opened.length, 1);
   assert.match(opened[0].url, /^https:\/\/pay\.packetwraith\.site\/\?connect=portfolio&origin=https%3A%2F%2Fme\.packetwraith\.site&services=llm$/);
-  assert.match(statuses[0], /Approve the key on pay\.packetwraith\.site/);
   const send = (event) => { for (const fn of [...listeners]) fn(event); };
   // A message from another origin or window is ignored.
   send({ origin: "https://evil.example", source: opened[0], data: { type: "billing:connected", app: "portfolio", api_key: "bk_x" } });
   send({ origin: "https://pay.packetwraith.site", source: {}, data: { type: "billing:connected", app: "portfolio", api_key: "bk_x" } });
   assert.equal(connected, null);
   send({ origin: "https://pay.packetwraith.site", source: opened[0], data: { type: "billing:connected", app: "portfolio", api_key: "bk_x" } });
-  await clicked;
+  await signIn.done;
   assert.equal(connected.status, "connected");
-  assert.equal(statuses.at(-1), "Connected to Packetwraith. Your key is saved, encrypted, in this browser.");
+  assert.equal(ProviderConnect.describe(connected), "Connected to Packetwraith. Your key is saved, encrypted, in this browser.");
   assert.equal(listeners.size, 0);
   // The runtime reads the new setup for this tab and as the selected saved setup.
   assert.deepEqual(byok.loadTabByokSetup(), { key: "bk_x", router: PacketwraithProvider.ROUTER, model: PacketwraithProvider.MODEL });
@@ -155,12 +105,10 @@ test("Connect with Packetwraith saves the wallet's key where the runtime reads i
   assert.equal(byok.getSelectedByokProfile().name, "Packetwraith");
 });
 
-test("Connect with Otari (EU) signs in on Otari's EU host, and its reply connects", async () => {
+test("an Otari EU account signs in on Otari's EU host, and its reply connects", async () => {
   const { assigned } = browser();
-  const root = panel();
-  ProviderConnect.wire(root);
   // With the window blocked, the sign-in continues in this tab.
-  root.querySelector("#ns-connect-otari-eu").click();
+  startSignIn(provider("otari"), { regionId: "eu", siteName: ProviderConnect.SITE_NAME });
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.equal(assigned.length, 1);
   const url = new URL(assigned[0]);
@@ -189,9 +137,7 @@ test("Connect with Otari (EU) signs in on Otari's EU host, and its reply connect
 
 test("a reply that names the wrong issuer is refused", async () => {
   const { assigned } = browser();
-  const root = panel();
-  ProviderConnect.wire(root);
-  root.querySelector("#ns-connect-otari").click();
+  startSignIn(provider("otari"), { regionId: "us" });
   await new Promise((resolve) => setTimeout(resolve, 20));
   const state = new URL(assigned[0]).searchParams.get("state");
   location.search = `?code=one-time&state=${state}&iss=https://evil.example`;
@@ -207,12 +153,78 @@ test("a page that isn't coming back from a sign-in finishes nothing", async () =
   assert.equal(ProviderConnect.describe(null), "");
 });
 
-test("a sign-in that can't run on this page says why", async () => {
-  browser();
-  globalThis.isSecureContext = false;
-  const statuses = [];
-  const root = panel();
-  ProviderConnect.wire(root, { onStatus: (text) => statuses.push(text) });
-  await root.querySelector("#ns-connect-openrouter").click();
-  assert.deepEqual(statuses, ["Sign-in needs this page open over https, or on localhost."]);
+/**
+ * Just enough of the DOM for mount(): elements with attributes, hidden, events and
+ * before(), and a root that finds them by selector.
+ */
+class FakeNode {
+  constructor(tag) {
+    this.tagName = tag;
+    this.attrs = {};
+    this.hidden = false;
+    this.handlers = {};
+    this.shown = [];
+    this.classList = { contains: (name) => (this.className || "").split(" ").includes(name) };
+  }
+
+  setAttribute(name, value) { this.attrs[name] = value; }
+
+  addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); }
+
+  dispatch(type) {
+    const event = { type, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    for (const fn of this.handlers[type] || []) fn(event);
+    return event;
+  }
+
+  before(node) { this.inserted = node; this.root.els[`#${node.id}`] = node; }
+
+  showResult(result, opts) { this.shown.push([result, opts]); }
+}
+
+function fakeRoot() {
+  const root = { els: {}, querySelector: (selector) => root.els[selector] || null };
+  const actions = new FakeNode("div");
+  actions.root = root;
+  const hint = new FakeNode("div");
+  hint.className = "ns-hint";
+  actions.nextElementSibling = hint;
+  root.els[".ns-start-actions"] = actions;
+  root.els[".pw-oidc-intro"] = new FakeNode("div");
+  return root;
+}
+
+test("the panel takes the place of the runtime's Connect buttons", async () => {
+  const root = fakeRoot();
+  let defined = 0;
+  let saved = 0;
+  const doc = { createElement: (tag) => new FakeNode(tag) };
+  const result = { providerId: "openrouter", status: "cancelled", code: "denied" };
+  const panel = await ProviderConnect.mount(root, { doc, define: () => defined++, onSaved: () => saved++, result });
+  assert.equal(defined, 1);
+  assert.equal(panel.tagName, "connect-llm-provider");
+  assert.equal(root.els[".ns-start-actions"].inserted, panel);
+  assert.equal(panel.attrs["site-name"], "Alexandre Krispin's assistant");
+  assert.equal(panel.attrs.theme, "dark");
+  assert.equal(panel.attrs["hide-saved"], "");
+  assert.equal(panel.attrs["no-auto-finish"], "");
+  assert.deepEqual(panel.providers.map((p) => p.id), ["otari", "openrouter", "packetwraith-pay"]);
+  // The runtime's buttons (with Connect with Otari (EU)), the old heading and the hint are hidden.
+  assert.equal(root.els[".ns-start-actions"].hidden, true);
+  assert.equal(root.els[".pw-oidc-intro"].hidden, true);
+  assert.equal(root.els[".ns-start-actions"].nextElementSibling.hidden, true);
+  // A returning sign-in's result shows in the panel, which applies nothing itself.
+  assert.deepEqual(panel.shown, [[result, { apply: false }]]);
+  // A new setup and a Disconnect reload the page through onSaved(), not the panel.
+  assert.equal(panel.dispatch("llm-apply").defaultPrevented, true);
+  panel.dispatch("llm-remove");
+  assert.equal(saved, 2);
+  // Mounting again keeps the same panel.
+  assert.equal(await ProviderConnect.mount(root, { doc, define: () => defined++ }), panel);
+  assert.equal(defined, 1);
+});
+
+test("with no Connect buttons, there is nothing to replace", async () => {
+  const root = { querySelector: () => null };
+  assert.equal(await ProviderConnect.mount(root, { define: () => { throw new Error("not needed"); } }), null);
 });

@@ -3,9 +3,9 @@
 // The runtime in runtime/ is a copy of agentic-web that a weekly pull request replaces,
 // so this site does not edit it. This file adds, from the site's own code:
 //
-// - Packetwraith, Alexandre's own LLM gateway (https://llm.packetwraith.site/v1), with a
-//   Connect card. The sign-in behind it, and behind the Otari and OpenRouter cards, is
-//   the connect-llm-provider package's (assets/llm-connect.js).
+// - Packetwraith, Alexandre's own LLM gateway (https://llm.packetwraith.site/v1), so the
+//   runtime knows its keys. Visitors connect to it, and to Otari and OpenRouter, in the
+//   connect-llm-provider panel (assets/llm-connect.js).
 // - A model picker that lists the models the chosen provider offers: every model of the
 //   Packetwraith gateway, and every free model of OpenRouter. Picking one switches the
 //   chat to it at once (ModelSwitch).
@@ -14,8 +14,7 @@
 //   (FreeModelFallback), instead of failing with HTTP 429.
 //
 // site.js calls PacketwraithProvider.register() and FreeModelFallback.install() before the
-// runtime builds the panel, and PacketwraithProvider.mountButton(), ModelPicker.mount() and
-// SettingsLayout.arrange() after it.
+// runtime builds the panel, and ModelPicker.mount() and SettingsLayout.arrange() after it.
 
 /**
  * Alexandre's LLM gateway. Its keys start with "bk_" and come from the Packetwraith
@@ -87,32 +86,6 @@ export class PacketwraithProvider {
   static register(providers) {
     if (providers.some((provider) => provider.name === PacketwraithProvider.NAME)) return;
     providers.push(PacketwraithProvider.entry());
-  }
-
-  /**
-   * Add the Connect with Packetwraith button next to the panel's other Connect buttons.
-   * It does nothing until ProviderConnect.wire() gives it the wallet sign-in.
-   *
-   * :param root: The assistant's mount element.
-   * :param win: The window, for tests.
-   */
-  static mountButton(root, win = globalThis) {
-    const actions = root.querySelector(".ns-start-actions");
-    if (!actions || root.querySelector("#pw-connect")) return;
-    const or = win.document.createElement("span");
-    or.className = "ns-or";
-    or.textContent = "or";
-    const button = win.document.createElement("button");
-    button.id = "pw-connect";
-    button.type = "button";
-    button.textContent = "Connect with Packetwraith";
-    actions.append(or, button);
-    const hint = win.document.createElement("div");
-    hint.className = "ns-hint";
-    hint.textContent = "Connect with Packetwraith: approve a key for this site in the Packetwraith wallet, "
-      + "with nothing to copy. It includes free models. You can also paste a key that starts with bk_.";
-    actions.after(hint);
-    // What a click does is ProviderConnect.wire()'s (assets/llm-connect.js).
   }
 }
 

@@ -200,15 +200,6 @@ test("the picker lists the gateway's models and fills in the Model field", async
   assert.equal(box.hidden, true);
 });
 
-test("the Packetwraith card is added next to the other Connect buttons", () => {
-  const { root, els, win } = fakePanel(fakeFetch({}));
-  PacketwraithProvider.mountButton(root, win);
-  const button = els[".ns-start-actions"].children[1];
-  assert.equal(button.id, "pw-connect");
-  assert.equal(button.textContent, "Connect with Packetwraith");
-  // Its sign-in comes from ProviderConnect.wire() (tests/llm-connect.test.mjs).
-});
-
 test("a free OpenRouter model gets the free router as its fallback", () => {
   const body = (model, extra = {}) => JSON.stringify({ model, messages: [{ role: "user", content: "hi" }], stream: true, ...extra });
   const busy = JSON.parse(FreeModelFallback.withFallback(body("google/gemma-4-31b-it:free")));

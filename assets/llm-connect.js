@@ -1,34 +1,32 @@
-// llm-connect.js — the assistant's "Connect an LLM provider" cards, run by the
+// llm-connect.js — connecting the assistant to an AI provider, with the
 // connect-llm-provider package (https://www.npmjs.com/package/connect-llm-provider).
 //
 // The package is copied unchanged into assets/vendor/connect-llm-provider@<version>/, so
-// the site keeps no build step and loads no third-party script. It does the sign-ins:
-// Otari (US and EU accounts) and OpenRouter over OAuth with PKCE, and the Packetwraith
-// wallet in a popup. It saves the key where the runtime in runtime/ reads it
+// the site keeps no build step and loads no third-party script. Its <connect-llm-provider>
+// panel is the only way to connect: one tile per provider (Otari, with its US or EU
+// account choice, OpenRouter and the Packetwraith wallet), each with its own Connect
+// button, and a notice for what a sign-in came to. It replaces the runtime's Connect
+// buttons (runtime/ui.js), which stay in the page but hidden.
+//
+// The package saves the key where the runtime in runtime/ reads it
 // (nsweb-byok-profiles-v1 and this tab's setup), through the encrypted storage of
 // assets/key-vault.js, so the runtime picks the new setup up after a reload.
 //
-// The cards keep the look of SettingsLayout.decorateOidc(). Only what a click does
-// changes: each card starts the package's sign-in instead of the runtime's own
-// (runtime/otari-connect.js, runtime/openrouter-connect.js) or the site's old wallet popup.
-//
 // site.js calls ProviderConnect.finish() before the runtime boots, and
-// ProviderConnect.wire() once the panel and the Packetwraith card exist.
+// ProviderConnect.mount() once the runtime has built its panel.
 
 import { PacketwraithProvider } from "./ai-providers.js";
 import {
-  availability,
   finishSignIn,
   messageFor,
   openrouter,
   otari,
   packetwraithPay,
   signInHost,
-  startSignIn,
 } from "./vendor/connect-llm-provider@0.1.1/src/headless.js";
 
 /**
- * Starts and finishes the sign-ins behind the assistant's provider cards.
+ * Shows the connect-llm-provider panel and finishes the sign-ins it starts.
  */
 export class ProviderConnect {
   /**
@@ -38,23 +36,7 @@ export class ProviderConnect {
   static SITE_NAME = "Alexandre Krispin's assistant";
 
   /**
-   * Each card, by its id, with the provider it signs in with and, for Otari, the account
-   * region.
-   */
-  static BUTTONS = {
-    "#ns-connect-otari": { provider: "otari", region: "us" },
-    "#ns-connect-otari-eu": { provider: "otari", region: "eu" },
-    "#ns-connect-openrouter": { provider: "openrouter" },
-    "#pw-connect": { provider: "packetwraith-pay" },
-  };
-
-  /**
-   * The sign-in that is running, so a second click cancels it first.
-   */
-  static current = null;
-
-  /**
-   * The providers the cards offer, with the models and limits the site used before.
+   * The providers the panel offers, with the models and limits the site used before.
    *
    * :return: The package's provider objects.
    */
@@ -95,7 +77,7 @@ export class ProviderConnect {
   /**
    * Say what a sign-in came to, in one sentence for the status line.
    *
-   * :param result: A result from finish() or a card's sign-in.
+   * :param result: A result from finish().
    * :param providers: The provider list, to name the provider.
    * :return: The sentence, or "" when there is nothing to say.
    */
@@ -110,60 +92,57 @@ export class ProviderConnect {
   }
 
   /**
-   * Make each provider card start the package's sign-in.
-   *
-   * The runtime's own Connect buttons already have its click handlers, so each one is
-   * swapped for a copy without them. A card whose sign-in can't run on this page (http,
-   * inside a frame) stays, and its click explains why.
-   *
-   * :param root: The assistant's mount element.
-   * :param opts: { onStatus(text), onConnected(result), win, providers, store }.
-   * :return: The cards that were wired, by id.
+   * The id of the panel element.
    */
-  static wire(root, opts = {}) {
-    const providers = opts.providers || ProviderConnect.providers();
-    const onStatus = opts.onStatus || (() => {});
-    const wired = {};
-    for (const [selector, spec] of Object.entries(ProviderConnect.BUTTONS)) {
-      const old = root.querySelector(selector);
-      const provider = providers.find((p) => p.id === spec.provider);
-      if (!old || !provider) continue;
-      const button = old.cloneNode(true);
-      old.replaceWith(button);
-      button.addEventListener("click", () => ProviderConnect.start(provider, spec.region, { ...opts, onStatus, providers }));
-      wired[selector] = button;
-    }
-    return wired;
-  }
+  static PANEL_ID = "pw-llm-provider";
 
   /**
-   * Run one card's sign-in and report it. Call it from the click, because it opens a
-   * window.
+   * Put the package's <connect-llm-provider> panel where the runtime's Connect buttons
+   * were, and hide those buttons.
    *
-   * :param provider: The package provider.
-   * :param region: The Otari account region, or undefined.
-   * :param opts: As for wire().
-   * :return: The sign-in's result.
+   * A setup the panel saves (a new sign-in, or Use on a saved setup) and a setup it
+   * removes (Disconnect) only change storage, so onSaved() reloads the page for the
+   * runtime to read it.
+   *
+   * :param root: The assistant's mount element.
+   * :param opts: { onSaved(), result: a finish() result to show, providers, doc,
+   *   define: registers the element (the package's defineConnectLlmProvider) }.
+   * :return: The panel, or null when the runtime built no Connect buttons.
    */
-  static async start(provider, region, opts = {}) {
-    const onStatus = opts.onStatus || (() => {});
-    const avail = availability(provider);
-    if (!avail.ok) {
-      const text = messageFor(avail.reason, { name: provider.name });
-      onStatus(text);
-      return { providerId: provider.id, status: "failed", code: avail.reason };
+  static async mount(root, opts = {}) {
+    const doc = opts.doc || root.ownerDocument;
+    const actions = root.querySelector(".ns-start-actions");
+    if (!actions) return null;
+    let panel = root.querySelector(`#${ProviderConnect.PANEL_ID}`);
+    if (!panel) {
+      // The element extends HTMLElement, so it is loaded only in a browser.
+      const define = opts.define
+        || (await import("./vendor/connect-llm-provider@0.1.1/src/element.js")).defineConnectLlmProvider;
+      define();
+      panel = doc.createElement("connect-llm-provider");
+      panel.id = ProviderConnect.PANEL_ID;
+      panel.setAttribute("site-name", ProviderConnect.SITE_NAME);
+      panel.setAttribute("theme", "dark");
+      // A visitor here needs one setup, as SettingsLayout.arrange() decided.
+      panel.setAttribute("hide-saved", "");
+      // site.js finishes a returning sign-in before the runtime boots.
+      panel.setAttribute("no-auto-finish", "");
+      panel.providers = opts.providers || ProviderConnect.providers();
+      const onSaved = opts.onSaved || (() => {});
+      panel.addEventListener("llm-apply", (event) => {
+        // The page reloads itself, after the encrypted key is written.
+        event.preventDefault();
+        onSaved();
+      });
+      panel.addEventListener("llm-remove", () => onSaved());
+      actions.before(panel);
     }
-    ProviderConnect.current?.cancel();
-    const site = provider.site || signInHost(provider, region);
-    onStatus(`Approve the key on ${site} in the window that opened. This page updates when you do.`);
-    const signIn = startSignIn(provider, { regionId: region, siteName: ProviderConnect.SITE_NAME, store: opts.store });
-    ProviderConnect.current = signIn;
-    const result = await signIn.done;
-    // A newer click took over; its own result reports.
-    if (ProviderConnect.current !== signIn) return result;
-    ProviderConnect.current = null;
-    onStatus(ProviderConnect.describe(result, opts.providers || ProviderConnect.providers()));
-    if (result.status === "connected") await opts.onConnected?.(result);
-    return result;
+    // The runtime's buttons, the site's old heading over them and the Packetwraith hint.
+    actions.hidden = true;
+    for (const el of [actions, root.querySelector(".pw-oidc-intro"), actions.nextElementSibling?.classList?.contains("ns-hint") ? actions.nextElementSibling : null]) {
+      if (el) el.hidden = true;
+    }
+    if (opts.result && opts.result.status !== "relayed") panel.showResult(opts.result, { apply: false });
+    return panel;
   }
 }
