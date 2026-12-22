@@ -41,7 +41,9 @@ It also includes:
 | `resume/` | LaTeX resume sources (AltaCV), in English and Japanese |
 | `llms.txt` | A summary of the site for AI tools, with links to its agent files |
 | `site.js` | Boots the assistant in the "Ask" section and shows the confirmation dialog before an email draft opens |
-| `assets/ai-providers.js` | This site's additions to **⚙ AI model settings**, kept out of the copied `runtime/`: the Packetwraith gateway with its Connect button, the model picker, and the Otari sign-in fix |
+| `assets/ai-providers.js` | This site's additions to **⚙ AI model settings**, kept out of the copied `runtime/`: the Packetwraith gateway with its Connect card, the model picker and the panel layout |
+| `assets/llm-connect.js` | The sign-ins behind the Otari, OpenRouter and Packetwraith cards, run by the [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider) package |
+| `assets/vendor/connect-llm-provider@<version>/` | The connect-llm-provider package, copied unchanged from npm (Apache 2.0). See "Updating connect-llm-provider" |
 | `site-actions.js`, `action-definitions.js` | The assistant's actions on the page, each wrapping an `App.page` operation |
 | `portfolio.hocon` | Source of the agent network. Not deployed |
 | `portfolio.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/action-bridge.html`, `bridge/agent-manifest.json` | Generated from `portfolio.hocon` and the manifest. Don't edit them by hand |
@@ -101,6 +103,20 @@ node --test "tests/*.test.mjs"
 The runtime isn't published as a package, so the site keeps its own copy. `.github/agent-runtime-version` records the agentic-web commit it came from. Every Monday, the `Update the agent runtime` workflow (`.github/workflows/update-agent-runtime.yml`) copies the newest runtime from agentic-web, rebuilds the network files with that version's build script and runs the tests. When the runtime changed, it opens or updates a pull request from the `agent-runtime-update` branch that says whether the build and the tests passed. Nothing goes live until you merge it. You can also run it by hand from the Actions tab.
 
 The workflow needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** turned on. Without it, the run fails at its last step and opens no pull request.
+
+### Updating connect-llm-provider
+
+The provider cards sign in with [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider). The site has no build step, so the package's files are copied unchanged into `assets/vendor/connect-llm-provider@<version>/`, and the version in that folder name keeps browsers from using an old copy. To move to a new version:
+
+```sh
+npm pack connect-llm-provider@<version>
+tar xzf connect-llm-provider-<version>.tgz
+mkdir assets/vendor/connect-llm-provider@<version>
+cp -r package/src package/LICENSE package/NOTICE package/package.json package/README.md package/index.d.ts assets/vendor/connect-llm-provider@<version>/
+git rm -r assets/vendor/connect-llm-provider@<old version>
+```
+
+Then change the version in the import at the top of `assets/llm-connect.js`, and run the tests.
 
 To try the assistant, serve the site with `node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080` (it sends the CORS headers that `_headers` sets on Cloudflare), open http://127.0.0.1:8080/#assistant and add a key in **⚙ AI model settings**. On `127.0.0.1` the runtime also keeps the key in a cookie that any local site can read, so use a key with a low spending limit. Afterwards, select **Delete setup** under **Advanced settings (optional)** and close the tab.
 

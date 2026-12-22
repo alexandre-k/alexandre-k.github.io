@@ -7,20 +7,22 @@ This is a static, zero-build portfolio site (`index.html` + plain ES modules + C
 | Path | Role | Edit? |
 |---|---|---|
 | `index.html` | Single-page markup, Google Fonts (`Afacad Flux`, `Instrument Sans`, `Noto Sans JP`), full-bleed `#sphere-stage` canvas, `#assistant` concierge layout, script loading. | Yes |
-| `site.js` | Boots the assistant runtime (`AssistantMount`), installs `EncryptedKeyVault`, wires `PacketwraithProvider`, `ModelPicker`, `SettingsLayout`, `ConnectedLabel`, `bindPromptStarters()`, and custom confirmation dialogs. | Yes |
+| `site.js` | Boots the assistant runtime (`AssistantMount`), installs `EncryptedKeyVault`, wires `ProviderConnect`, `PacketwraithProvider`, `ModelPicker`, `SettingsLayout`, `ConnectedLabel`, `bindPromptStarters()`, and custom confirmation dialogs. | Yes |
 | `assets/globe.js` | Full-bleed interactive 2D-canvas Particle Earth engine (dark-only, responsive DPR, satellites, auroras, magnetic field, solar wind, ocean ripples, land pulses, long-press drag spin). See [GLOBE.md](GLOBE.md) for the full beginner-friendly math & animation guide. | Yes |
 | `assets/app.js` | Renders sections from `assets/data.js` and `assets/i18n.js`, manages language switching (`en`, `fr`, `ja`, `pt`), enforces dark theme only (`data-theme="dark"`, `.dark`), exports `App.page`. | Yes |
-| `assets/ai-providers.js` | Site-level extensions to the assistant settings panel (`PacketwraithProvider`, `ModelPicker`, `ModelSwitch`, `SettingsLayout.arrange` & `decorateOidc`, `ConnectedLabel`, `FreeModelFallback`, `OtariIssuer`). | Yes |
+| `assets/ai-providers.js` | Site-level extensions to the assistant settings panel (`PacketwraithProvider`, `ModelPicker`, `ModelSwitch`, `SettingsLayout.arrange` & `decorateOidc`, `ConnectedLabel`, `FreeModelFallback`). | Yes |
+| `assets/llm-connect.js` | `ProviderConnect`: the Otari (US/EU), OpenRouter and Packetwraith sign-ins behind the provider cards, run by the vendored `connect-llm-provider` package. | Yes |
+| `assets/vendor/connect-llm-provider@<version>/` | Unchanged copy of the `connect-llm-provider` npm package (Apache 2.0). | **Do not edit**; replace with a new version (README) |
 | `assets/key-vault.js` | `EncryptedKeyVault`: Web Crypto AES-256-GCM + IndexedDB non-extractable key wrapper for BYOK/OIDC storage keys. | Yes |
 | `assets/style.css` | Base layout, dark-only CSS custom properties, typography, section grids, and `@media print` résumé styles. | Yes |
 | `assets/redesign.css` | Loaded after `assets/style.css`. Owns the full-bleed hero layering, `#work` top fade & `.live` pill badges, mobile `.brand` overrides, and all dark-mode `#assistant` / `#agent-app` concierge styling. | Yes |
 | `assets/data.js`, `assets/i18n.js` | Structured portfolio content and UI translations (`en`, `ja`, `fr`, `pt`). | Yes |
 | `site-actions.js`, `action-definitions.js`, `portfolio.hocon`, `portfolio.network.json`, `agent-manifest.json` | Agent-callable read-only & `draft_email` action definitions and network manifest. | As needed |
 | `runtime/` | Upstream copy of `agentic-web` runtime (UI, engine, BYOK storage, OIDC connect helpers, sandbox worker). | **Do not edit** |
-| `tests/` | Node test runner suites (`agentified.test.mjs`, `ai-providers.test.mjs`, `version.test.mjs`). | Keep passing |
+| `tests/` | Node test runner suites (`agentified.test.mjs`, `ai-providers.test.mjs`, `llm-connect.test.mjs`, `version.test.mjs`). | Keep passing |
 | `design/` | Untracked HTML design reference prototypes (`globe/`, `hero/`, `chat/`, `chat-connection/`). | Reference only |
 
-> **Critical boundary:** Never edit files inside `runtime/`. Upstream pulls overwrite it. All customizations to the assistant's UI, providers, and credential storage live in `site.js`, `assets/ai-providers.js`, `assets/key-vault.js`, and `assets/redesign.css`.
+> **Critical boundary:** Never edit files inside `runtime/`. Upstream pulls overwrite it. All customizations to the assistant's UI, providers, and credential storage live in `site.js`, `assets/ai-providers.js`, `assets/llm-connect.js`, `assets/key-vault.js`, and `assets/redesign.css`.
 
 ## Dark-Only Styling & Hero Layering
 
@@ -62,21 +64,22 @@ The runtime (`runtime/ui.js`) injects its own `<style>` tag and mounts inside th
 Boot sequence in `site.js` (`AssistantMount.start()`):
 
 1. `await EncryptedKeyVault.install(window)` — loads/creates the IndexedDB AES-256-GCM key, decrypts existing blobs into private memory maps, migrates/deletes legacy plaintext keys & loopback cookie, and wraps `Storage.prototype` (`getItem`/`setItem`/`removeItem`) for the 3 BYOK keys only.
-2. `PacketwraithProvider.register(API_KEY_PROVIDERS)`, `FreeModelFallback.install(window)`, `OtariIssuer.prepare(OtariConnect, location.search)`.
-3. `await boot("#agent-app", { originUrl, sandboxWorkerUrl })` — mounts the runtime UI and engine.
-4. `await EncryptedKeyVault.flush()` — waits for any queued migration writes.
-5. `PacketwraithProvider.mountButton(mount)` — adds `#pw-connect` next to `#ns-connect-otari` and `#ns-connect-openrouter`.
-6. `EncryptedKeyVault.guardApply(mount, byok, models)` — capture-phase click listener on `#ns-apply` so async encryption completes before `location.reload()`.
-7. `ModelPicker.mount(...)` and `SettingsLayout.arrange(mount)` — hides saved-setup list and places model picker under `#ns-in-use`.
-8. `ConnectedLabel.mark(...)` — updates button text (`Connected with …` / `Connect with …`).
-9. `AssistantMount.bindPromptStarters()` — wires `.prompt-starter` buttons to fill `#ns-input` (and auto-send only when connected).
-10. `SettingsLayout.decorateOidc(mount, { connected, provider, onDisconnect })` (called **after** `greet()` so the welcome bubble isn't overwritten):
+2. `await ProviderConnect.finish()` — finishes a connect-llm-provider sign-in the page is coming back from (swaps the one-time code for a key, saves it in `nsweb-byok-profiles-v1` and this tab's setup through the vault). In the small sign-in window it hands the reply to the opening tab and closes, and the assistant doesn't boot there.
+3. `PacketwraithProvider.register(API_KEY_PROVIDERS)`, `FreeModelFallback.install(window)`.
+4. `await boot("#agent-app", { originUrl, sandboxWorkerUrl })` — mounts the runtime UI and engine.
+5. `await EncryptedKeyVault.flush()` — waits for any queued migration writes.
+6. `PacketwraithProvider.mountButton(mount)` — adds `#pw-connect` next to `#ns-connect-otari` and `#ns-connect-openrouter`. `ProviderConnect.wire(mount, …)` then swaps `#ns-connect-otari`, `#ns-connect-otari-eu` and `#ns-connect-openrouter` for copies without the runtime's click handlers, and makes each card (and `#pw-connect`) start the package's sign-in. Progress and errors go to `#assistant-status`; a new key flushes the vault and reloads the page.
+7. `EncryptedKeyVault.guardApply(mount, byok, models)` — capture-phase click listener on `#ns-apply` so async encryption completes before `location.reload()`.
+8. `ModelPicker.mount(...)` and `SettingsLayout.arrange(mount)` — hides saved-setup list and places model picker under `#ns-in-use`.
+9. `ConnectedLabel.mark(...)` — updates button text (`Connected with …` / `Connect with …`).
+10. `AssistantMount.bindPromptStarters()` — wires `.prompt-starter` buttons to fill `#ns-input` (and auto-send only when connected).
+11. `SettingsLayout.decorateOidc(mount, { connected, provider, onDisconnect })` (called **after** `greet()` so the welcome bubble isn't overwritten):
     - Rebuilds `.ns-header`: hides `.ns-title`/`.ns-breadcrumb`, prepends `.pw-header-id` (compass avatar + `"Alexandre's Concierge"` + `.pw-inspect-btn` that clicks `.ns-anode`), and groups `.ns-llmbadge` (`"Not connected"` / `"Connected · <provider>"`), `#pw-disconnect` (calls `EncryptedKeyVault.clear(window)` + `location.reload()`), moved `#ns-newchat` (`"New"`), and `#ns-devtoggle` (`"Dev"`) in `.pw-header-controls`.
     - Hides `[data-ns-slot="agents"]` unless `#agent-app[data-dev="true"]` is active, and hides `.ns-settings > summary`, `#ns-in-use`, `.ns-key-help`, `.ns-settings-advanced`, `.ns-action-status`, `#ns-apply`, and `#ns-key`'s label (mirrored in `assets/redesign.css`).
     - Adds `.pw-oidc-intro` (`"Connect an LLM provider (OIDC)"` + `"Encrypted in browser"`) and renders `#ns-connect-otari`, `#ns-connect-openrouter`, and `#pw-connect` as horizontal icon-box cards (`.pw-provider-card`). Auto-hides intro + cards once connected.
     - Wraps the first `.ns-msg.bot` welcome bubble with `.pw-welcome-row` / `.pw-bot-avatar` (two-line greeting) and wraps `.ns-inputbar` inside `.pw-composer-wrap` with a leading chat icon and `Send ↑` button.
     - Scrubs any `"· key ending …XXXX"` fragment from `#ns-in-use` via immediate pass + `MutationObserver`.
-11. Note on width specificity: `assets/style.css` sets `#assistant .wrap { max-width: 920px; }`, so `assets/redesign.css` explicitly overrides `#assistant .wrap.assistant-grid { max-width: 1200px; }` so the 3-column provider cards, header bar, and composer placeholder never wrap or truncate.
+12. Note on width specificity: `assets/style.css` sets `#assistant .wrap { max-width: 920px; }`, so `assets/redesign.css` explicitly overrides `#assistant .wrap.assistant-grid { max-width: 1200px; }` so the 3-column provider cards, header bar, and composer placeholder never wrap or truncate.
 
 ### Encrypted Key Vault (`assets/key-vault.js`)
 

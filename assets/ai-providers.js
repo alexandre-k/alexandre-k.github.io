@@ -4,7 +4,8 @@
 // so this site does not edit it. This file adds, from the site's own code:
 //
 // - Packetwraith, Alexandre's own LLM gateway (https://llm.packetwraith.site/v1), with a
-//   Connect button that gets a key from the Packetwraith wallet in a popup.
+//   Connect card. The sign-in behind it, and behind the Otari and OpenRouter cards, is
+//   the connect-llm-provider package's (assets/llm-connect.js).
 // - A model picker that lists the models the chosen provider offers: every model of the
 //   Packetwraith gateway, and every free model of OpenRouter. Picking one switches the
 //   chat to it at once (ModelSwitch).
@@ -13,7 +14,7 @@
 //   (FreeModelFallback), instead of failing with HTTP 429.
 //
 // site.js calls PacketwraithProvider.register() and FreeModelFallback.install() before the
-// runtime builds the panel, and ModelPicker.mount(), PacketwraithProvider.mountButton() and
+// runtime builds the panel, and PacketwraithProvider.mountButton(), ModelPicker.mount() and
 // SettingsLayout.arrange() after it.
 
 /**
@@ -89,37 +90,8 @@ export class PacketwraithProvider {
   }
 
   /**
-   * Return the wallet page that asks the visitor to approve a key for this site.
-   *
-   * :param origin: This page's origin, where the wallet sends the key.
-   * :return: The popup's URL.
-   */
-  static connectUrl(origin) {
-    const url = new URL(PacketwraithProvider.WALLET_URL + "/");
-    url.searchParams.set("connect", PacketwraithProvider.APP_ID);
-    url.searchParams.set("origin", origin);
-    url.searchParams.set("services", PacketwraithProvider.SERVICES);
-    return url.toString();
-  }
-
-  /**
-   * Read a key from a wallet message, after checking where it came from.
-   *
-   * :param event: A "message" event.
-   * :param popup: The wallet window this page opened.
-   * :return: The key, or "" when the message is not the wallet's answer to this page.
-   */
-  static keyFromMessage(event, popup) {
-    if (event.origin !== PacketwraithProvider.WALLET_URL) return "";
-    if (popup && event.source !== popup) return "";
-    const data = event.data;
-    if (data?.type !== "billing:connected" || data.app !== PacketwraithProvider.APP_ID) return "";
-    const key = typeof data.api_key === "string" ? data.api_key.trim() : "";
-    return key.startsWith(PacketwraithProvider.KEY_PREFIX) ? key : "";
-  }
-
-  /**
    * Add the Connect with Packetwraith button next to the panel's other Connect buttons.
+   * It does nothing until ProviderConnect.wire() gives it the wallet sign-in.
    *
    * :param root: The assistant's mount element.
    * :param win: The window, for tests.
@@ -140,39 +112,7 @@ export class PacketwraithProvider {
     hint.textContent = "Connect with Packetwraith: approve a key for this site in the Packetwraith wallet, "
       + "with nothing to copy. It includes free models. You can also paste a key that starts with bk_.";
     actions.after(hint);
-    button.addEventListener("click", PacketwraithProvider.connect.bind(null, root, hint, win));
-  }
-
-  /**
-   * Open the wallet in a popup and, when it sends a key, apply it as Save and start does.
-   *
-   * :param root: The assistant's mount element.
-   * :param hint: The element that shows what happens.
-   * :param win: The window, for tests.
-   */
-  static connect(root, hint, win = globalThis) {
-    const popup = win.open(
-      PacketwraithProvider.connectUrl(win.location.origin),
-      "packetwraith-wallet",
-      "popup,width=480,height=720",
-    );
-    if (!popup) {
-      hint.textContent = "Your browser blocked the Packetwraith window. Allow pop-ups for this site, then try again.";
-      return;
-    }
-    hint.textContent = "Approve the key in the Packetwraith window. This page fills it in for you.";
-    const onMessage = (event) => {
-      const key = PacketwraithProvider.keyFromMessage(event, popup);
-      if (!key) return;
-      win.removeEventListener("message", onMessage);
-      const keyEl = root.querySelector("#ns-key");
-      keyEl.value = key;
-      // The panel recognizes the "bk_" key and fills in the gateway and its model.
-      keyEl.dispatchEvent(new win.Event("input", { bubbles: true }));
-      hint.textContent = "Connected to Packetwraith. Saving your setup...";
-      root.querySelector("#ns-apply")?.click();
-    };
-    win.addEventListener("message", onMessage);
+    // What a click does is ProviderConnect.wire()'s (assets/llm-connect.js).
   }
 }
 
@@ -922,35 +862,5 @@ export class FreeModelFallback {
     wrapped.freeModelFallback = true;
     win.fetch = wrapped;
     return wrapped;
-  }
-}
-
-/**
- * Lets the copied runtime's Connect with Otari accept the reply Otari sends today.
- *
- * The runtime (runtime/otari-connect.js) checks that Otari's reply names "https://otari.ai"
- * as its sender (`iss`), but Otari now names "https://api.otari.ai", so every sign-in
- * failed with "the reply did not come from otari.ai". This accepts either of Otari's two
- * addresses and still refuses any other. The state and PKCE checks are unchanged. Remove
- * this once agentic-web's runtime accepts the new address.
- */
-export class OtariIssuer {
-  /**
-   * The addresses Otari's sign-in reply may name as its sender.
-   */
-  static ACCEPTED = ["https://otari.ai", "https://api.otari.ai"];
-
-  /**
-   * Before the runtime finishes a sign-in, expect the sender the reply names when it is
-   * one of Otari's own addresses.
-   *
-   * :param otariConnect: The runtime's OtariConnect class.
-   * :param search: The page address's query string.
-   * :return: The sender the runtime will expect.
-   */
-  static prepare(otariConnect, search) {
-    const issuer = new URLSearchParams(search || "").get("iss") || "";
-    if (OtariIssuer.ACCEPTED.includes(issuer)) otariConnect.ISSUER = issuer;
-    return otariConnect.ISSUER;
   }
 }
