@@ -24,7 +24,7 @@ export class AssistantMount {
   /**
    * The first chat message before the visitor has connected an LLM provider via OIDC.
    */
-  static DISCONNECTED_GREETING = "Hi — ask me about Alexandre's Rust & AI projects, hackathons, or Tokyo engineering experience. Pick a prompt on the left or connect an LLM provider above via OIDC to start.";
+  static DISCONNECTED_GREETING = "Hi — ask me about Alexandre's Rust & AI projects, hackathons, or engineering experience. Pick a prompt on the left or connect an LLM provider above via OIDC to start.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

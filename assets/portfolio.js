@@ -9,6 +9,8 @@ const EMAIL = ["career.21ero", "simplelogin.com"].join("@");
 /* Links point to the site the visitor or the calling agent site has open: the page or
    the action bridge both run on this site's origin. */
 const SITE_URL = "https://me.packetwraith.site/";
+/** What scripts/sync-portfolio.mjs found for a repository: Devpost page and Android release. */
+const synced = id => (id && site().synced && site().synced[id]) || {};
 const siteUrl = () => (globalThis.location && /^https?:$/.test(globalThis.location.protocol) ? globalThis.location.origin + "/" : SITE_URL);
 const OSM = "https://www.openstreetmap.org/user/Big%20Gay%20Al";
 
@@ -95,7 +97,9 @@ export class Portfolio {
       onThisSite: siteUrl() + pageAnchor(r),
     };
     if (r.owner) out.contribution = `Contributed to ${r.owner}/${r.id}; not owned by Alexandre`;
-    if (r.devpost) out.devpost = r.devpost;
+    const sy = synced(r.id);
+    if (sy.devpost) out.devpost = sy.devpost;
+    if (sy.apk) out.android = { release: sy.apk, version: sy.apkVersion, published: sy.apkDate };
     return out;
   }
 
@@ -145,15 +149,19 @@ export class Portfolio {
 
   /** One project that is online now, as the "Selected work" section shows it. */
   static live(p) {
+    const sy = synced(p.repo);
     const out = {
       name: p.name,
-      url: p.url,
       what: text(p.kind),
       summary: text(p.d),
       built: p.built.map(text),
       tags: [...p.tags],
       onThisSite: siteUrl() + "#" + (p.repo ? "p-" + p.repo : "live-" + p.id),
     };
+    if (p.url) out.url = p.url;
+    if (sy.apk) out.android = { release: sy.apk, version: sy.apkVersion, published: sy.apkDate };
+    if (!p.url && sy.apk) out.what += " (Android app, no website)";
+    if (sy.devpost) out.devpost = sy.devpost;
     if (p.code) out.code = p.code;
     if (p.repo) out.repository = p.repo;
     if (p.credit) out.credit = [text(p.credit.text), ...p.credit.links].join(" ");

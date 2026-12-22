@@ -1,0 +1,82 @@
+name: Sync hackathons and Android apps
+
+# Brings the portfolio's hackathons and Android apps up to date with
+# scripts/sync-portfolio.mjs, runs the tests, and opens a pull request when anything
+# changed. Nothing merges or deploys by itself.
+#
+# Hackathons come from content/devpost.json. Devpost's terms of use forbid scripts from
+# reading devpost.com, so after a result changes on Devpost, edit that file (the GitHub web
+# editor is enough): this workflow then runs by itself. Android releases and phone
+# screenshots come from the GitHub repositories of the projects on the site, checked weekly.
+on:
+  push:
+    branches: [master]
+    paths: [content/devpost.json]
+  schedule:
+    - cron: "0 1 * * 1"  # Mondays 01:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-portfolio
+  cancel-in-progress: false
+
+env:
+  BRANCH: portfolio-sync
+
+jobs:
+  sync:
+    name: Sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync from content/devpost.json and GitHub releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/sync-portfolio.mjs
+
+      - name: Stamp the page and run the tests
+        run: |
+          if [ "$(cat sync-result)" = "none" ]; then exit 0; fi
+          python3 scripts/stamp-cache.py . > /dev/null
+          if node --test "tests/*.test.mjs" > tests.log 2>&1; then
+            echo "passed" > tests-result
+            printf '\n- Tests: passed (%s)\n' "$(grep -E '^# pass' tests.log | sed 's/# //')" >> sync-summary.md
+          else
+            echo "failed" > tests-result
+            printf '\n- Tests: **failed** (%s). The failing tests are below.\n\n<details><summary>Test log</summary>\n\n```\n%s\n```\n</details>\n' \
+              "$(grep -E '^# fail' tests.log | sed 's/# //')" "$(grep -E '^not ok|Error|expected|actual' tests.log | head -40)" >> sync-summary.md
+          fi
+          printf '\nNothing merges by itself. Merging this deploys the change to GitHub Pages and Cloudflare Pages.\n' >> sync-summary.md
+          rm -f tests.log
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(cat sync-result)" = "none" ]; then
+            echo "The portfolio already matches content/devpost.json and the GitHub releases."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A assets/data.js assets/shots/ llms.txt index.html
+          git commit -m "Sync hackathons and Android apps"
+          git push --force origin "$BRANCH"
+          title="Sync hackathons and Android apps"
+          [ "$(cat tests-result)" = "failed" ] && title="$title (tests failed)"
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file sync-summary.md
+          else
+            gh pr create --base master --head "$BRANCH" --title "$title" --body-file sync-summary.md
+          fi

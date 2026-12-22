@@ -1,6 +1,6 @@
 # Alexandre Krispin
 
-> Software engineer in Tokyo. Python developer by trade, now building in Rust: secure, self-hosted systems, Bitcoin tools and AI apps. Working since 2015; open to engineering roles and freelance projects in Tokyo or remote.
+> Software engineer, working from anywhere in the world. Python developer by trade, now building in Rust: secure, self-hosted systems, Bitcoin tools and AI apps. Working since 2015; open to engineering roles and freelance projects anywhere in the world.
 
 This is the portfolio of Alexandre Krispin, in English, Japanese, French and Brazilian Portuguese (`?lang=ja`, `?lang=fr`, `?lang=pt`). It is also an open agentic website: its agent network runs in the visitor's browser with the model and key they choose, and other agent sites can call its public reads.
 
@@ -12,9 +12,9 @@ This is the portfolio of Alexandre Krispin, in English, Japanese, French and Bra
 
 ## Sections
 
-- [Selected work](https://me.packetwraith.site/#work): the projects online now, each with a picture and what was built: Altera News (https://news.packetwraith.site/), TrailGraph (https://trailgraph.packetwraith.site/), the Packetwraith wallet and LLM gateway (https://pay.packetwraith.site/) and Liana in the browser (https://liana.packetwraith.site/, a hosted web build of Wizardsardine's open-source Liana wallet)
+- [Selected work](https://me.packetwraith.site/#work): the projects online now, each with a picture and what was built: Altera News (https://news.packetwraith.site/), TrailGraph (an Android app: https://github.com/alexandre-k/trailgraph/releases), the Packetwraith wallet and LLM gateway (https://pay.packetwraith.site/) and Liana in the browser (https://liana.packetwraith.site/, a hosted web build of Wizardsardine's open-source Liana wallet)
 - [Experience](https://me.packetwraith.site/#experience): 8gears (Switzerland, remote backend and Kubernetes, 2022–2026), Upstairs (web, 2019–2022), TT1 · Sony (web and desktop tools, 2017–2019), Frontier Solutions at Sony HQ (network engineering, 2015–2016); a BSc (Honours) in Mathematics in progress at the Open University
-- [Hackathons](https://me.packetwraith.site/#hackathons): thirteen Devpost hackathons, one award (HelloSign Go Paperless 2022, Most Creative)
+- [Hackathons](https://me.packetwraith.site/#hackathons): 9 Devpost hackathon projects, 1 award (HelloSign Go Paperless Hackathon, Winner: Most Creative (HelloSign API))
 - [Repositories](https://me.packetwraith.site/#repos): every original public repository, by line: infrastructure and security, AI and maps, Bitcoin and cryptography, apps and tools
 - [About](https://me.packetwraith.site/#about): background and toolbox
 - [Contact](https://me.packetwraith.site/#contact): email, LinkedIn, GitHub, Devpost and OpenStreetMap

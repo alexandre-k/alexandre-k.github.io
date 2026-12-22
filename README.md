@@ -53,6 +53,7 @@ It also includes:
 | `tests/` | Node tests for the network, the actions and the dialog. Not deployed |
 | `.github/workflows/update-agent-runtime.yml`, `.github/scripts/update-agent-runtime.sh`, `.github/agent-runtime-version` | The weekly runtime update check (see "Runtime updates") |
 | `.github/workflows/update-js-deps.yml`, `.github/scripts/update-js-deps.sh`, `.github/js-dependencies.json` | The weekly JavaScript package update check (see "JavaScript dependency updates") |
+| `content/devpost.json`, `scripts/sync-portfolio.mjs`, `.github/workflows/sync-portfolio.yml` | Hackathons and Android apps (see "Hackathons and Android apps") |
 | `assets/version.js` | Shows the deployed commit and date at the top of the page, from the `version.json` the Cloudflare deploy writes. Select it to check GitHub for a newer commit |
 | `_headers` | Cloudflare Pages headers for the agent files |
 
@@ -62,15 +63,25 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 
 | To change | Edit in `assets/data.js` |
 |---|---|
-| A project online now | `live`, in the order "Selected work" shows them: `name`, `url`, `code`, `img` (a picture under `assets/shots/`, 1200×750), `kind` (the line above the title), `d` (summary), `built` (what was built, one line each), `tags`, and `credit` for software made by others. Set `repo` to a `repos` id to tie the card to that repository, and mark that repository `featured: true`, so the map and the assistant link to the card. Only list sites that are online. |
+| A project online now | `live`, in the order "Selected work" shows them: `name`, `url`, `code`, `img` (a picture under `assets/shots/`, 1200×750; for an Android app the sync uses its phone screenshot instead), `kind` (the line above the title), `d` (summary), `built` (what was built, one line each), `tags`, and `credit` for software made by others. Set `repo` to a `repos` id to tie the card to that repository, and mark that repository `featured: true`, so the map and the assistant link to the card. Only list sites that are online. For an Android app with no website, leave out `url` and set `repo`: the card then links to the app's newest release. |
 | A repository | `repos`. `name` is a display name and `why` one line on why it matters. `line` sets its colour: `infra`, `ai`, `btc` or `apps`. |
-| A hackathon | `hackathons`, newest first. Give each a `year`. Use `prize` for an award, and `status: "open"` or `"judging"` to list it under "Now". |
+| A hackathon | Not here: edit `content/devpost.json` (see "Hackathons and Android apps"). |
 | A job | `experience`, newest first |
 | A degree or module | `education`. The Open University entry lists `done` and `enrolled` modules and `credits`. |
 | A spoken language | `spoken`. `lvl` goes from 1 to 5. |
 | A hobby | `beyond`. `icon` is `drone`, `map`, `radio`, `math` or `run`. Add `url` and `link` for a link. |
 | Interface text | `assets/i18n.js` |
 | A station on the hero map | `MAP` in `assets/app.js` |
+
+## Hackathons and Android apps
+
+`scripts/sync-portfolio.mjs` keeps the hackathons and the Android apps up to date, and `.github/workflows/sync-portfolio.yml` runs it and opens a pull request when anything changed. Nothing merges by itself.
+
+- **Hackathons** come from `content/devpost.json`: every Devpost hackathon joined, newest first, with `name`, `url`, `year`, `status` (`open`, `judging` or `ended`), and for a submitted project `project`, `projectUrl`, `repo` and `prize`. Only hackathons with a `project` appear on the site; the others stay in the file as a record. Devpost's terms of use forbid scripts from reading devpost.com, so the script never fetches it: when a result changes on Devpost, edit this file (the GitHub web editor is enough) and the workflow runs on the push to `master`.
+- **Android apps** come from GitHub. For each original repository on the site, the script looks for the newest published release with an `.apk` file, and links it from the repository list. When a card in `live` belongs to that repository, the card also shows the app's phone screenshot: the first image in `fastlane/metadata/android/en-US/images/phoneScreenshots/` of the app's repository, saved as `assets/shots/<repo>-android.<ext>`. To pick another file, add `"screenshots": { "<repo>": "<path in that repository>" }` to `content/devpost.json`, or `"none"` to keep the card's own picture.
+- The results go between the `sync:start` and `sync:end` marks in `assets/data.js` (`hackathons` and `synced`) and to the Hackathons line of `llms.txt`. Don't edit that block by hand.
+
+The workflow also runs every Monday at 01:00 UTC and from the Actions tab. To run the script yourself: `node scripts/sync-portfolio.mjs` (add `--offline` to skip GitHub), then `python3 scripts/stamp-cache.py .`.
 
 ## The assistant and agent network
 
