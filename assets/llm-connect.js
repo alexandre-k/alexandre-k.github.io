@@ -23,7 +23,7 @@ import {
   otari,
   packetwraithPay,
   signInHost,
-} from "./vendor/connect-llm-provider@0.1.1/src/headless.js";
+} from "./vendor/connect-llm-provider@0.4.1/src/headless.js";
 
 /**
  * Shows the connect-llm-provider panel and finishes the sign-ins it starts.
@@ -100,9 +100,9 @@ export class ProviderConnect {
    * Put the package's <connect-llm-provider> panel where the runtime's Connect buttons
    * were, and hide those buttons.
    *
-   * A setup the panel saves (a new sign-in, or Use on a saved setup) and a setup it
-   * removes (Disconnect) only change storage, so onSaved() reloads the page for the
-   * runtime to read it.
+   * A setup the panel saves (a new sign-in, a new model, or Use on a saved setup), a
+   * Disconnect and a removed setup only change storage, so onSaved() reloads the page for
+   * the runtime to read it.
    *
    * :param root: The assistant's mount element.
    * :param opts: { onSaved(), result: a finish() result to show, providers, doc,
@@ -117,7 +117,7 @@ export class ProviderConnect {
     if (!panel) {
       // The element extends HTMLElement, so it is loaded only in a browser.
       const define = opts.define
-        || (await import("./vendor/connect-llm-provider@0.1.1/src/element.js")).defineConnectLlmProvider;
+        || (await import("./vendor/connect-llm-provider@0.4.1/src/element.js")).defineConnectLlmProvider;
       define();
       panel = doc.createElement("connect-llm-provider");
       panel.id = ProviderConnect.PANEL_ID;
@@ -134,6 +134,8 @@ export class ProviderConnect {
         event.preventDefault();
         onSaved();
       });
+      // Disconnect (the setup stays saved) and removing a saved setup.
+      panel.addEventListener("llm-disconnect", () => onSaved());
       panel.addEventListener("llm-remove", () => onSaved());
       actions.before(panel);
     }

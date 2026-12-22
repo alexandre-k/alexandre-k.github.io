@@ -1,0 +1,59 @@
+name: Update JavaScript dependencies
+
+# Once a week, check npm for new releases of the JavaScript packages the site copies into
+# assets/vendor/ (listed in .github/js-dependencies.json), copy them in, run the tests, and
+# open a pull request when anything changed. Nothing merges or deploys by itself.
+on:
+  schedule:
+    - cron: "30 0 * * 1"  # Mondays 00:30 UTC (09:30 in Tokyo)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-js-deps
+  cancel-in-progress: false
+
+env:
+  BRANCH: js-dependencies-update
+
+jobs:
+  update:
+    name: Update
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copy new releases in and test
+        run: .github/scripts/update-js-deps.sh
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result="$(cat js-update-result)"
+          if [ "$result" = "none" ]; then
+            echo "Every package is up to date."
+            exit 0
+          fi
+          versions="$(node -e 'const d=require("./.github/js-dependencies.json");console.log(Object.entries(d).map(([n,v])=>n+" "+v).join(", "))')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A assets/vendor/ .github/js-dependencies.json index.html site.js assets/ tests/ README.md ARCHITECTURE.md
+          git commit -m "Update JavaScript dependencies: $versions"
+          git push --force origin "$BRANCH"
+          title="Update JavaScript dependencies: $versions"
+          [ "$result" = "failed" ] && title="$title (tests failed)"
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file js-update-summary.md
+          else
+            gh pr create --base master --head "$BRANCH" --title "$title" --body-file js-update-summary.md
+          fi
