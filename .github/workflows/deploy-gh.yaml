@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # Static site only — same idea as the Cloudflare workflow.
       # Avoid uploading .git / .github / sources that are not part of the site.
@@ -48,7 +48,7 @@ jobs:
           ls -la dist
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       # Re-running a failed job re-uploads and leaves 2× "github-pages" artifacts
       # on the same run; deploy-pages then hard-fails. Clear them first.
@@ -71,10 +71,12 @@ jobs:
 
       - name: Upload Pages artifact
         id: upload
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # Keep .well-known/ (the agent files), which v4 and later leave out by default.
+          include-hidden-files: true
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
