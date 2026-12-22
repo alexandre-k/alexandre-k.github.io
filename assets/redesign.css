@@ -410,6 +410,10 @@ footer.foot .ver[hidden] {
   flex: none;
 }
 .card.work .why { margin: 0; color: #C7C5D2; font-size: 15px; line-height: 1.55; }
+/* The summary keeps its own height (style.css lets .card p grow), and the links sit at the
+   bottom when the picture is taller than the text, as an app's phone screenshot is. */
+.card.work .why { flex: none; }
+.card.work .links { margin-top: auto; }
 @media (max-width: 820px) {
   .card.work { grid-template-columns: 1fr; }
   .card.work .shot { order: -1; min-height: 170px; }

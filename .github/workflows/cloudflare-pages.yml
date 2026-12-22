@@ -38,15 +38,27 @@ jobs:
           # Stamp content hashes onto local CSS/JS URLs in dist/index.html.
           python3 scripts/stamp-cache.py dist
 
-      # Creates the Pages project on the first run. Later runs fail here
-      # because the project already exists, which is expected and ignored.
-      - name: Create Pages project if missing
-        continue-on-error: true
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages project create ${{ env.PROJECT_NAME }} --production-branch=master
+      # Creates the Pages project the first time only: it asks Cloudflare whether the
+      # project exists, so later runs neither fail nor show an error here.
+      - name: Create the Pages project if it is missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          code="$(curl -sS -o project.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/$PROJECT_NAME")"
+          if [ "$code" = "200" ]; then
+            echo "The Pages project $PROJECT_NAME exists."
+          elif [ "$code" = "404" ]; then
+            echo "Creating the Pages project $PROJECT_NAME."
+            curl -sS --fail-with-body -X POST "$api" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+              --data "{\"name\":\"$PROJECT_NAME\",\"production_branch\":\"master\"}" > /dev/null
+          else
+            # Leave it to the deploy step, which reports any real problem with the token.
+            echo "::warning::Cloudflare answered $code when asked for the Pages project $PROJECT_NAME; deploying anyway"
+          fi
+          rm -f project.json
 
       - name: Deploy with Wrangler
         uses: cloudflare/wrangler-action@v4
