@@ -2,7 +2,7 @@
 // Run: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "../assets/ai-providers.js";
+import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, PacketwraithProvider, SettingsLayout } from "../assets/ai-providers.js";
 import { InUseLine } from "../runtime/in-use-line.js";
 import { effectiveModel, normalizeModelName } from "../runtime/model.js";
 import { API_KEY_PROVIDERS } from "../runtime/ui.js";
@@ -99,68 +99,6 @@ test("the gateway is added to the provider list once, without a provider link", 
   assert.equal(providers[1].router, "https://llm.packetwraith.site/v1");
   assert.deepEqual(providers[1].keyPrefixes, ["bk_"]);
   assert.equal(providers[1].button, false);
-});
-
-test("the wallet popup asks for an llm key for this origin", () => {
-  const url = new URL(PacketwraithProvider.connectUrl("https://me.packetwraith.site"));
-  assert.equal(url.origin, "https://pay.packetwraith.site");
-  assert.equal(url.searchParams.get("connect"), "portfolio");
-  assert.equal(url.searchParams.get("origin"), "https://me.packetwraith.site");
-  assert.equal(url.searchParams.get("services"), "llm");
-});
-
-test("only the wallet's own answer to this page gives a key", () => {
-  const popup = {};
-  const good = {
-    origin: "https://pay.packetwraith.site",
-    source: popup,
-    data: { type: "billing:connected", app: "portfolio", api_key: " bk_abc " },
-  };
-  assert.equal(PacketwraithProvider.keyFromMessage(good, popup), "bk_abc");
-  assert.equal(PacketwraithProvider.keyFromMessage({ ...good, origin: "https://evil.example" }, popup), "");
-  assert.equal(PacketwraithProvider.keyFromMessage({ ...good, source: {} }, popup), "");
-  assert.equal(PacketwraithProvider.keyFromMessage({ ...good, data: { ...good.data, app: "news" } }, popup), "");
-  assert.equal(PacketwraithProvider.keyFromMessage({ ...good, data: { ...good.data, api_key: "sk-other" } }, popup), "");
-});
-
-test("Otari's reply may name either of its addresses, and nothing else", () => {
-  const fresh = () => ({ ISSUER: "https://otari.ai" });
-  assert.equal(OtariIssuer.prepare(fresh(), "?code=x&state=y&iss=https://api.otari.ai"), "https://api.otari.ai");
-  assert.equal(OtariIssuer.prepare(fresh(), "?code=x&state=y&iss=https%3A%2F%2Fotari.ai"), "https://otari.ai");
-  assert.equal(OtariIssuer.prepare(fresh(), "?code=x&state=y&iss=https://evil.example"), "https://otari.ai");
-  assert.equal(OtariIssuer.prepare(fresh(), ""), "https://otari.ai");
-});
-
-test("a sign-in that Otari answers from https://api.otari.ai now connects", async () => {
-  const { OtariConnect } = await import("../runtime/otari-connect.js");
-  const storage = () => {
-    const items = new Map();
-    return {
-      getItem: (key) => (items.has(key) ? items.get(key) : null),
-      setItem: (key, value) => items.set(key, String(value)),
-      removeItem: (key) => items.delete(key),
-    };
-  };
-  globalThis.sessionStorage = storage();
-  globalThis.localStorage = storage();
-  globalThis.history = { replaceState() {} };
-  globalThis.document = { cookie: "" };
-  const reply = "?code=one-time&state=s1&iss=https://api.otari.ai";
-  globalThis.location = { origin: "https://me.packetwraith.site", pathname: "/", search: reply, hash: "", protocol: "https:" };
-  globalThis.fetch = async () => ({ ok: true, json: async () => ({ access_token: "otk_test" }) });
-  const pending = { verifier: "v", state: "s1", path: "/", search: "", hash: "", startedAt: Date.now() };
-  const saved = OtariConnect.ISSUER;
-  try {
-    // Without the fix, the runtime refuses the reply.
-    sessionStorage.setItem(OtariConnect.PENDING_ITEM, JSON.stringify(pending));
-    assert.match((await OtariConnect.finish()).message, /did not come from otari\.ai/);
-    sessionStorage.setItem(OtariConnect.PENDING_ITEM, JSON.stringify(pending));
-    OtariIssuer.prepare(OtariConnect, location.search);
-    const result = await OtariConnect.finish();
-    assert.equal(result.status, "connected", result.message);
-  } finally {
-    OtariConnect.ISSUER = saved;
-  }
 });
 
 /**
@@ -262,24 +200,13 @@ test("the picker lists the gateway's models and fills in the Model field", async
   assert.equal(box.hidden, true);
 });
 
-test("Connect with Packetwraith fills in the wallet's key and saves the setup", () => {
-  const { root, els, win, messageHandlers, opened, popup } = fakePanel(fakeFetch({}));
-  let saved = 0;
-  els["#ns-apply"].addEventListener("click", () => saved++);
-  let keyInput = 0;
-  els["#ns-key"].addEventListener("input", () => keyInput++);
+test("the Packetwraith card is added next to the other Connect buttons", () => {
+  const { root, els, win } = fakePanel(fakeFetch({}));
   PacketwraithProvider.mountButton(root, win);
   const button = els[".ns-start-actions"].children[1];
-  button.click();
-  assert.match(opened[0][0], /^https:\/\/pay\.packetwraith\.site\/\?connect=portfolio/);
-  // A message from anywhere else is ignored.
-  messageHandlers[0]({ origin: "https://evil.example", source: popup, data: { type: "billing:connected", app: "portfolio", api_key: "bk_x" } });
-  assert.equal(saved, 0);
-  messageHandlers[0]({ origin: "https://pay.packetwraith.site", source: popup, data: { type: "billing:connected", app: "portfolio", api_key: "bk_x" } });
-  assert.equal(els["#ns-key"].value, "bk_x");
-  assert.equal(keyInput, 1);
-  assert.equal(saved, 1);
-  assert.equal(messageHandlers.length, 0);
+  assert.equal(button.id, "pw-connect");
+  assert.equal(button.textContent, "Connect with Packetwraith");
+  // Its sign-in comes from ProviderConnect.wire() (tests/llm-connect.test.mjs).
 });
 
 test("a free OpenRouter model gets the free router as its fallback", () => {

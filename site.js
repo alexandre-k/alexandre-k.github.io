@@ -4,8 +4,9 @@
 // reviewDetails() below uses the page's own read-only email check. Import the page script
 // by the URL index.html loads it from, so both share one page.
 import { App } from "./assets/app.js";
-import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, OtariIssuer, PacketwraithProvider, SettingsLayout } from "./assets/ai-providers.js";
+import { ConnectedLabel, FreeModelFallback, ModelPicker, ModelSwitch, PacketwraithProvider, SettingsLayout } from "./assets/ai-providers.js";
 import { EncryptedKeyVault } from "./assets/key-vault.js";
+import { ProviderConnect } from "./assets/llm-connect.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -50,6 +51,14 @@ export class AssistantMount {
     try {
       // Encrypt stored BYOK / OIDC keys before the runtime reads localStorage / sessionStorage.
       await EncryptedKeyVault.install(window);
+      // Finish a provider sign-in this page is coming back from (connect-llm-provider,
+      // assets/llm-connect.js), before the runtime reads the saved setup. In the small
+      // window a sign-in opened, this hands the reply back to the page and closes it.
+      const signIn = await ProviderConnect.finish();
+      if (signIn?.status === "relayed") {
+        status.textContent = "You're signed in. You can close this window.";
+        return null;
+      }
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
       // Add this site's gateway before the runtime builds the settings panel
@@ -58,10 +67,6 @@ export class AssistantMount {
       PacketwraithProvider.register(API_KEY_PROVIDERS);
       // A busy free OpenRouter model falls back to another free one instead of failing.
       FreeModelFallback.install(window);
-      // Otari's sign-in reply now names https://api.otari.ai as its sender. boot() checks
-      // it when it finishes a sign-in, so accept it first.
-      const { OtariConnect } = await import("./runtime/otari-connect.js");
-      OtariIssuer.prepare(OtariConnect, location.search);
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
@@ -69,6 +74,15 @@ export class AssistantMount {
       const mount = document.querySelector("#agent-app");
       await EncryptedKeyVault.flush();
       PacketwraithProvider.mountButton(mount);
+      // The provider cards sign in with connect-llm-provider. A new key is saved where the
+      // runtime reads it, so the page reloads to start the chat with it.
+      ProviderConnect.wire(mount, {
+        onStatus: (text) => { status.textContent = text; },
+        onConnected: async () => {
+          await EncryptedKeyVault.flush();
+          location.reload();
+        },
+      });
       // A model picked from the list is used from the next message, without Save and start.
       const byok = await import("./runtime/byok.js");
       const models = await import("./runtime/model.js");
@@ -99,6 +113,9 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
+      // Say what a sign-in this page came back from came to.
+      const signInText = ProviderConnect.describe(signIn);
+      if (signInText) status.textContent = signInText;
       SettingsLayout.decorateOidc(mount, {
         connected: !needsKey,
         provider: connectedProvider || providerLabel,
