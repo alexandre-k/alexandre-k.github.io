@@ -1314,3 +1314,27 @@ footer.foot .ver[hidden] {
     transform: none !important;
   }
 }
+
+/* connect-llm-provider panel (assets/llm-connect.js). It is the only way to connect, so the
+   runtime's Connect buttons and the old heading over them stay hidden. */
+#agent-app .ns-start-actions,
+#agent-app .pw-oidc-intro {
+  display: none !important;
+}
+#agent-app connect-llm-provider {
+  display: block;
+  --llm-bg: #121318;
+  --llm-surface: #1A1B20;
+  --llm-surface-2: #1E1F25;
+  --llm-hover: #292A2F;
+  --llm-ink: #E3E1E9;
+  --llm-muted: #C7C5D2;
+  --llm-line: rgba(70, 70, 81, 0.8);
+  --llm-line-strong: #464651;
+  --llm-accent: #BEC2FF;
+  --llm-accent-hover: #D6D8FF;
+  --llm-on-accent: #222770;
+  --llm-radius: 12px;
+  --llm-font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --llm-font-display: "Afacad Flux", "Instrument Sans", system-ui, sans-serif;
+}

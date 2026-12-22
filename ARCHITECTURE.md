@@ -7,11 +7,11 @@ This is a static, zero-build portfolio site (`index.html` + plain ES modules + C
 | Path | Role | Edit? |
 |---|---|---|
 | `index.html` | Single-page markup, Google Fonts (`Afacad Flux`, `Instrument Sans`, `Noto Sans JP`), full-bleed `#sphere-stage` canvas, `#assistant` concierge layout, script loading. | Yes |
-| `site.js` | Boots the assistant runtime (`AssistantMount`), installs `EncryptedKeyVault`, wires `ProviderConnect`, `PacketwraithProvider`, `ModelPicker`, `SettingsLayout`, `ConnectedLabel`, `bindPromptStarters()`, and custom confirmation dialogs. | Yes |
+| `site.js` | Boots the assistant runtime (`AssistantMount`), installs `EncryptedKeyVault`, wires `ProviderConnect`, `PacketwraithProvider.register`, `ModelPicker`, `SettingsLayout`, `ConnectedLabel`, `bindPromptStarters()`, and custom confirmation dialogs. | Yes |
 | `assets/globe.js` | Full-bleed interactive 2D-canvas Particle Earth engine (dark-only, responsive DPR, satellites, auroras, magnetic field, solar wind, ocean ripples, land pulses, long-press drag spin). See [GLOBE.md](GLOBE.md) for the full beginner-friendly math & animation guide. | Yes |
 | `assets/app.js` | Renders sections from `assets/data.js` and `assets/i18n.js`, manages language switching (`en`, `fr`, `ja`, `pt`), enforces dark theme only (`data-theme="dark"`, `.dark`), exports `App.page`. | Yes |
 | `assets/ai-providers.js` | Site-level extensions to the assistant settings panel (`PacketwraithProvider`, `ModelPicker`, `ModelSwitch`, `SettingsLayout.arrange` & `decorateOidc`, `ConnectedLabel`, `FreeModelFallback`). | Yes |
-| `assets/llm-connect.js` | `ProviderConnect`: the Otari (US/EU), OpenRouter and Packetwraith sign-ins behind the provider cards, run by the vendored `connect-llm-provider` package. | Yes |
+| `assets/llm-connect.js` | `ProviderConnect`: mounts the vendored `connect-llm-provider` panel (Otari US/EU, OpenRouter, Packetwraith wallet) in place of the runtime's Connect buttons, and finishes returning sign-ins before boot. | Yes |
 | `assets/vendor/connect-llm-provider@<version>/` | Unchanged copy of the `connect-llm-provider` npm package (Apache 2.0). | **Do not edit**; replace with a new version (README) |
 | `assets/key-vault.js` | `EncryptedKeyVault`: Web Crypto AES-256-GCM + IndexedDB non-extractable key wrapper for BYOK/OIDC storage keys. | Yes |
 | `assets/style.css` | Base layout, dark-only CSS custom properties, typography, section grids, and `@media print` résumé styles. | Yes |
@@ -68,7 +68,7 @@ Boot sequence in `site.js` (`AssistantMount.start()`):
 3. `PacketwraithProvider.register(API_KEY_PROVIDERS)`, `FreeModelFallback.install(window)`.
 4. `await boot("#agent-app", { originUrl, sandboxWorkerUrl })` — mounts the runtime UI and engine.
 5. `await EncryptedKeyVault.flush()` — waits for any queued migration writes.
-6. `PacketwraithProvider.mountButton(mount)` — adds `#pw-connect` next to `#ns-connect-otari` and `#ns-connect-openrouter`. `ProviderConnect.wire(mount, …)` then swaps `#ns-connect-otari`, `#ns-connect-otari-eu` and `#ns-connect-openrouter` for copies without the runtime's click handlers, and makes each card (and `#pw-connect`) start the package's sign-in. Progress and errors go to `#assistant-status`; a new key flushes the vault and reloads the page.
+6. `await ProviderConnect.mount(mount, …)` — puts the package's `<connect-llm-provider id="pw-llm-provider" theme="dark" hide-saved no-auto-finish>` panel before `.ns-start-actions` and hides the runtime's Connect buttons (`#ns-connect-otari`, `#ns-connect-otari-eu`, `#ns-connect-openrouter`) and `.pw-oidc-intro` (also in `assets/redesign.css`, which themes the panel with the site's `--llm-*` colours and fonts). Each provider tile has its own Connect button, with Otari's US/EU choice on its tile. `llm-apply` (a new key) and `llm-remove` (Disconnect) flush the vault and reload the page.
 7. `EncryptedKeyVault.guardApply(mount, byok, models)` — capture-phase click listener on `#ns-apply` so async encryption completes before `location.reload()`.
 8. `ModelPicker.mount(...)` and `SettingsLayout.arrange(mount)` — hides saved-setup list and places model picker under `#ns-in-use`.
 9. `ConnectedLabel.mark(...)` — updates button text (`Connected with …` / `Connect with …`).
@@ -76,7 +76,7 @@ Boot sequence in `site.js` (`AssistantMount.start()`):
 11. `SettingsLayout.decorateOidc(mount, { connected, provider, onDisconnect })` (called **after** `greet()` so the welcome bubble isn't overwritten):
     - Rebuilds `.ns-header`: hides `.ns-title`/`.ns-breadcrumb`, prepends `.pw-header-id` (compass avatar + `"Alexandre's Concierge"` + `.pw-inspect-btn` that clicks `.ns-anode`), and groups `.ns-llmbadge` (`"Not connected"` / `"Connected · <provider>"`), `#pw-disconnect` (calls `EncryptedKeyVault.clear(window)` + `location.reload()`), moved `#ns-newchat` (`"New"`), and `#ns-devtoggle` (`"Dev"`) in `.pw-header-controls`.
     - Hides `[data-ns-slot="agents"]` unless `#agent-app[data-dev="true"]` is active, and hides `.ns-settings > summary`, `#ns-in-use`, `.ns-key-help`, `.ns-settings-advanced`, `.ns-action-status`, `#ns-apply`, and `#ns-key`'s label (mirrored in `assets/redesign.css`).
-    - Adds `.pw-oidc-intro` (`"Connect an LLM provider (OIDC)"` + `"Encrypted in browser"`) and renders `#ns-connect-otari`, `#ns-connect-openrouter`, and `#pw-connect` as horizontal icon-box cards (`.pw-provider-card`). Auto-hides intro + cards once connected.
+    - Adds `.pw-oidc-intro` and card styling to the runtime's Connect buttons; both are hidden now that the connect-llm-provider panel (step 6) replaces them. The settings slot still hides once connected unless the model picker shows.
     - Wraps the first `.ns-msg.bot` welcome bubble with `.pw-welcome-row` / `.pw-bot-avatar` (two-line greeting) and wraps `.ns-inputbar` inside `.pw-composer-wrap` with a leading chat icon and `Send ↑` button.
     - Scrubs any `"· key ending …XXXX"` fragment from `#ns-in-use` via immediate pass + `MutationObserver`.
 12. Note on width specificity: `assets/style.css` sets `#assistant .wrap { max-width: 920px; }`, so `assets/redesign.css` explicitly overrides `#assistant .wrap.assistant-grid { max-width: 1200px; }` so the 3-column provider cards, header bar, and composer placeholder never wrap or truncate.
