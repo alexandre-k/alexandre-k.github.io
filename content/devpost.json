@@ -1,0 +1,126 @@
+{
+  "profile": "https://devpost.com/alexandre-k",
+  "checked": "2026-12-22",
+  "hackathons": [
+    {
+      "name": "Build with AI - PICO Space Program",
+      "url": "https://pico-space-program.devpost.com/",
+      "status": "open"
+    },
+    {
+      "name": "Twilio Voice AI Hackathon",
+      "url": "https://twilio.devpost.com/",
+      "status": "open"
+    },
+    {
+      "name": "Open Agentic Web Challenge",
+      "url": "https://cognizant-agenticweb.devpost.com/",
+      "status": "open"
+    },
+    {
+      "name": "Relate by Neo4j Hackathon",
+      "url": "https://relate.devpost.com/",
+      "year": 2026,
+      "status": "ended",
+      "project": "TrailGraph",
+      "projectUrl": "https://devpost.com/software/trailgraph",
+      "repo": "trailgraph"
+    },
+    {
+      "name": "#BuildHybridAI 2026",
+      "url": "https://firebasehybridaihackathon.devpost.com/",
+      "year": 2026,
+      "status": "ended",
+      "project": "Edge Mapper",
+      "projectUrl": "https://devpost.com/software/edge-mapper",
+      "repo": "edge-mapper"
+    },
+    {
+      "name": "Global AI Hackathon Series with Qwen Cloud",
+      "url": "https://qwencloud-hackathon.devpost.com/",
+      "year": 2026,
+      "status": "ended",
+      "project": "Chat Memorizer",
+      "projectUrl": "https://devpost.com/software/chat-memorizer",
+      "repo": "memory-enhanced-llm-chat-app"
+    },
+    {
+      "name": "Learning Hackathon: Spec Driven Development",
+      "url": "https://learn-ai.devpost.com/",
+      "year": 2026,
+      "status": "ended"
+    },
+    {
+      "name": "Tableau Next Virtual Hackathon",
+      "url": "https://tableau.devpost.com/",
+      "year": 2025,
+      "status": "ended"
+    },
+    {
+      "name": "Bitcoin Games 2024 Hackathon",
+      "url": "https://b24-hackathon.devpost.com/",
+      "year": 2024,
+      "status": "ended"
+    },
+    {
+      "name": "Google AI Hackathon",
+      "url": "https://googleai.devpost.com/",
+      "year": 2024,
+      "status": "ended",
+      "project": "Unblind",
+      "projectUrl": "https://devpost.com/software/unblind-24wrcy",
+      "repo": "gemini-hackathon"
+    },
+    {
+      "name": "Square Developer Hackathon 2023",
+      "url": "https://square2023.devpost.com/",
+      "year": 2023,
+      "status": "ended",
+      "project": "Smart Invoice Generator",
+      "projectUrl": "https://devpost.com/software/bot-to-generate-invoices",
+      "repo": "smart-block-bot"
+    },
+    {
+      "name": "HelloSign Go Paperless Hackathon",
+      "url": "https://hellosignhackathon2022.devpost.com/",
+      "year": 2022,
+      "status": "ended",
+      "project": "Encrypted Signer App",
+      "projectUrl": "https://devpost.com/software/hardware-signer",
+      "repo": "share-document-signatures",
+      "prize": {
+        "en": "Winner: Most Creative (HelloSign API)",
+        "ja": "受賞：Most Creative（HelloSign API）",
+        "fr": "Lauréat : Most Creative (API HelloSign)",
+        "pt": "Vencedor: Most Creative (API HelloSign)"
+      }
+    },
+    {
+      "name": "Neo4j Cypher Code-Golf",
+      "url": "https://neo4j-code-golf-2022.devpost.com/",
+      "year": 2022,
+      "status": "ended",
+      "project": "Queries for Intermediate level",
+      "projectUrl": "https://devpost.com/software/intermediate-level"
+    },
+    {
+      "name": "Square Unboxed Hackathon",
+      "url": "https://squareunboxed2022.devpost.com/",
+      "year": 2022,
+      "status": "ended",
+      "project": "Booking app for retail businesses",
+      "projectUrl": "https://devpost.com/software/retail-booking-app",
+      "repo": "square-booking-app"
+    },
+    {
+      "name": "NEAR MetaBUILD Hackathon",
+      "url": "https://metabuildii.devpost.com/",
+      "year": 2022,
+      "status": "ended",
+      "project": "Household manager",
+      "projectUrl": "https://devpost.com/software/household-manager",
+      "repo": "house_manager"
+    }
+  ],
+  "screenshots": {}
+}

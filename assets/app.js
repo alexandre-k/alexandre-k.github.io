@@ -56,23 +56,34 @@ export class App {
   const host = url => new URL(url).host;
   const label = url => { const u = new URL(url); return (u.host + u.pathname).replace(/^www\./, "").replace(/\/$/, ""); };
   const ext = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  const synced = id => (S.synced || {})[id] || {};
   const drawFeatured = () => {
     document.getElementById("featured").innerHTML = (S.live || []).map((p, i) => {
       const L = S.lines[p.line];
       const id = p.repo ? "p-" + p.repo : "live-" + p.id;
-      const alt = p.alt ? tx(p.alt) : t("work.shot").replace("{name}", p.name);
+      const sy = synced(p.repo);
+      // A card with no website is an Android app: it opens the app's newest release.
+      const app = !p.url && sy.apk;
+      const href = p.url || sy.apk || p.code;
+      const shot = app && sy.shot ? sy.shot : null;
+      const img = shot ? shot.src : p.img;
+      const phone = shot && shot.h > shot.w;
+      const alt = p.alt ? tx(p.alt) : t(shot ? "work.shotApp" : "work.shot").replace("{name}", p.name);
       const credit = p.credit ? `<p class="credit">${esc(tx(p.credit.text))} ${p.credit.links.map(u => ext(u, label(u))).join(" · ")}</p>` : "";
-      return `<li class="card work" id="${esc(id)}" style="--c:${L.color}">
+      const badge = p.url ? t("work.live") : app ? t("work.android") : "";
+      const open = p.url ? ext(p.url, t("work.visit").replace("{host}", host(p.url)))
+        : app ? ext(sy.apk, t("work.apk").replace("{v}", sy.apkVersion || "")) : "";
+      return `<li class="card work${phone ? " app" : ""}" id="${esc(id)}" style="--c:${L.color}">
         <div class="work-copy">
           <div class="kicker"><span class="dot"></span>${esc(tx(p.kind))}</div>
-          <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a><span class="live"><i aria-hidden="true"></i>${esc(t("work.live"))}</span></h3>
+          <h3><a href="${esc(href)}" target="_blank" rel="noopener">${esc(p.name)}</a>${badge ? `<span class="live"><i aria-hidden="true"></i>${esc(badge)}</span>` : ""}</h3>
           <p class="why">${esc(tx(p.d))}</p>
           <ul class="built">${(p.built||[]).map(b => `<li>${esc(tx(b))}</li>`).join("")}</ul>
           ${credit}
           <ul class="tags">${p.tags.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
-          <div class="links">${ext(p.url, t("work.visit").replace("{host}", host(p.url)))}${p.code ? ext(p.code, t("card.code")) : ""}</div>
+          <div class="links">${open}${p.code ? ext(p.code, t("card.code")) : ""}${sy.devpost ? ext(sy.devpost, t("card.devpost")) : ""}</div>
         </div>
-        <a class="shot" href="${esc(p.url)}" target="_blank" rel="noopener" tabindex="-1"><img src="${esc(p.img)}" width="1200" height="750" alt="${esc(alt)}" loading="lazy" decoding="async"></a>
+        <a class="shot${phone ? " phone" : ""}" href="${esc(href)}" target="_blank" rel="noopener" tabindex="-1"><img src="${esc(img)}" width="${shot ? shot.w : 1200}" height="${shot ? shot.h : 750}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>
       </li>`;
     }).join("");
   };
@@ -102,6 +113,8 @@ export class App {
       if (!g) groups.push(g = { key, items: [] });
       g.items.push(h);
     }
+    const title = document.querySelector('[data-i18n="hack.title"]');
+    if (title) title.textContent = t("hack.title").replace("{n}", S.hackathons.length);
     document.getElementById("hack").innerHTML = groups.map(g => `<li class="hgroup">
         <h3 class="hy">${esc(g.key === "now" ? t("hack.now") : g.key)}</h3>
         <ol class="line">${g.items.map(row).join("")}</ol>
@@ -130,7 +143,7 @@ export class App {
       return `<li class="repo" id="r-${esc(r.id)}" style="--c:${L.color}">
         <div class="repo-h"><h3><a href="${repoUrl(r)}" target="_blank" rel="noopener">${esc(r.owner ? r.owner + "/" + r.id : r.id)}</a></h3><span class="yr">${esc(r.year)}</span></div>
         <p>${esc(tx(r.d))}</p>
-        <div class="repo-f"><span class="lang"><span class="dot"></span>${esc(r.lang)}</span>${r.devpost ? `<a href="${esc(r.devpost)}" target="_blank" rel="noopener">Devpost</a>` : ""}${r.featured ? `<span class="badge">${esc(t("card.featured"))}</span>` : ""}</div>
+        <div class="repo-f"><span class="lang"><span class="dot"></span>${esc(r.lang)}</span>${synced(r.id).apk ? `<a href="${esc(synced(r.id).apk)}" target="_blank" rel="noopener">${esc(t("card.apk"))}</a>` : ""}${synced(r.id).devpost ? `<a href="${esc(synced(r.id).devpost)}" target="_blank" rel="noopener">Devpost</a>` : ""}${r.featured ? `<span class="badge">${esc(t("card.featured"))}</span>` : ""}</div>
       </li>`;
     }).join("") : `<li class="empty">${esc(t("repos.none"))}</li>`;
     shown = rows.length;

@@ -646,7 +646,7 @@ export class SettingsLayout {
         ? "Ask anything or pick a prompt on the left"
         : "Pick a prompt or connect an OIDC provider above";
       firstMsg.innerHTML =
-        `<p class="pw-welcome-lead">Hi — ask me about Alexandre&#39;s Rust &amp; AI projects, hackathons, or Tokyo engineering experience.</p>` +
+        `<p class="pw-welcome-lead">Hi — ask me about Alexandre&#39;s Rust &amp; AI projects, hackathons, or engineering experience.</p>` +
         `<div class="pw-welcome-sub">` +
           `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a2 2 0 1 1 4 0v5"/><path d="M13 10.5V9a2 2 0 1 1 4 0v2.5"/><path d="M17 11a2 2 0 1 1 4 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-2a6.5 6.5 0 0 1-5.6-3.2L4.2 13.4a1.9 1.9 0 0 1 2.7-2.6L9 12.6"/></svg>` +
           `<span>${subText}</span>` +
@@ -665,6 +665,14 @@ export class SettingsLayout {
       const input = inputBar.querySelector("#ns-input");
       if (input) {
         input.placeholder = "Ask about projects, experience, or drafting an email...";
+        // A chat box, not a login field: keep browser autofill and password managers
+        // (Bitwarden, 1Password, LastPass, Dashlane) from offering saved logins here.
+        input.name = "chat-message";
+        input.setAttribute("autocomplete", "off");
+        input.setAttribute("data-bwignore", "true");
+        input.setAttribute("data-1p-ignore", "true");
+        input.setAttribute("data-lpignore", "true");
+        input.setAttribute("data-form-type", "other");
         if (!inputBar.querySelector(".pw-composer-icon")) {
           const icon = doc.createElement("span");
           icon.className = "pw-composer-icon";

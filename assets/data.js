@@ -57,26 +57,26 @@ window.SITE = {
            fr: "Itinéraires ancrés au GPS pour sentiers, parcs, pistes de ski et métro de Tokyo sur une base de graphes embarquée, servis par un seul binaire Rust (axum) avec carte satellite.",
            pt: "Rotas ancoradas em GPS para trilhas, parques, pistas de esqui e metrô de Tóquio sobre um banco de grafos embutido, servidas por um único binário Rust (axum) com mapa de satélite." } },
     { id: "edge-mapper", name: "Edge Mapper", why: {"en": "Map OpenStreetMap features offline, with AI that runs on the phone first.", "ja": "オフラインで OpenStreetMap をマッピング。AI はまずスマホ上で動く。", "fr": "Cartographier OpenStreetMap hors ligne, avec une IA qui tourne d’abord sur le téléphone.", "pt": "Mapear o OpenStreetMap offline, com IA que roda primeiro no celular."},
-      line: "ai", lang: "Dart", year: 2026, devpost: "https://devpost.com/software/edge-mapper",
+      line: "ai", lang: "Dart", year: 2026,
       tags: ["Flutter", "Gemini Nano", "Firebase AI", "OpenStreetMap"],
       d: { en: "Offline‑first Flutter app for fast OpenStreetMap field mapping. Analysis runs on‑device with Gemini Nano first, then escalates to Firebase AI in the cloud when needed.",
            ja: "OpenStreetMap の現地マッピングを素早く行うオフラインファーストの Flutter アプリ。解析はまず端末上の Gemini Nano で行い、必要に応じてクラウドの Firebase AI に切り替え。",
            fr: "Application Flutter hors‑ligne d’abord pour cartographier OpenStreetMap sur le terrain. L’analyse tourne sur l’appareil avec Gemini Nano, puis bascule vers Firebase AI si besoin.",
            pt: "App Flutter offline‑first para mapeamento de campo no OpenStreetMap. A análise roda no aparelho com Gemini Nano e, se preciso, escala para o Firebase AI na nuvem." } },
-    { id: "memory-enhanced-llm-chat-app", line: "ai", lang: "Python", year: 2026, devpost: "https://devpost.com/software/chat-memorizer",
+    { id: "memory-enhanced-llm-chat-app", line: "ai", lang: "Python", year: 2026,
       tags: ["Python", "LLM", "Embeddings", "Supabase"],
       d: { en: "LLM chat with long‑term memory: extracts facts from conversations, classifies them, stores embeddings in Supabase, resolves conflicts and recalls them by semantic search.",
            ja: "長期記憶を持つ LLM チャット。会話から事実を抽出・分類し、埋め込みを Supabase に保存。矛盾を解消し、意味検索で想起する。",
            fr: "Chat LLM à mémoire longue : extrait et classe les faits des conversations, stocke les embeddings dans Supabase, résout les conflits et les retrouve par recherche sémantique.",
            pt: "Chat com LLM e memória de longo prazo: extrai e classifica fatos das conversas, guarda embeddings no Supabase, resolve conflitos e os recupera por busca semântica." } },
-    { id: "gemini-hackathon", line: "ai", lang: "JavaScript", year: 2024, devpost: "https://devpost.com/software/unblind-24wrcy",
+    { id: "gemini-hackathon", line: "ai", lang: "JavaScript", year: 2024,
       tags: ["Gemini", "React", "Go", "Docker"],
       d: { en: "Unblind: a phone web app that describes what the camera sees, or reads and translates text aloud, for visually impaired users.",
            ja: "Unblind：カメラに映るものを説明し、文字を読み上げて翻訳する、視覚障がい者向けのスマホ Web アプリ。",
            fr: "Unblind : application web mobile qui décrit ce que voit la caméra, ou lit et traduit un texte à voix haute, pour les personnes malvoyantes.",
            pt: "Unblind: app web para celular que descreve o que a câmera vê, ou lê e traduz textos em voz alta, para pessoas com deficiência visual." } },
 
-    { id: "share-document-signatures", line: "btc", lang: "TypeScript", year: 2022, devpost: "https://devpost.com/software/hardware-signer",
+    { id: "share-document-signatures", line: "btc", lang: "TypeScript", year: 2022,
       tags: ["OpenPGP", "IPFS", "YubiKey", "HelloSign API"],
       d: { en: "Encrypted Signer: encrypts and signs documents with OpenPGP keys (YubiKey‑ready), stores them on IPFS and sends signature requests. Award winner.",
            ja: "Encrypted Signer：OpenPGP 鍵（YubiKey 対応）で文書を暗号化・署名し、IPFS に保存して署名依頼を送信。受賞作品。",
@@ -88,7 +88,7 @@ window.SITE = {
            ja: "Bitcoin トランザクションをオフラインで作成・署名する Go 製コマンドラインツール。",
            fr: "Outil en ligne de commande en Go pour construire et signer des transactions Bitcoin hors ligne.",
            pt: "Ferramenta de linha de comando em Go para montar e assinar transações Bitcoin offline." } },
-    { id: "smart-block-bot", line: "btc", lang: "Go", year: 2023, devpost: "https://devpost.com/software/bot-to-generate-invoices",
+    { id: "smart-block-bot", line: "btc", lang: "Go", year: 2023,
       tags: ["Go", "Square API", "Payments"],
       d: { en: "Smart Invoice Generator: a bot that creates and shares payment links for invoices.",
            ja: "Smart Invoice Generator：請求書の支払いリンクを作成・共有するボット。",
@@ -131,13 +131,13 @@ window.SITE = {
            ja: "針の動きに合わせてエンジン音を手続き生成する、Rust 製のインタラクティブなアナログ速度計。",
            fr: "Compteur de vitesse analogique interactif en Rust, avec un son moteur généré en temps réel qui suit l’aiguille.",
            pt: "Velocímetro analógico interativo em Rust, com som de motor gerado proceduralmente que acompanha o ponteiro." } },
-    { id: "square-booking-app", line: "apps", lang: "TypeScript", year: 2022, devpost: "https://devpost.com/software/retail-booking-app",
+    { id: "square-booking-app", line: "apps", lang: "TypeScript", year: 2022,
       tags: ["React", "Square API", "MongoDB"],
       d: { en: "Booking app for retail businesses: customers book and prepay, merchants manage appointments.",
            ja: "小売店向け予約アプリ。顧客は予約と事前決済、店舗は予約を管理。",
            fr: "Application de réservation pour commerces : les clients réservent et prépaient, les commerçants gèrent les rendez‑vous.",
            pt: "App de agendamento para o varejo: clientes reservam e pagam antecipado, lojistas gerenciam os horários." } },
-    { id: "house_manager", line: "apps", lang: "TypeScript", year: 2023, devpost: "https://devpost.com/software/household-manager",
+    { id: "house_manager", line: "apps", lang: "TypeScript", year: 2023,
       tags: ["React", "IPFS"],
       d: { en: "Household manager: add receipts and share household expenses with others through IPFS.",
            ja: "家計管理アプリ。レシートを登録し、IPFS で家計費を共有。",
@@ -169,23 +169,31 @@ window.SITE = {
            pt: "Simulações em Julia para a disciplina MST210 da Open University (métodos, modelos e modelagem matemática), como o oscilador harmônico simples." } }
   ],
 
-  /* Devpost hackathons, newest first. */
+  /* sync:start: written by scripts/sync-portfolio.mjs from content/devpost.json and GitHub releases. Edit content/devpost.json, not this block. */
+  /* Devpost hackathons with a submitted project, newest first. */
   hackathons: [
-    { name: "Twilio Voice AI Hackathon", url: "https://twilio.devpost.com/", status: "open" },
-    { name: "Relate by Neo4j Hackathon", url: "https://relate.devpost.com/", status: "open", project: "TrailGraph", repo: "trailgraph" },
-    { name: "#BuildHybridAI 2026", url: "https://firebasehybridaihackathon.devpost.com/", year: 2026, status: "judging", project: "Edge Mapper", projectUrl: "https://devpost.com/software/edge-mapper", repo: "edge-mapper" },
-    { name: "Global AI Hackathon Series with Qwen Cloud", url: "https://qwencloud-hackathon.devpost.com/", year: 2026, project: "Chat Memorizer", projectUrl: "https://devpost.com/software/chat-memorizer", repo: "memory-enhanced-llm-chat-app" },
-    { name: "Learning Hackathon: Spec Driven Development", url: "https://learn-ai.devpost.com/", year: 2026 },
-    { name: "Tableau Next Virtual Hackathon", url: "https://tableau.devpost.com/", year: 2025 },
-    { name: "Bitcoin Games 2024 Hackathon", url: "https://b24-hackathon.devpost.com/", year: 2024 },
-    { name: "Google AI Hackathon", url: "https://googleai.devpost.com/", year: 2024, project: "Unblind", projectUrl: "https://devpost.com/software/unblind-24wrcy", repo: "gemini-hackathon" },
-    { name: "Square Developer Hackathon 2023", url: "https://square2023.devpost.com/", year: 2023, project: "Smart Invoice Generator", projectUrl: "https://devpost.com/software/bot-to-generate-invoices", repo: "smart-block-bot" },
-    { name: "HelloSign Go Paperless Hackathon", url: "https://hellosignhackathon2022.devpost.com/", year: 2022, project: "Encrypted Signer App", projectUrl: "https://devpost.com/software/hardware-signer", repo: "share-document-signatures",
-      prize: { en: "Winner: Most Creative (HelloSign API)", ja: "受賞：Most Creative（HelloSign API）", fr: "Lauréat : Most Creative (API HelloSign)", pt: "Vencedor: Most Creative (API HelloSign)" } },
-    { name: "Neo4j Cypher Code-Golf", url: "https://neo4j-code-golf-2022.devpost.com/", year: 2022, project: "Queries for Intermediate level", projectUrl: "https://devpost.com/software/intermediate-level" },
-    { name: "Square Unboxed Hackathon", url: "https://squareunboxed2022.devpost.com/", year: 2022, project: "Booking app for retail businesses", projectUrl: "https://devpost.com/software/retail-booking-app", repo: "square-booking-app" },
-    { name: "NEAR MetaBUILD Hackathon", url: "https://metabuildii.devpost.com/", year: 2022, project: "Household manager", projectUrl: "https://devpost.com/software/household-manager", repo: "house_manager" }
-  ]
+    {"name":"Relate by Neo4j Hackathon","url":"https://relate.devpost.com/","year":2026,"project":"TrailGraph","projectUrl":"https://devpost.com/software/trailgraph","repo":"trailgraph"},
+    {"name":"#BuildHybridAI 2026","url":"https://firebasehybridaihackathon.devpost.com/","year":2026,"project":"Edge Mapper","projectUrl":"https://devpost.com/software/edge-mapper","repo":"edge-mapper"},
+    {"name":"Global AI Hackathon Series with Qwen Cloud","url":"https://qwencloud-hackathon.devpost.com/","year":2026,"project":"Chat Memorizer","projectUrl":"https://devpost.com/software/chat-memorizer","repo":"memory-enhanced-llm-chat-app"},
+    {"name":"Google AI Hackathon","url":"https://googleai.devpost.com/","year":2024,"project":"Unblind","projectUrl":"https://devpost.com/software/unblind-24wrcy","repo":"gemini-hackathon"},
+    {"name":"Square Developer Hackathon 2023","url":"https://square2023.devpost.com/","year":2023,"project":"Smart Invoice Generator","projectUrl":"https://devpost.com/software/bot-to-generate-invoices","repo":"smart-block-bot"},
+    {"name":"HelloSign Go Paperless Hackathon","url":"https://hellosignhackathon2022.devpost.com/","year":2022,"project":"Encrypted Signer App","projectUrl":"https://devpost.com/software/hardware-signer","repo":"share-document-signatures","prize":{"en":"Winner: Most Creative (HelloSign API)","ja":"受賞：Most Creative（HelloSign API）","fr":"Lauréat : Most Creative (API HelloSign)","pt":"Vencedor: Most Creative (API HelloSign)"}},
+    {"name":"Neo4j Cypher Code-Golf","url":"https://neo4j-code-golf-2022.devpost.com/","year":2022,"project":"Queries for Intermediate level","projectUrl":"https://devpost.com/software/intermediate-level"},
+    {"name":"Square Unboxed Hackathon","url":"https://squareunboxed2022.devpost.com/","year":2022,"project":"Booking app for retail businesses","projectUrl":"https://devpost.com/software/retail-booking-app","repo":"square-booking-app"},
+    {"name":"NEAR MetaBUILD Hackathon","url":"https://metabuildii.devpost.com/","year":2022,"project":"Household manager","projectUrl":"https://devpost.com/software/household-manager","repo":"house_manager"}
+  ],
+  /* Per repository: its Devpost page, its newest Android release and the app's phone screenshot. */
+  synced: {
+    "edge-mapper": {"devpost":"https://devpost.com/software/edge-mapper","apk":"https://github.com/alexandre-k/edge-mapper/releases/tag/v1.0.9","apkVersion":"v1.0.9","apkDate":"2026-11-27"},
+    "gemini-hackathon": {"devpost":"https://devpost.com/software/unblind-24wrcy"},
+    "house_manager": {"devpost":"https://devpost.com/software/household-manager"},
+    "memory-enhanced-llm-chat-app": {"devpost":"https://devpost.com/software/chat-memorizer"},
+    "share-document-signatures": {"devpost":"https://devpost.com/software/hardware-signer"},
+    "smart-block-bot": {"devpost":"https://devpost.com/software/bot-to-generate-invoices"},
+    "square-booking-app": {"devpost":"https://devpost.com/software/retail-booking-app"},
+    "trailgraph": {"devpost":"https://devpost.com/software/trailgraph","apk":"https://github.com/alexandre-k/trailgraph/releases/tag/v0.3.2","apkVersion":"v0.3.2","apkDate":"2026-12-22","shot":{"src":"assets/shots/trailgraph-android.jpg","w":780,"h":1688,"from":"https://github.com/alexandre-k/trailgraph/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg"}}
+  }
+  /* sync:end */
 };
 
 /* Resume: experience, education, languages and life beyond code (from resume/cv_eng.tex). */
@@ -255,7 +263,9 @@ window.SITE.beyond = [
 ];
 
 /* Projects online now, shown as picture cards in "Selected work", in this order. Only sites on
-   packetwraith.site are live; the older domains are gone. `img` is a picture bundled under
+   packetwraith.site are live; the older domains are gone. A card with no `url` is an Android app:
+   it links to the app's newest release and shows its phone screenshot (both in SITE.synced).
+   `img` is a picture bundled under
    assets/shots/, `repo` links a card to its entry in `repos`, `code` is where the source is. */
 window.SITE.live = [
   { id: "altera-news", name: "Altera News", url: "https://news.packetwraith.site/", code: "https://github.com/alexandre-k/altera-news",
@@ -280,7 +290,7 @@ window.SITE.live = [
         fr: "Un backend Rust (axum, Postgres) d’environ 15 Mo de mémoire, une page de 25 Ko sans framework et un point d’accès MCP pour les assistants IA.",
         pt: "Um backend em Rust (axum, Postgres) com cerca de 15 MB de memória, uma página de 25 KB sem framework e um endpoint MCP para assistentes de IA." }
     ] },
-  { id: "trailgraph", repo: "trailgraph", name: "TrailGraph", url: "https://trailgraph.packetwraith.site/", code: "https://github.com/alexandre-k/trailgraph",
+  { id: "trailgraph", repo: "trailgraph", name: "TrailGraph", code: "https://github.com/alexandre-k/trailgraph",
     img: "assets/shots/trailgraph.webp", line: "ai", year: 2026,
     tags: ["Rust", "axum", "Relate", "Cypher", "Leaflet", "Vision AI"],
     kind: { en: "Map app · Relate by Neo4j Hackathon · 2026", ja: "地図アプリ · Relate by Neo4j Hackathon · 2026", fr: "Application de cartes · Relate by Neo4j Hackathon · 2026", pt: "App de mapas · Relate by Neo4j Hackathon · 2026" },
