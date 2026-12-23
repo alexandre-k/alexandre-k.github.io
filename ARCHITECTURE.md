@@ -65,7 +65,7 @@ Boot sequence in `site.js` (`AssistantMount.start()`):
 4. `definePageSideAgent()` from `page-side-agent/element`, then `configure(element)` sets `greeting`, `starters`, `dialogs` (`draft_email`), `reviewDetails` (from `App.page.checkEmail`) and `wallet` (`PacketwraithProvider.wallet()`).
 5. `bindPromptStarters(element)` — each `.prompt-starter` calls `element.open(prompt)`, which fills the chat box, and sends it when the visitor already has an AI chosen.
 
-The runtime boots on the first open (or at once on a page that is the end of a provider sign-in). It loads `agent-manifest.json` and `site-actions.js` from `agent-base`, registers the five site actions, and shows connect-llm-provider in its settings sheet with Otari, OpenRouter, Packetwraith Pay, and pasted Anthropic or OpenAI keys. A chosen setup applies at once, with no reload. `psa-ready` updates `#assistant-status`.
+The runtime boots on the first open (or at once on a page that is the end of a provider sign-in). It loads `agent-manifest.json` and `site-actions.js` from `agent-base`, registers the seven site actions (including `get_github_activity` and `read_live_page` from `assets/live-sources.js`), adds the partners from `AssistantMount.partners()` (Altera News directly; DeepWiki, GitMCP and Cloudflare docs through the `/ext-mcp/<name>` relay in `functions/`, left out on `*.github.io`, where no functions run), and shows connect-llm-provider in its settings sheet with Otari, OpenRouter, Packetwraith Pay, and pasted Anthropic or OpenAI keys. A chosen setup applies at once, with no reload. `psa-ready` updates `#assistant-status`.
 
 ### Vendored packages and the import map
 

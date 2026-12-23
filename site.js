@@ -9,7 +9,7 @@
 // the copy in use, so a new version needs no change here.
 //
 // This file gives the panel what an attribute cannot hold: the confirmation dialog's words
-// and details, the one-tap questions and the Packetwraith wallet. It also keeps the
+// and details, the one-tap questions, the Packetwraith wallet and the partners it may ask. It also keeps the
 // visitor's saved key encrypted (assets/key-vault.js), and the section's own questions
 // open the panel with the question filled in.
 import { App } from "./assets/app.js";
@@ -53,6 +53,33 @@ export class AssistantMount {
       decline: "Don't open it",
     },
   };
+
+  /**
+   * The partners the assistant may ask, each only after the visitor agrees on a card.
+   * Altera News allows browsers to call its MCP server. The others are reached through
+   * the site's relay on Cloudflare Pages (functions/ext-mcp/[server].js), by the name in
+   * its path, because their servers may not let a browser on this site read their answers.
+   */
+  static PARTNERS = [
+    { name: "Altera News", mcp: "https://news.packetwraith.site/mcp", use: "Altera News, Alexandre's news site: today's stories, what is confirmed or disputed, and how rival countries report them" },
+    { name: "DeepWiki", relay: "deepwiki", use: "how one of Alexandre's public GitHub repositories works (owner alexandre-k): its code, architecture and design. Name it as alexandre-k/<repo>" },
+    { name: "GitMCP", relay: "gitmcp", use: "the README, docs and code of one of Alexandre's public GitHub repositories (owner alexandre-k), for exact details" },
+    { name: "Cloudflare docs", relay: "cloudflare-docs", use: "how a Cloudflare product works (Pages, Workers, R2, Tunnel), when the visitor asks about the Cloudflare services his sites run on" },
+  ];
+
+  /**
+   * The partners for this page. The relay runs only where Cloudflare Pages serves the
+   * site, not on GitHub Pages, so there only the partners reached directly are offered.
+   *
+   * :param loc: The page's location.
+   * :return: [{name, mcp, use}], as page-side-agent's partners option takes them.
+   */
+  static partners(loc = location) {
+    const relayed = !/\.github\.io$/i.test(loc.hostname);
+    return AssistantMount.PARTNERS
+      .filter((p) => p.mcp || relayed)
+      .map((p) => ({ name: p.name, mcp: p.mcp || new URL(`/ext-mcp/${p.relay}`, loc.origin).href, use: p.use }));
+  }
 
   /**
    * Set the panel up and load the package. The assistant itself boots the first time the
@@ -114,11 +141,13 @@ export class AssistantMount {
    * :return: The element.
    */
   static configure(element) {
+    // Set before the panel first opens: the runtime reads them when it boots.
     element.greeting = AssistantMount.GREETING;
     element.starters = AssistantMount.STARTERS;
     element.dialogs = AssistantMount.DIALOGS;
     element.reviewDetails = AssistantMount.reviewDetails;
     element.wallet = PacketwraithProvider.wallet();
+    element.partners = AssistantMount.partners();
     return element;
   }
 
