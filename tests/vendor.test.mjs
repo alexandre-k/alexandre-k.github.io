@@ -4,7 +4,10 @@
 // Run: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const ROOT = new URL("../", import.meta.url);
@@ -143,4 +146,19 @@ test("the Ask section holds the panel, and its button opens it", () => {
   const section = PAGE.slice(PAGE.indexOf('id="assistant"'), PAGE.indexOf('id="contact"'));
   assert.ok(section.includes("<page-side-agent"), "The panel is not in the Ask section.");
   assert.ok(!PAGE.includes('id="agent-app"'), "The old inline chat is still on the page.");
+});
+
+test("stamping a deploy folder with no .github/ still maps the packages", () => {
+  // Both deploy workflows copy the site into dist/ (without .github/) and stamp it there.
+  const dist = mkdtempSync(join(tmpdir(), "dist-"));
+  try {
+    cpSync(fileURLToPath(new URL("index.html", ROOT)), join(dist, "index.html"));
+    cpSync(fileURLToPath(new URL("assets/", ROOT)), join(dist, "assets"), { recursive: true });
+    execFileSync("python3", ["-B", fileURLToPath(new URL("scripts/stamp-cache.py", ROOT)), dist], { encoding: "utf8" });
+    const map = JSON.parse(readFileSync(join(dist, "index.html"), "utf8").match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+    for (const name of Object.keys(DEPS)) assert.ok(map[name] || map[`${name}/element`], `The deployed import map has no ${name}.`);
+    assert.ok(map["page-side-agent/element"]);
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
 });

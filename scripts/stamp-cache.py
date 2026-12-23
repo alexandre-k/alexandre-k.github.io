@@ -65,10 +65,16 @@ def export_target(value):
 
 
 def vendor_imports(root: Path) -> dict[str, str]:
-    """Import map entries for the vendored npm packages."""
+    """Import map entries for the vendored npm packages.
+
+    The deploy workflows stamp a dist/ folder that has assets/vendor/ but no .github/, so
+    the version list is read from this repository when the target has none.
+    """
     manifest = root / VENDOR_MANIFEST
     if not manifest.is_file():
-        return {}
+        manifest = Path(__file__).resolve().parent.parent / VENDOR_MANIFEST
+    if not manifest.is_file():
+        raise SystemExit(f"{VENDOR_MANIFEST} is missing, so the import map can't find the vendored packages.")
     imports: dict[str, str] = {}
     for name, version in json.loads(manifest.read_text(encoding="utf-8")).items():
         base = f"./assets/vendor/{name}@{version}/"
