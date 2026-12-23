@@ -148,6 +148,22 @@ test("the Ask section holds the panel, and its button opens it", () => {
   assert.ok(!PAGE.includes('id="agent-app"'), "The old inline chat is still on the page.");
 });
 
+test("the header's icon opens the panel, and the section's button does too", () => {
+  const element = PAGE.match(/<page-side-agent\b[^>]*>/)[0];
+  const opener = element.match(/\sopener="#([^"]*)"/)[1];
+  const header = PAGE.slice(PAGE.indexOf("<header"), PAGE.indexOf("</header>"));
+  assert.ok(header.includes(`id="${opener}"`), "The panel's opener is not in the header.");
+  assert.match(header, new RegExp(`id="${opener}"[^>]*data-i18n-aria="ask.launch"[^>]*aria-label="[^"]+"`), "The header icon has no label.");
+  const i18n = readFileSync(new URL("assets/i18n.js", ROOT), "utf8");
+  assert.equal(i18n.match(/"ask\.launch":/g)?.length, 4, "ask.launch is not in all four languages.");
+  // The section's button is not the element's opener, so site.js wires it to the same panel.
+  const site = readFileSync(new URL("site.js", ROOT), "utf8");
+  assert.ok(PAGE.includes('id="ask-open"'));
+  assert.match(site, /OPEN_BUTTONS = "#ask-open"/);
+  assert.match(site, /bindOpenButtons\(element\)/);
+  assert.match(site, /element\.toggle\(\)/);
+});
+
 test("stamping a deploy folder with no .github/ still maps the packages", () => {
   // Both deploy workflows copy the site into dist/ (without .github/) and stamp it there.
   const dist = mkdtempSync(join(tmpdir(), "dist-"));

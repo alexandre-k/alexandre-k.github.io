@@ -66,6 +66,13 @@
         <button type="button" data-lang="ja" aria-pressed="false">JP</button>
         <button type="button" data-lang="pt" aria-pressed="false">PT</button>
       </div>
+      <button type="button" class="ask-launch" id="ask-launch" data-i18n-aria="ask.launch" aria-label="Ask the assistant" title="Ask the assistant">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.5l1.7 4.3 4.3 1.7-4.3 1.7-1.7 4.3-1.7-4.3-4.3-1.7 4.3-1.7z"/>
+          <path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>
+          <path d="M5.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>
+        </svg>
+      </button>
     </div>
   </div>
 </header>
@@ -219,7 +226,7 @@
         </div>
       </div>
       <page-side-agent id="concierge" name="Alexandre's Concierge" subtitle="Ask about Alexandre's work, or write to him."
-        agent-base="./" opener="#ask-open" theme="dark" no-visitor-partners
+        agent-base="./" opener="#ask-launch" theme="dark" no-visitor-partners
         welcome="Ask about Alexandre's projects, experience, hackathons and skills."></page-side-agent>
     </div>
   </section>
