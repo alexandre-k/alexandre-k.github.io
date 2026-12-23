@@ -77,6 +77,8 @@
       "list_projects",
       "get_project",
       "show_projects",
+      "get_github_activity",
+      "read_live_page",
       "draft_email"
     ]
   }

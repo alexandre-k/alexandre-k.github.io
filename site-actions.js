@@ -5,6 +5,7 @@
 // the page's own controls share one page and one set of rules.
 import { App } from "./assets/app.js";
 import { ActionDefinitions } from "./action-definitions.js";
+import { GitHubActivity, LivePageReader } from "./assets/live-sources.js";
 
 /**
  * Describes the site's operations as actions the agents can call.
@@ -24,6 +25,8 @@ class SiteActions {
     actions.register(ActionDefinitions.listProjects(SiteActions.listProjects));
     actions.register(ActionDefinitions.getProject(SiteActions.getProject));
     actions.register(ActionDefinitions.showProjects(SiteActions.showProjects));
+    actions.register(ActionDefinitions.getGithubActivity(SiteActions.githubActivity));
+    actions.register(ActionDefinitions.readLivePage(SiteActions.readLivePage));
     actions.register(ActionDefinitions.draftEmail(SiteActions.draftEmail));
   }
 
@@ -56,6 +59,22 @@ class SiteActions {
    */
   static showProjects(args) {
     return App.page.showProjects(args);
+  }
+
+  /**
+   * :param args: The validated arguments with an optional repo.
+   * :return: His GitHub numbers now, or {ok: false, reason}.
+   */
+  static githubActivity(args) {
+    return GitHubActivity.read(args);
+  }
+
+  /**
+   * :param args: The validated arguments with project.
+   * :return: The live page's text, or {ok: false, reason}.
+   */
+  static readLivePage(args) {
+    return LivePageReader.read(args);
   }
 
   /**

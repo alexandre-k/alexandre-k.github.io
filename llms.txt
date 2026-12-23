@@ -8,7 +8,7 @@ This is the portfolio of Alexandre Krispin, in English, Japanese, French and Bra
 
 - [Agent manifest](https://me.packetwraith.site/agent-manifest.json): network `portfolio`, front agent `portfolio_guide`, network URL https://me.packetwraith.site/portfolio
 - [Network definition](https://me.packetwraith.site/portfolio.network.json): agents `portfolio_guide` and `contact_helper`
-- Site actions: `get_profile`, `list_projects` and `get_project` (reads, also shared with other agent sites through the action bridge), `show_projects` (filters the page's repository list), `draft_email` (opens a message to Alexandre in the visitor's own email app, after the visitor confirms; the site sends nothing itself)
+- Site actions: `get_profile`, `list_projects` and `get_project` (reads, also shared with other agent sites through the action bridge), `show_projects` (filters the page's repository list), `get_github_activity` (his public GitHub numbers and latest commits, read from GitHub at the time), `read_live_page` (what one of his live projects shows now, through Jina Reader), `draft_email` (opens a message to Alexandre in the visitor's own email app, after the visitor confirms; the site sends nothing itself)
 
 ## Sections
 
