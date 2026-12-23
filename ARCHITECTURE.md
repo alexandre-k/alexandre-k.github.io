@@ -1,28 +1,27 @@
 # Architecture
 
-This is a static, zero-build portfolio site (`index.html` + plain ES modules + CSS) hosted on GitHub Pages / Cloudflare Pages, with an embedded browser-local multi-agent assistant (`runtime/`).
+This is a static, zero-build portfolio site (`index.html` + plain ES modules + CSS) hosted on GitHub Pages / Cloudflare Pages, with a browser-local multi-agent assistant: the `page-side-agent` npm package's side panel, copied into `assets/vendor/`.
 
 ## Repository Map
 
 | Path | Role | Edit? |
 |---|---|---|
-| `index.html` | Single-page markup, Google Fonts (`Afacad Flux`, `Instrument Sans`, `Noto Sans JP`), full-bleed `#sphere-stage` canvas, `#assistant` concierge layout, script loading. | Yes |
-| `site.js` | Boots the assistant runtime (`AssistantMount`), installs `EncryptedKeyVault`, wires `ProviderConnect`, `PacketwraithProvider.register`, `ModelPicker`, `SettingsLayout`, `ConnectedLabel`, `bindPromptStarters()`, and custom confirmation dialogs. | Yes |
+| `index.html` | Single-page markup, Google Fonts (`Afacad Flux`, `Instrument Sans`, `Noto Sans JP`), full-bleed `#sphere-stage` canvas, `#assistant` section with the `<page-side-agent>` element, script loading, and the import map that `scripts/stamp-cache.py` writes. | Yes (not the import map) |
+| `site.js` | `AssistantMount.start()`: installs `EncryptedKeyVault` and `FreeModelFallback`, loads the package's `panel.css`, defines `<page-side-agent>`, gives it `GREETING`, `STARTERS`, `DIALOGS`, `reviewDetails` and the Packetwraith `wallet`, and wires the section's `.prompt-starter` buttons to `element.open(prompt)`. | Yes |
 | `assets/globe.js` | Full-bleed interactive 2D-canvas Particle Earth engine (dark-only, responsive DPR, satellites, auroras, magnetic field, solar wind, ocean ripples, land pulses, long-press drag spin). See [GLOBE.md](GLOBE.md) for the full beginner-friendly math & animation guide. | Yes |
 | `assets/app.js` | Renders sections from `assets/data.js` and `assets/i18n.js`, manages language switching (`en`, `fr`, `ja`, `pt`), enforces dark theme only (`data-theme="dark"`, `.dark`), exports `App.page`. | Yes |
-| `assets/ai-providers.js` | Site-level extensions to the assistant settings panel (`PacketwraithProvider`, `ModelPicker`, `ModelSwitch`, `SettingsLayout.arrange` & `decorateOidc`, `ConnectedLabel`, `FreeModelFallback`). | Yes |
-| `assets/llm-connect.js` | `ProviderConnect`: mounts the vendored `connect-llm-provider` panel (Otari US/EU, OpenRouter, Packetwraith wallet) in place of the runtime's Connect buttons, and finishes returning sign-ins before boot. | Yes |
-| `assets/vendor/connect-llm-provider@<version>/` | Unchanged copy of the `connect-llm-provider` npm package (Apache 2.0). | **Do not edit**; the weekly `Update JavaScript dependencies` workflow replaces it (README) |
+| `assets/ai-providers.js` | `PacketwraithProvider` (gateway constants and `wallet()`, the page-side-agent wallet option) and `FreeModelFallback`. | Yes |
+| `assets/vendor/page-side-agent@<version>/`, `assets/vendor/connect-llm-provider@<version>/` | Unchanged copies of the npm packages (Apache 2.0). page-side-agent carries its own runtime (`src/runtime/`) and imports `connect-llm-provider` by name, which the import map resolves. | **Do not edit**; the `Update JavaScript dependencies` workflow replaces them (README) |
 | `assets/key-vault.js` | `EncryptedKeyVault`: Web Crypto AES-256-GCM + IndexedDB non-extractable key wrapper for BYOK/OIDC storage keys. | Yes |
 | `assets/style.css` | Base layout, dark-only CSS custom properties, typography, section grids, and `@media print` résumé styles. | Yes |
-| `assets/redesign.css` | Loaded after `assets/style.css`. Owns the full-bleed hero layering, `#work` top fade & `.live` pill badges, mobile `.brand` overrides, and all dark-mode `#assistant` / `#agent-app` concierge styling. | Yes |
+| `assets/redesign.css` | Loaded after `assets/style.css`. Owns the full-bleed hero layering, `#work` top fade & `.live` pill badges, mobile `.brand` overrides, the `#assistant` section, and the panel's dark palette (`--psa-*` on `.psa-panel`, `.psa-review`). | Yes |
 | `assets/data.js`, `assets/i18n.js` | Structured portfolio content and UI translations (`en`, `ja`, `fr`, `pt`). | Yes |
 | `site-actions.js`, `action-definitions.js`, `portfolio.hocon`, `portfolio.network.json`, `agent-manifest.json` | Agent-callable read-only & `draft_email` action definitions and network manifest. | As needed |
-| `runtime/` | Upstream copy of `agentic-web` runtime (UI, engine, BYOK storage, OIDC connect helpers, sandbox worker). | **Do not edit** |
-| `tests/` | Node test runner suites (`agentified.test.mjs`, `ai-providers.test.mjs`, `llm-connect.test.mjs`, `version.test.mjs`). | Keep passing |
+| `runtime/` | Upstream copy of `agentic-web` runtime. Used by the action bridge (`bridge/`) and the network tests, not by the page's assistant. | **Do not edit** |
+| `tests/` | Node test runner suites (`agentified.test.mjs`, `ai-providers.test.mjs`, `vendor.test.mjs`, `version.test.mjs`, `sync-portfolio.test.mjs`). | Keep passing |
 | `design/` | Untracked HTML design reference prototypes (`globe/`, `hero/`, `chat/`, `chat-connection/`). | Reference only |
 
-> **Critical boundary:** Never edit files inside `runtime/`. Upstream pulls overwrite it. All customizations to the assistant's UI, providers, and credential storage live in `site.js`, `assets/ai-providers.js`, `assets/llm-connect.js`, `assets/key-vault.js`, and `assets/redesign.css`.
+> **Critical boundary:** Never edit files inside `runtime/` or `assets/vendor/`. Updates overwrite them. All customizations to the assistant live in `site.js`, `assets/ai-providers.js`, `assets/key-vault.js`, and `assets/redesign.css`.
 
 ## Dark-Only Styling & Hero Layering
 
@@ -48,38 +47,29 @@ This is a static, zero-build portfolio site (`index.html` + plain ES modules + C
 - Supports hover/click ocean ripples, land tectonic pulses, gentle spring parallax, and long-press (`220ms`) drag rotation with inertia. Respects `prefers-reduced-motion: reduce`.
 - Always renders in dark palette (`isDarkTheme()` returns `true`).
 
-## Assistant Mount Pipeline (`#assistant`)
+## Assistant (`#assistant`, page-side-agent)
 
-The runtime (`runtime/ui.js`) injects its own `<style>` tag and mounts inside the 4 declared slots in `index.html`:
+The section holds the intro, three `.prompt-starter` questions, an **Open the assistant** button (`#ask-open`), the `#assistant-status` line, and the element:
 
 ```html
-<div id="agent-app" class="agent-panel">
-  <div data-ns-slot="header"></div>
-  <div data-ns-slot="agents"></div>
-  <div data-ns-slot="settings"></div>
-  <div data-ns-slot="chat"></div>
-</div>
+<page-side-agent id="concierge" name="Alexandre's Concierge" agent-base="./" opener="#ask-open" theme="dark" no-visitor-partners …></page-side-agent>
 ```
+
+The element shows nothing where it stands. Its panel is fixed to the right of the window (`.psa-panel`), and on phones it is a bottom sheet.
 
 Boot sequence in `site.js` (`AssistantMount.start()`):
 
-1. `await EncryptedKeyVault.install(window)` — loads/creates the IndexedDB AES-256-GCM key, decrypts existing blobs into private memory maps, migrates/deletes legacy plaintext keys & loopback cookie, and wraps `Storage.prototype` (`getItem`/`setItem`/`removeItem`) for the 3 BYOK keys only.
-2. `await ProviderConnect.finish()` — finishes a connect-llm-provider sign-in the page is coming back from (swaps the one-time code for a key, saves it in `nsweb-byok-profiles-v1` and this tab's setup through the vault). In the small sign-in window it hands the reply to the opening tab and closes, and the assistant doesn't boot there.
-3. `PacketwraithProvider.register(API_KEY_PROVIDERS)`, `FreeModelFallback.install(window)`.
-4. `await boot("#agent-app", { originUrl, sandboxWorkerUrl })` — mounts the runtime UI and engine.
-5. `await EncryptedKeyVault.flush()` — waits for any queued migration writes.
-6. `await ProviderConnect.mount(mount, …)` — puts the package's `<connect-llm-provider id="pw-llm-provider" theme="dark" hide-saved no-auto-finish>` panel before `.ns-start-actions` and hides the runtime's Connect buttons (`#ns-connect-otari`, `#ns-connect-otari-eu`, `#ns-connect-openrouter`) and `.pw-oidc-intro` (also in `assets/redesign.css`, which themes the panel with the site's `--llm-*` colours and fonts). Each provider tile has its own Connect button, with Otari's US/EU choice on its tile. `llm-apply` (a new key or model), `llm-disconnect` and `llm-remove` flush the vault and reload the page.
-7. `EncryptedKeyVault.guardApply(mount, byok, models)` — capture-phase click listener on `#ns-apply` so async encryption completes before `location.reload()`.
-8. `ModelPicker.mount(...)` and `SettingsLayout.arrange(mount)` — hides saved-setup list and places model picker under `#ns-in-use`.
-9. `ConnectedLabel.mark(...)` — updates button text (`Connected with …` / `Connect with …`).
-10. `AssistantMount.bindPromptStarters()` — wires `.prompt-starter` buttons to fill `#ns-input` (and auto-send only when connected).
-11. `SettingsLayout.decorateOidc(mount, { connected, provider, onDisconnect })` (called **after** `greet()` so the welcome bubble isn't overwritten):
-    - Rebuilds `.ns-header`: hides `.ns-title`/`.ns-breadcrumb`, prepends `.pw-header-id` (compass avatar + `"Alexandre's Concierge"` + `.pw-inspect-btn` that clicks `.ns-anode`), and groups `.ns-llmbadge` (`"Not connected"` / `"Connected · <provider>"`), `#pw-disconnect` (calls `EncryptedKeyVault.clear(window)` + `location.reload()`), moved `#ns-newchat` (`"New"`), and `#ns-devtoggle` (`"Dev"`) in `.pw-header-controls`.
-    - Hides `[data-ns-slot="agents"]` unless `#agent-app[data-dev="true"]` is active, and hides `.ns-settings > summary`, `#ns-in-use`, `.ns-key-help`, `.ns-settings-advanced`, `.ns-action-status`, `#ns-apply`, and `#ns-key`'s label (mirrored in `assets/redesign.css`).
-    - Adds `.pw-oidc-intro` and card styling to the runtime's Connect buttons; both are hidden now that the connect-llm-provider panel (step 6) replaces them. The settings slot still hides once connected unless the model picker shows.
-    - Wraps the first `.ns-msg.bot` welcome bubble with `.pw-welcome-row` / `.pw-bot-avatar` (two-line greeting) and wraps `.ns-inputbar` inside `.pw-composer-wrap` with a leading chat icon and `Send ↑` button.
-    - Scrubs any `"· key ending …XXXX"` fragment from `#ns-in-use` via immediate pass + `MutationObserver`.
-12. Note on width specificity: `assets/style.css` sets `#assistant .wrap { max-width: 920px; }`, so `assets/redesign.css` explicitly overrides `#assistant .wrap.assistant-grid { max-width: 1200px; }` so the 3-column provider cards, header bar, and composer placeholder never wrap or truncate.
+1. `await EncryptedKeyVault.install(window)` — loads/creates the IndexedDB AES-256-GCM key, decrypts existing blobs into private memory maps, migrates/deletes legacy plaintext keys & loopback cookie, and wraps `Storage.prototype` (`getItem`/`setItem`/`removeItem`) for the 3 BYOK keys only. The package's runtime and connect-llm-provider read and write the same `nsweb-byok-*` keys, so this happens before the element is defined.
+2. `FreeModelFallback.install(window)` — wraps fetch for free OpenRouter models.
+3. `loadStyles()` — adds `page-side-agent/panel.css` (resolved through the import map) before the site's stylesheets, so `assets/redesign.css`'s `--psa-*` colours win.
+4. `definePageSideAgent()` from `page-side-agent/element`, then `configure(element)` sets `greeting`, `starters`, `dialogs` (`draft_email`), `reviewDetails` (from `App.page.checkEmail`) and `wallet` (`PacketwraithProvider.wallet()`).
+5. `bindPromptStarters(element)` — each `.prompt-starter` calls `element.open(prompt)`, which fills the chat box, and sends it when the visitor already has an AI chosen.
+
+The runtime boots on the first open (or at once on a page that is the end of a provider sign-in). It loads `agent-manifest.json` and `site-actions.js` from `agent-base`, registers the five site actions, and shows connect-llm-provider in its settings sheet with Otari, OpenRouter, Packetwraith Pay, and pasted Anthropic or OpenAI keys. A chosen setup applies at once, with no reload. `psa-ready` updates `#assistant-status`.
+
+### Vendored packages and the import map
+
+`.github/js-dependencies.json` is the one place the versions are written. `scripts/stamp-cache.py` reads it and each vendored `package.json` `"exports"`, and writes import map entries such as `"page-side-agent/element"` and `"connect-llm-provider"` next to the hashed `./assets/...` entries. `.github/scripts/update-js-deps.sh` (weekly workflow, manual run with optional `name@version`, or locally) copies a release in and re-stamps. `tests/vendor.test.mjs` checks the copies, the version ranges between them, the import map, and that no other file names a version.
 
 ### Encrypted Key Vault (`assets/key-vault.js`)
 
@@ -91,9 +81,9 @@ Boot sequence in `site.js` (`AssistantMount.start()`):
 
 The AES-256-GCM `CryptoKey` is generated with `extractable: false` and stored in IndexedDB (`db: "ak-key-vault"`, `store: "keys"`, `key: "byok-aes-gcm"`). Plaintext values live only in private in-memory `Map`s for synchronous reads required by `runtime/byok.js`.
 
-## CSS Specificity Notes (`#agent-app`)
+## Panel styling (`--psa-*`)
 
-`runtime/ui.js` injects a `<style>` tag at runtime containing hardcoded `#fff` backgrounds and light-theme defaults. Overrides in `assets/redesign.css` intentionally scope with `#agent-app ...` (ID specificity) and dark `--ns-*` custom properties (`--ns-bg`, `--ns-fg`, `--ns-panelbg`, `--ns-msgbg`, `--ns-border`, `--ns-muted`, `--ns-primary`, `--ns-accent`). When styling new runtime elements, always scope under `#agent-app` and verify in a real browser.
+The package's `panel.css` maps its runtime's `--ns-*` variables to `--psa-*` ones. Style the panel only through the `--psa-*` variables on `.psa-panel` and `.psa-review` in `assets/redesign.css`, not with `#agent-app` selectors: the panel has its own `#agent-app` inside it, and site rules on that id would change its layout.
 
 ## Internationalization (`assets/i18n.js`, `assets/app.js`)
 
@@ -105,6 +95,7 @@ The AES-256-GCM `CryptoKey` is generated with `extractable: false` and stored in
 
 - Local CSS and JS assets in `index.html` are stamped with 8-character SHA-256 content hashes (`?v=<hash>`) via `python3 scripts/stamp-cache.py [target_dir]`.
 - ES modules use transitive hashing (e.g., `site.js` hashes `site.js` plus `app.js`, `ai-providers.js`, and `key-vault.js`; `app.js` hashes `app.js` plus `portfolio.js`).
+- The vendored packages need no hash: their folder names carry the version.
 - A `<script type="importmap">` in `index.html` maps `./assets/app.js`, `./assets/portfolio.js`, `./assets/ai-providers.js`, and `./assets/key-vault.js` to their `?v=<hash>` URLs so source files keep clean relative specifiers for `node --test` while browsers load a single shared module instance (preserving `App.page`).
 - `_headers` sets `Cache-Control: no-cache` on `/` and `/index.html` so Cloudflare Pages always revalidates `index.html` and discovers new asset hashes immediately.
 - Both `.github/workflows/cloudflare-pages.yml` and `.github/workflows/deploy-gh.yaml` run `python3 scripts/stamp-cache.py dist` during deployment. After local edits, run `python3 scripts/stamp-cache.py .` to refresh `index.html`.
@@ -129,4 +120,3 @@ The AES-256-GCM `CryptoKey` is generated with `extractable: false` and stored in
   ```bash
   node --test tests/*.test.mjs
   ```
-- Keep `SettingsLayout.arrange(root)` and `ConnectedLabel.mark(root, engine, providerName)` signatures and `textContent` contracts intact — `tests/ai-providers.test.mjs` asserts on them directly.

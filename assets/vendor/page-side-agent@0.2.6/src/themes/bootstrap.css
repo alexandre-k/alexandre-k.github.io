@@ -1,0 +1,26 @@
+/* page-side-agent with Bootstrap 5.3: the panel takes Bootstrap's CSS variables, so it
+   follows the page's colour mode (data-bs-theme) and a customised $primary. Load it
+   after panel.css. */
+.psa-panel, .psa-review {
+  --psa-bg: var(--bs-body-bg, #fff);
+  --psa-s1: var(--bs-body-bg, #fff);
+  --psa-s2: var(--bs-tertiary-bg, #f8f9fa);
+  --psa-s3: var(--bs-secondary-bg, #e9ecef);
+  --psa-ink: var(--bs-emphasis-color, #000);
+  --psa-mute: var(--bs-secondary-color, rgba(33, 37, 41, .75));
+  --psa-outline: var(--bs-border-color, #dee2e6);
+  --psa-line: var(--bs-border-color-translucent, rgba(0, 0, 0, .175));
+  --psa-accent: var(--bs-primary, #0d6efd);
+  --psa-on-accent: #fff;
+  --psa-ok: var(--bs-success, #198754);
+  --psa-busy: var(--bs-info, #0dcaf0);
+  --psa-warn: var(--bs-warning, #ffc107);
+  --psa-bad: var(--bs-danger, #dc3545);
+  --psa-font: var(--bs-body-font-family, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  --psa-font-display: var(--bs-body-font-family, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  --psa-font-mono: var(--bs-font-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  --psa-radius: var(--bs-border-radius-lg, .5rem);
+  --psa-pill: var(--bs-border-radius-pill, 50rem);
+}
+[data-bs-theme="dark"] .psa-panel, [data-bs-theme="dark"] .psa-review { color-scheme: dark; }
+[data-bs-theme="light"] .psa-panel, [data-bs-theme="light"] .psa-review { color-scheme: light; }

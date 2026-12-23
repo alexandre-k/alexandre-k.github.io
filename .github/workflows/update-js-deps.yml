@@ -1,12 +1,21 @@
 name: Update JavaScript dependencies
 
 # Once a week, check npm for new releases of the JavaScript packages the site copies into
-# assets/vendor/ (listed in .github/js-dependencies.json), copy them in, run the tests, and
-# open a pull request when anything changed. Nothing merges or deploys by itself.
+# assets/vendor/ (listed in .github/js-dependencies.json): page-side-agent, the assistant,
+# and connect-llm-provider, its AI sign-in. Copy them in, run the tests, and open a pull
+# request when anything changed. Nothing merges or deploys by itself.
+#
+# To pick up a release at once, run it from the Actions tab ("Run workflow"). Leave
+# "versions" empty for the newest of each, or name one, like page-side-agent@0.2.7.
 on:
   schedule:
     - cron: "30 0 * * 1"  # Mondays 00:30 UTC (09:30 in Tokyo)
   workflow_dispatch:
+    inputs:
+      versions:
+        description: "Versions to use, like page-side-agent@0.2.7 (space-separated). Empty: the newest of each."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -31,7 +40,10 @@ jobs:
           node-version: 22
 
       - name: Copy new releases in and test
-        run: .github/scripts/update-js-deps.sh
+        env:
+          VERSIONS: ${{ inputs.versions }}
+        # VERSIONS is split into words on purpose: one name@version each.
+        run: .github/scripts/update-js-deps.sh $VERSIONS
 
       - name: Open or update the pull request
         env:
@@ -46,7 +58,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add -A assets/vendor/ .github/js-dependencies.json index.html site.js assets/ tests/ README.md ARCHITECTURE.md
+          git add -A assets/vendor/ .github/js-dependencies.json index.html site.js assets/ tests/ README.md ARCHITECTURE.md _headers
           git commit -m "Update JavaScript dependencies: $versions"
           git push --force origin "$BRANCH"
           title="Update JavaScript dependencies: $versions"

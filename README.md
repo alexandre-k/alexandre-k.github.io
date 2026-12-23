@@ -15,7 +15,7 @@ The site uses the "Skytower" theme: clean, bright and futuristic, with white gla
 | Repositories | Every original public repository, newest eight first with "Show all", filterable by line and searchable |
 | About | Portrait, background and toolbox |
 | Beyond the keyboard | FPV drones, OpenStreetMap mapping, ham radio, mathematics and running |
-| Ask | An assistant that answers from the site's data and can open a message to Alexandre in the visitor's email app |
+| Ask | An assistant in a panel that slides in on the right ([page-side-agent](https://www.npmjs.com/package/page-side-agent)). It answers from the site's data, shows matching projects on the page and can open a message to Alexandre in the visitor's email app |
 | Contact | Email, LinkedIn, GitHub, Devpost and OpenStreetMap |
 
 It also includes:
@@ -40,16 +40,16 @@ It also includes:
 | `assets/favicon.svg` | Site icon |
 | `resume/` | LaTeX resume sources (AltaCV), in English and Japanese |
 | `llms.txt` | A summary of the site for AI tools, with links to its agent files |
-| `site.js` | Boots the assistant in the "Ask" section and shows the confirmation dialog before an email draft opens |
-| `assets/ai-providers.js` | This site's additions to **⚙ AI model settings**, kept out of the copied `runtime/`: the Packetwraith gateway, the model picker and the panel layout |
-| `assets/llm-connect.js` | Shows the [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider) panel, where visitors connect Otari, OpenRouter or the Packetwraith wallet, in place of the runtime's Connect buttons |
-| `assets/vendor/connect-llm-provider@<version>/` | The connect-llm-provider package, copied unchanged from npm (Apache 2.0). Kept up to date by the weekly workflow in "JavaScript dependency updates" |
+| `site.js` | Sets up the `<page-side-agent>` panel of the "Ask" section: the confirmation dialog's words and details before an email draft opens, the one-tap questions and the Packetwraith wallet |
+| `assets/ai-providers.js` | This site's additions to the assistant's AI choice: the Packetwraith wallet and gateway, and the free-model fallback |
+| `assets/key-vault.js` | Keeps the visitor's saved key encrypted in the browser |
+| `assets/vendor/page-side-agent@<version>/`, `assets/vendor/connect-llm-provider@<version>/` | The assistant ([page-side-agent](https://www.npmjs.com/package/page-side-agent)) and its AI sign-in ([connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider)), copied unchanged from npm (Apache 2.0). Kept up to date by the weekly workflow in "JavaScript dependency updates" |
 | `site-actions.js`, `action-definitions.js` | The assistant's actions on the page, each wrapping an `App.page` operation |
 | `portfolio.hocon` | Source of the agent network. Not deployed |
 | `portfolio.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/action-bridge.html`, `bridge/agent-manifest.json` | Generated from `portfolio.hocon` and the manifest. Don't edit them by hand |
 | `agent-manifest.json`, `links.json` | The network's public manifest and partner links (none yet) |
 | `bridge/bridge-actions.js` | The reads other agent sites may call |
-| `runtime/` | The browser runtime, copied unchanged from [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) `skills/agentify-website/runtime` (Apache 2.0) |
+| `runtime/` | The browser runtime, copied unchanged from [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) `skills/agentify-website/runtime` (Apache 2.0). The action bridge and the tests use it; the assistant uses page-side-agent's own copy |
 | `tests/` | Node tests for the network, the actions and the dialog. Not deployed |
 | `.github/workflows/update-agent-runtime.yml`, `.github/scripts/update-agent-runtime.sh`, `.github/agent-runtime-version` | The weekly runtime update check (see "Runtime updates") |
 | `.github/workflows/update-js-deps.yml`, `.github/scripts/update-js-deps.sh`, `.github/js-dependencies.json` | The weekly JavaScript package update check (see "JavaScript dependency updates") |
@@ -85,16 +85,19 @@ The workflow also runs every Monday at 01:00 UTC and from the Actions tab. To ru
 
 ## The assistant and agent network
 
-The site follows the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) MVP spec. The "Ask" section runs an agent network in the visitor's browser, with the AI provider, model and key the visitor chooses in **⚙ AI model settings**. The site pays for no model calls and keeps no keys. The assistant sends the visitor's messages, and the page data it reads, to that provider.
+The site follows the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) MVP spec. The "Ask" section's **Open the assistant** button, and each "Try asking" question, open [page-side-agent](https://www.npmjs.com/package/page-side-agent)'s panel on the right of the page. It runs the agent network in the visitor's browser, with the AI the visitor chooses in its settings through [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider): Otari, OpenRouter, the Packetwraith wallet, or a pasted Anthropic or OpenAI key. The site pays for no model calls and keeps no keys. The assistant sends the visitor's messages, and the page data it reads, to that provider.
 
-`assets/ai-providers.js` adds these to the panel without editing `runtime/`, which the weekly runtime update replaces:
+The panel is one element in `index.html`:
 
-- **Packetwraith:** Alexandre's own gateway at `https://llm.packetwraith.site/v1`. **Connect with Packetwraith** opens the wallet at `pay.packetwraith.site`, where the visitor approves a key for this site (the `portfolio` app in homelab-gitops' `apps/billing/configmap.yaml`). A pasted key that starts with `bk_` works too. New setups use `openrouter/free`.
-- **Model picker:** lists every model the gateway offers the visitor's key, and every free OpenRouter model (from OpenRouter's public list, so no key is needed). Picking one fills in the Model field.
-- **Model switch:** picking a model from the list uses it from the next message, with no Save and start and no reload, when the key and provider are the ones already in use. The "In use" line and the saved setup follow. With a new key or provider, picking a model presses Save and start.
-- **Simpler panel:** the model picker sits right under the "In use" line, and the "Saved setup" list is hidden. The panel still saves the one setup a visitor uses The Connect button of the provider in use reads "✓ Connected with …" and still works, to get a new key.
+```html
+<page-side-agent id="concierge" name="Alexandre's Concierge" agent-base="./" opener="#ask-open" theme="dark" no-visitor-partners …></page-side-agent>
+```
+
+`site.js` gives it what an attribute cannot hold (the email dialog's words and details, the one-tap questions, the wallet), and `assets/redesign.css` gives it the site's colours through the package's `--psa-*` variables. `no-visitor-partners` keeps visitors from adding other sites as partners, as the manifest's closed peer policy says. The site also adds:
+
+- **Packetwraith:** Alexandre's own gateway at `https://llm.packetwraith.site/v1`. Its sign-in opens the wallet at `pay.packetwraith.site`, where the visitor approves a key for this site (the `portfolio` app in homelab-gitops' `apps/billing/configmap.yaml`). New setups use `openrouter/free`.
 - **Free-model fallback:** free OpenRouter models are often busy and answer HTTP 429. For a chat request to OpenRouter with a free model, the site adds `openrouter/free` as a fallback in the request's `models` list, so OpenRouter answers with another free model that supports tool calls. Paid models and other providers are sent unchanged.
-- **Otari sign-in:** Otari's reply now names `https://api.otari.ai` as its sender, and the copied runtime expects `https://otari.ai`. The site accepts both before the runtime checks it. Remove this once agentic-web accepts the new address.
+- **Encrypted key:** `assets/key-vault.js` keeps the saved key encrypted with a browser-held key that can't be exported.
 
 | Agent | What it does | Site actions |
 |---|---|---|
@@ -118,15 +121,23 @@ The workflow needs **Settings → Actions → General → Allow GitHub Actions t
 
 ### JavaScript dependency updates
 
-The site has no build step, so the npm packages it uses are copied unchanged into `assets/vendor/<name>@<version>/`, and the version in the folder name keeps browsers from using an old copy. `.github/js-dependencies.json` lists each package and the version the site uses. Today that is only [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider), which runs the "Choose your AI" panel where visitors connect an AI provider.
+The site has no build step, so the npm packages it uses are copied unchanged into `assets/vendor/<name>@<version>/`, and the version in the folder name keeps browsers from using an old copy. `.github/js-dependencies.json` lists each package and the version the site uses: [page-side-agent](https://www.npmjs.com/package/page-side-agent), the assistant, and [connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider), its AI sign-in.
 
-Every Monday, the `Update JavaScript dependencies` workflow (`.github/workflows/update-js-deps.yml`) checks npm for newer releases. For each one, `.github/scripts/update-js-deps.sh` copies the new release in (checked against the registry's integrity hash), removes the old copy, points the imports at the new folder, re-stamps `index.html` and runs the tests. When anything changed, it opens or updates a pull request from the `js-dependencies-update` branch that lists the new versions and says whether the tests passed. Nothing merges by itself, and nothing goes live until you merge it. You can also run it by hand from the Actions tab, or run the script locally.
+That file is the only place a version is written. `scripts/stamp-cache.py` turns it into the import map in `index.html` (for example `"page-side-agent/element"` → `./assets/vendor/page-side-agent@<version>/src/element.js`), and the site's code imports the packages by name. A test (`tests/vendor.test.mjs`) fails if any other file names a version.
+
+To use a new release:
+
+- **Wait:** every Monday, the `Update JavaScript dependencies` workflow (`.github/workflows/update-js-deps.yml`) checks npm.
+- **Now:** in the Actions tab, open `Update JavaScript dependencies` and select **Run workflow**. Leave **versions** empty for the newest of each, or name one, like `page-side-agent@0.2.7`.
+- **Locally:** run `.github/scripts/update-js-deps.sh`, or `.github/scripts/update-js-deps.sh page-side-agent@0.2.7`.
+
+Each way, `.github/scripts/update-js-deps.sh` picks the newest release that the other listed packages accept (page-side-agent asks for a range of connect-llm-provider), copies it in (checked against the registry's integrity hash), removes the old copy, updates `.github/js-dependencies.json`, re-stamps `index.html` and runs the tests. A release npm lists but can't serve yet, as for a few minutes after publishing, is skipped until the next run. The workflow then opens or updates a pull request from the `js-dependencies-update` branch that lists the new versions and says whether the tests passed. Nothing merges by itself, and nothing goes live until you merge it.
 
 Like the runtime update, it needs **Allow GitHub Actions to create and approve pull requests** turned on.
 
-To add a package, copy its release into `assets/vendor/<name>@<version>/` once, import it from there, and add it to `.github/js-dependencies.json`.
+To add a package, add it to `.github/js-dependencies.json` and run the script.
 
-To try the assistant, serve the site with `node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080` (it sends the CORS headers that `_headers` sets on Cloudflare), open http://127.0.0.1:8080/#assistant and add a key in **⚙ AI model settings**. On `127.0.0.1` the runtime also keeps the key in a cookie that any local site can read, so use a key with a low spending limit. Afterwards, select **Delete setup** under **Advanced settings (optional)** and close the tab.
+To try the assistant, serve the site with `node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080` (it sends the CORS headers that `_headers` sets on Cloudflare), open http://127.0.0.1:8080/#assistant, select **Open the assistant** and choose an AI in its settings. On `127.0.0.1` the runtime also keeps the key in a cookie that any local site can read, so use a key with a low spending limit. Afterwards, remove the setup in the assistant's settings and close the tab.
 
 ## Preview locally
 

@@ -1,0 +1,27 @@
+/* page-side-agent with Tailwind CSS v4: the panel takes the page's theme variables.
+   Load it after panel.css. Name your accent --color-primary in @theme to use your own;
+   without it the panel uses indigo. Tailwind writes only the theme variables a page
+   uses, so each one has the default Tailwind value as a fallback. Dark follows the
+   visitor's setting, or the `dark` class on <html> (Tailwind's class strategy). */
+.psa-panel, .psa-review {
+  --psa-bg: light-dark(var(--color-white, #fff), var(--color-zinc-950, #09090b));
+  --psa-s1: light-dark(var(--color-white, #fff), var(--color-zinc-900, #18181b));
+  --psa-s2: light-dark(var(--color-zinc-50, #fafafa), var(--color-zinc-900, #18181b));
+  --psa-s3: light-dark(var(--color-zinc-100, #f4f4f5), var(--color-zinc-800, #27272a));
+  --psa-ink: light-dark(var(--color-zinc-900, #18181b), var(--color-zinc-50, #fafafa));
+  --psa-mute: light-dark(var(--color-zinc-600, #52525b), var(--color-zinc-400, #a1a1aa));
+  --psa-outline: light-dark(var(--color-zinc-300, #d4d4d8), var(--color-zinc-600, #52525b));
+  --psa-line: light-dark(var(--color-zinc-200, #e4e4e7), var(--color-zinc-800, #27272a));
+  --psa-accent: var(--color-primary, var(--color-indigo-600, #4f46e5));
+  --psa-on-accent: var(--color-white, #fff);
+  --psa-ok: var(--color-emerald-500, #10b981);
+  --psa-busy: var(--color-sky-500, #0ea5e9);
+  --psa-warn: var(--color-amber-500, #f59e0b);
+  --psa-bad: light-dark(var(--color-red-600, #dc2626), var(--color-red-400, #f87171));
+  --psa-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --psa-font-display: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  --psa-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --psa-radius: var(--radius-xl, 0.75rem);
+}
+html.dark .psa-panel, html.dark .psa-review { color-scheme: dark; }
+html.light .psa-panel, html.light .psa-review { color-scheme: light; }

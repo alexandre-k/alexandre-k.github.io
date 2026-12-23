@@ -1,0 +1,29 @@
+/* page-side-agent with Pico CSS v2: the panel takes Pico's CSS variables, so it follows
+   the page's theme (data-theme or the visitor's setting) and Pico's colour builds. Pico
+   styles bare <button> and <input> elements; panel.css already undoes what would reach
+   the chat. Load it after panel.css. */
+.psa-panel, .psa-review {
+  --psa-bg: var(--pico-background-color, #fff);
+  --psa-s1: var(--pico-background-color, #fff);
+  --psa-s2: var(--pico-card-background-color, #fbfcfc);
+  --psa-s3: var(--pico-card-sectioning-background-color, #f2f5f7);
+  --psa-ink: var(--pico-color, #373c44);
+  --psa-mute: var(--pico-muted-color, #646b79);
+  --psa-outline: var(--pico-form-element-border-color, #cfd5e2);
+  --psa-line: var(--pico-muted-border-color, #e7eaf0);
+  --psa-accent: var(--pico-primary-background, #0172ad);
+  --psa-on-accent: var(--pico-primary-inverse, #fff);
+  --psa-ok: var(--pico-ins-color, #1d6a54);
+  --psa-busy: var(--pico-primary, #0172ad);
+  --psa-warn: #b86a00;
+  --psa-bad: var(--pico-del-color, #b34d43);
+  --psa-font: var(--pico-font-family, system-ui, "Segoe UI", Roboto, sans-serif);
+  --psa-font-display: var(--pico-font-family, system-ui, "Segoe UI", Roboto, sans-serif);
+  --psa-font-mono: var(--pico-font-family-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --psa-radius: var(--pico-border-radius, .25rem);
+}
+[data-theme="dark"] .psa-panel, [data-theme="dark"] .psa-review { color-scheme: dark; }
+[data-theme="light"] .psa-panel, [data-theme="light"] .psa-review { color-scheme: light; }
+/* Pico gives bare buttons and inputs a width, padding and margin of their own. */
+.psa-panel button, .psa-review button { width: auto; }
+.psa-panel #agent-app input:not([type="checkbox"], [type="radio"]) { margin-bottom: 0; }

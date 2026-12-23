@@ -307,17 +307,6 @@ p{margin:0 0 1em}
 .assistant-note{color:var(--mute);max-width:62ch;font-size:15px}
 #assistant-status{font-size:15px;font-weight:600}
 
-/* The runtime reads these variables for its chat, settings and agent panels.
-   The chat background below also uses --ns-bg. White text sits on --ns-primary (the
-   visitor's messages, Send, and the chat form and settings buttons) and on --ns-accent
-   (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
-   --ns-accent also underlines the chat header. */
-#agent-app {
-  --ns-font: var(--sans);
-  --ns-bg: var(--card);
-  --ns-fg: var(--ink);
-}
-
 /* ============================================================
    Precision Engineer redesign refinements
    - Stronger hierarchy and slightly denser vertical rhythm
@@ -444,15 +433,8 @@ p{margin:0 0 1em}
   color: var(--mute);
   font-weight: 500;
 }
-#agent-app {
-  border-radius: 20px;
-  border: 1px solid var(--rule);
-  background: var(--card);
-  overflow: hidden;
-  box-shadow: 0 1px 2px #00000008, 0 20px 50px -30px #00000040;
-}
 
-/* Dark mode refinements for languages + agent */
+/* Dark mode refinements for languages */
 :root.dark .langs {
   background: color-mix(in srgb, var(--card) 50%, transparent);
   border-color: var(--rule);
@@ -461,12 +443,6 @@ p{margin:0 0 1em}
   background: var(--ink);
   color: var(--bg);
 }
-:root.dark #agent-app {
-  background: color-mix(in srgb, var(--card) 92%, #000);
-  border-color: color-mix(in srgb, var(--rule) 80%, transparent);
-  box-shadow: 0 0 0 1px #ffffff06, 0 24px 60px -28px #000000aa;
-}
-
 /* Map caption */
 .map figcaption {
   font-size: 13.5px;
