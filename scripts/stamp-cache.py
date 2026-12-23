@@ -38,6 +38,7 @@ MODULE_DEPS = {
     "assets/app.js": ["assets/portfolio.js"],
     "assets/ai-providers.js": [],
     "assets/key-vault.js": [],
+    "assets/live-sources.js": [],
     "assets/version.js": [],
     "site.js": ["assets/app.js", "assets/ai-providers.js", "assets/key-vault.js"],
 }
@@ -47,6 +48,7 @@ IMPORTMAP_ENTRIES = [
     "assets/portfolio.js",
     "assets/ai-providers.js",
     "assets/key-vault.js",
+    "assets/live-sources.js",
 ]
 
 

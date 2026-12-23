@@ -43,6 +43,8 @@ It also includes:
 | `site.js` | Sets up the `<page-side-agent>` panel of the "Ask" section: the confirmation dialog's words and details before an email draft opens, the one-tap questions and the Packetwraith wallet |
 | `assets/ai-providers.js` | This site's additions to the assistant's AI choice: the Packetwraith wallet and gateway, and the free-model fallback |
 | `assets/key-vault.js` | Keeps the visitor's saved key encrypted in the browser |
+| `assets/live-sources.js` | The assistant's live reads: his GitHub activity, and a live project's page through Jina Reader |
+| `functions/`, `relay-lib/relay.js` | The relays to DeepWiki, GitMCP, Cloudflare's docs server and Jina Reader, as Cloudflare Pages Functions |
 | `assets/vendor/page-side-agent@<version>/`, `assets/vendor/connect-llm-provider@<version>/` | The assistant ([page-side-agent](https://www.npmjs.com/package/page-side-agent)) and its AI sign-in ([connect-llm-provider](https://www.npmjs.com/package/connect-llm-provider)), copied unchanged from npm (Apache 2.0). Kept up to date by the weekly workflow in "JavaScript dependency updates" |
 | `site-actions.js`, `action-definitions.js` | The assistant's actions on the page, each wrapping an `App.page` operation |
 | `portfolio.hocon` | Source of the agent network. Not deployed |
@@ -98,10 +100,13 @@ The panel is one element in `index.html`:
 - **Packetwraith:** Alexandre's own gateway at `https://llm.packetwraith.site/v1`. Its sign-in opens the wallet at `pay.packetwraith.site`, where the visitor approves a key for this site (the `portfolio` app in homelab-gitops' `apps/billing/configmap.yaml`). New setups use `openrouter/free`.
 - **Free-model fallback:** free OpenRouter models are often busy and answer HTTP 429. For a chat request to OpenRouter with a free model, the site adds `openrouter/free` as a fallback in the request's `models` list, so OpenRouter answers with another free model that supports tool calls. Paid models and other providers are sent unchanged.
 - **Encrypted key:** `assets/key-vault.js` keeps the saved key encrypted with a browser-held key that can't be exported.
+- **Live reads** (`assets/live-sources.js`): `get_github_activity` reads his public GitHub numbers and a repository's latest commits from GitHub's API (60 requests an hour per visitor, no key). `read_live_page` reads what one of the live projects shows now through [Jina Reader](https://jina.ai/reader) (20 requests a minute without a key), straight from the browser, or through the site's relay when the browser can't read Jina's answer.
+- **Partners** (`AssistantMount.PARTNERS` in `site.js`), each asked only after the visitor agrees on a card: Altera News (its own MCP server, which allows browsers), and [DeepWiki](https://deepwiki.com), [GitMCP](https://gitmcp.io) and Cloudflare's docs server, free with no sign-in. Those three may not let a browser on this site read their answers, so the panel reaches them through `/ext-mcp/<name>` on this site.
+- **Relays** (`functions/`, Cloudflare Pages Functions, deployed with the site by the Cloudflare workflow; shared checks in `relay-lib/relay.js`): `/ext-mcp/deepwiki`, `/ext-mcp/gitmcp` and `/ext-mcp/cloudflare-docs` pass MCP requests to those three servers only, and `/api/read-page` reads only pages on `packetwraith.site` through Jina Reader. Both answer only this site's own pages and pass on no cookies. GitHub Pages runs no functions, so on `alexandre-k.github.io` the panel offers only Altera News as a partner, and `read_live_page` works only where Jina answers the browser directly.
 
 | Agent | What it does | Site actions |
 |---|---|---|
-| `portfolio_guide` (front) | Answers about projects, experience, hackathons, skills and availability, and shows matching projects on the page | `get_profile`, `list_projects`, `get_project` (read), `show_projects` (sets the repository list's line and search) |
+| `portfolio_guide` (front) | Answers about projects, experience, hackathons, skills and availability, and shows matching projects on the page | `get_profile`, `list_projects`, `get_project`, `get_github_activity`, `read_live_page` (read), `show_projects` (sets the repository list's line and search) |
 | `contact_helper` | Opens a message to Alexandre in the visitor's own email app. The visitor confirms in a dialog first, and sends it from their email app: the site sends nothing | `draft_email` |
 
 The network URL is `https://me.packetwraith.site/portfolio`. Other agent sites can run the network in their visitor's browser. They get only the three reads in `bridge/bridge-actions.js`, shared with every site because they return only what the public page shows, without the email address. Their assistant points to this site's page for the rest.
