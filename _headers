@@ -18,6 +18,9 @@
   Access-Control-Allow-Origin: *
 /runtime/sandbox-worker.js
   Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
+# The assistant's own sandbox worker, in the page-side-agent copy (any version).
+/assets/vendor/*/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
 /
   Cache-Control: no-cache
 /index.html

@@ -1,0 +1,11 @@
+page-side-agent
+Copyright 2026 The page-side-agent authors
+
+The side panel and its mount come from Altera News (alexandre-k/altera-news).
+
+src/runtime/ is the browser runtime of cognizant-ai-lab/nsdeploy (Apache License 2.0),
+as edited by agentic-web and Altera News; runtime/README.md lists every change and
+runtime/LICENSE.txt is its license.
+
+examples/site/ follows the agentified-site layout of the agentic-web examples
+(Apache License 2.0).

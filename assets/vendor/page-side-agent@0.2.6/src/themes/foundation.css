@@ -1,0 +1,26 @@
+/* page-side-agent with Foundation for Sites 6. Foundation keeps its colours in Sass, not
+   in CSS variables, so this theme writes its default palette: change --psa-accent (and
+   the others) to your $primary-color and friends. Foundation has no dark mode, so the
+   panel stays light. Load it after panel.css. */
+.psa-panel, .psa-review {
+  color-scheme: light;
+  --psa-bg: #fefefe;
+  --psa-s1: #fefefe;
+  --psa-s2: #f7f7f7;
+  --psa-s3: #e6e6e6;
+  --psa-ink: #0a0a0a;
+  --psa-mute: #8a8a8a;
+  --psa-outline: #cacaca;
+  --psa-line: #e6e6e6;
+  --psa-accent: #1779ba;
+  --psa-on-accent: #fefefe;
+  --psa-ok: #3adb76;
+  --psa-busy: #1779ba;
+  --psa-warn: #ffae00;
+  --psa-bad: #cc4b37;
+  --psa-font: "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
+  --psa-font-display: "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif;
+  --psa-font-mono: Consolas, "Liberation Mono", Courier, monospace;
+  --psa-radius: 0;
+  --psa-pill: 0;
+}

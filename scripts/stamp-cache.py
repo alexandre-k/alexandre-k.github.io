@@ -9,6 +9,10 @@ Updates `<target_dir>/index.html` idempotently:
 - Adds/updates a `<script type="importmap">` so ES module imports inside `site.js`
   and `assets/app.js` resolve to the exact same hashed URLs (preserving singletons
   like `App.page` while keeping source files clean for Node tests).
+- Maps each npm package in `.github/js-dependencies.json` (copied unchanged into
+  `assets/vendor/<name>@<version>/`) by its bare name and its package.json "exports",
+  so `import "page-side-agent/define"` works with no build step and a new version
+  needs no change outside that file.
 """
 
 import hashlib
@@ -34,9 +38,8 @@ MODULE_DEPS = {
     "assets/app.js": ["assets/portfolio.js"],
     "assets/ai-providers.js": [],
     "assets/key-vault.js": [],
-    "assets/llm-connect.js": ["assets/ai-providers.js"],
     "assets/version.js": [],
-    "site.js": ["assets/app.js", "assets/ai-providers.js", "assets/key-vault.js", "assets/llm-connect.js"],
+    "site.js": ["assets/app.js", "assets/ai-providers.js", "assets/key-vault.js"],
 }
 
 IMPORTMAP_ENTRIES = [
@@ -44,8 +47,51 @@ IMPORTMAP_ENTRIES = [
     "assets/portfolio.js",
     "assets/ai-providers.js",
     "assets/key-vault.js",
-    "assets/llm-connect.js",
 ]
+
+
+VENDOR_MANIFEST = ".github/js-dependencies.json"
+
+
+def export_target(value):
+    """The file an "exports" entry points a browser at, or None."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        for key in ("browser", "import", "default"):
+            if isinstance(value.get(key), str):
+                return value[key]
+    return None
+
+
+def vendor_imports(root: Path) -> dict[str, str]:
+    """Import map entries for the vendored npm packages."""
+    manifest = root / VENDOR_MANIFEST
+    if not manifest.is_file():
+        return {}
+    imports: dict[str, str] = {}
+    for name, version in json.loads(manifest.read_text(encoding="utf-8")).items():
+        base = f"./assets/vendor/{name}@{version}/"
+        pkg_file = root / "assets" / "vendor" / f"{name}@{version}" / "package.json"
+        if not pkg_file.is_file():
+            raise SystemExit(f"{VENDOR_MANIFEST} lists {name} {version}, but {pkg_file} is missing. Run .github/scripts/update-js-deps.sh")
+        pkg = json.loads(pkg_file.read_text(encoding="utf-8"))
+        exports = pkg.get("exports")
+        if not isinstance(exports, dict) or not any(k.startswith(".") for k in exports):
+            exports = {".": pkg.get("module") or pkg.get("main") or "index.js"}
+        for key, value in exports.items():
+            target = export_target(value)
+            if not target:
+                continue
+            target = target[2:] if target.startswith("./") else target
+            spec = name + key[1:]
+            if "*" in key:
+                # "./src/*": "./src/*" becomes a folder prefix, the only pattern import maps know.
+                if key.endswith("/*") and target.endswith("/*"):
+                    imports[spec[:-1]] = base + target[:-1]
+                continue
+            imports[spec] = base + target
+    return imports
 
 
 def file_digest(path: Path, dep_hashes: list[str]) -> str:
@@ -79,12 +125,13 @@ def stamp_attr(html: str, tag_kind: str, attr: str, rel: str, digest: str) -> st
     return pattern.sub(rf"\g<1>{rel}?v={digest}\g<2>", html)
 
 
-def build_importmap(hashes: dict[str, str]) -> str:
+def build_importmap(hashes: dict[str, str], vendored: dict[str, str]) -> str:
     imports = {
         f"./{rel}": f"./{rel}?v={hashes[rel]}"
         for rel in IMPORTMAP_ENTRIES
         if rel in hashes
     }
+    imports.update(vendored)
     payload = json.dumps({"imports": imports}, indent=2)
     return f'<script type="importmap">\n{payload}\n</script>'
 
@@ -101,7 +148,7 @@ def stamp_html(root: Path) -> dict[str, str]:
         if rel in hashes:
             html = stamp_attr(html, "script", "src", rel, hashes[rel])
 
-    importmap_tag = build_importmap(hashes)
+    importmap_tag = build_importmap(hashes, vendor_imports(root))
     importmap_re = re.compile(
         r'<script type="importmap">[\s\S]*?</script>',
         re.MULTILINE,

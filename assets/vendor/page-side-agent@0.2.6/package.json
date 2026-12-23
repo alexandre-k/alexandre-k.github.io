@@ -1,0 +1,77 @@
+{
+  "name": "page-side-agent",
+  "version": "0.2.6",
+  "description": "An AI assistant in a panel beside your page: it reads the page, uses your site's own actions as tools (asking before anything irreversible) and runs on the visitor's own AI account or key. A custom element with React and Vue components, works in Angular and plain HTML, with themes for Tailwind CSS, Bootstrap, Bulma, Foundation and Pico. You choose its name and every word.",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./src/index.js" },
+    "./define": { "types": "./index.d.ts", "default": "./src/define.js" },
+    "./element": { "types": "./index.d.ts", "default": "./src/element.js" },
+    "./react": { "types": "./react.d.ts", "default": "./src/react.js" },
+    "./vue": { "types": "./vue.d.ts", "default": "./src/vue.js" },
+    "./provenance": { "default": "./src/provenance.js" },
+    "./runtime": { "default": "./src/runtime/index.js" },
+    "./panel.css": "./src/panel.css",
+    "./themes/*.css": "./src/themes/*.css",
+    "./src/*": "./src/*"
+  },
+  "files": [
+    "src",
+    "index.d.ts",
+    "react.d.ts",
+    "vue.d.ts",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "./src/define.js",
+    "*.css"
+  ],
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "connect-llm-provider": "^0.5.0"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "vue": { "optional": true }
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vue": "^3.5.0"
+  },
+  "keywords": [
+    "ai-assistant",
+    "side-panel",
+    "drawer",
+    "agentic-web",
+    "byok",
+    "bring-your-own-key",
+    "web-component",
+    "custom-element",
+    "react",
+    "vue",
+    "angular",
+    "tailwindcss",
+    "bootstrap",
+    "bulma",
+    "foundation",
+    "pico-css"
+  ],
+  "homepage": "https://github.com/alexandre-k/page-side-agent#readme",
+  "bugs": { "url": "https://github.com/alexandre-k/page-side-agent/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/alexandre-k/page-side-agent.git" },
+  "license": "Apache-2.0",
+  "publishConfig": { "access": "public" }
+}
