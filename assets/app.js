@@ -243,5 +243,21 @@ export class App {
   setLang(lang, false);
   if (metro && !matchMedia("(prefers-reduced-motion: reduce)").matches) metro.classList.add("draw");
 
-  App.page = { showProjects, setLang, applyTheme, draftEmail: () => ({}), t, tx, lang: () => lang };
+  // The assistant's actions (site-actions.js) call these. Reads come from portfolio.js, the
+  // same data the page shows. draftEmail opens the visitor's email app with the message
+  // filled in, after the visitor confirmed it; the site sends nothing.
+  const draftEmail = (args) => {
+    const check = Portfolio.checkEmail(args);
+    if (!check.ok) return check;
+    location.href = check.url;
+    return { ok: true, opened: "the visitor's email app", to: check.to, subject: check.subject };
+  };
+  App.page = {
+    showProjects, setLang, applyTheme, t, tx, lang: () => lang,
+    profile: () => Portfolio.profile(),
+    listProjects: (filters) => Portfolio.listProjects(filters),
+    getProject: (id) => Portfolio.getProject(id),
+    checkEmail: (args) => Portfolio.checkEmail(args),
+    draftEmail,
+  };
 }
