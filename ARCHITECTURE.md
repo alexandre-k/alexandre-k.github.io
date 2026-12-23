@@ -49,10 +49,10 @@ This is a static, zero-build portfolio site (`index.html` + plain ES modules + C
 
 ## Assistant (`#assistant`, page-side-agent)
 
-The section holds the intro, three `.prompt-starter` questions, an **Open the assistant** button (`#ask-open`), the `#assistant-status` line, and the element:
+The section holds the intro, three `.prompt-starter` questions, an **Open the assistant** button (`#ask-open`), the `#assistant-status` line, and the element. The header's sparkle icon (`#ask-launch`) is the element's `opener`, so the assistant opens from any part of the page; site.js wires `#ask-open` to the same panel:
 
 ```html
-<page-side-agent id="concierge" name="Alexandre's Concierge" agent-base="./" opener="#ask-open" theme="dark" no-visitor-partners …></page-side-agent>
+<page-side-agent id="concierge" name="Alexandre's Concierge" agent-base="./" opener="#ask-launch" theme="dark" no-visitor-partners …></page-side-agent>
 ```
 
 The element shows nothing where it stands. Its panel is fixed to the right of the window (`.psa-panel`), and on phones it is a bottom sheet.

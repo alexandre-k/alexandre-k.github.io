@@ -82,6 +82,24 @@ body {
   background: rgba(41, 42, 47, 0.6);
 }
 .tools { gap: 8px; }
+/* Header icon that opens the assistant panel, on every page width */
+.ask-launch {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  color: #E3E1E9;
+  background: rgba(30, 31, 37, 0.9);
+  border: 1px solid #464651;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 140ms cubic-bezier(0.2, 0, 0, 1), border-color 140ms cubic-bezier(0.2, 0, 0, 1), color 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+.ask-launch svg { width: 18px; height: 18px; }
+.ask-launch:hover { background: #292A2F; border-color: #777683; }
+.ask-launch[aria-expanded="true"] { background: #BEC2FF; border-color: #BEC2FF; color: #222770; }
 .langs {
   display: inline-flex;
   background: rgba(30, 31, 37, 0.9);

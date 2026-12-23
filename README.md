@@ -92,7 +92,7 @@ The site follows the [Open Agentic Web](https://github.com/cognizant-ai-labs/age
 The panel is one element in `index.html`:
 
 ```html
-<page-side-agent id="concierge" name="Alexandre's Concierge" agent-base="./" opener="#ask-open" theme="dark" no-visitor-partners …></page-side-agent>
+<page-side-agent id="concierge" name="Alexandre's Concierge" agent-base="./" opener="#ask-launch" theme="dark" no-visitor-partners …></page-side-agent>
 ```
 
 `site.js` gives it what an attribute cannot hold (the email dialog's words and details, the one-tap questions, the wallet), and `assets/redesign.css` gives it the site's colours through the package's `--psa-*` variables. `no-visitor-partners` keeps visitors from adding other sites as partners, as the manifest's closed peer policy says. The site also adds:

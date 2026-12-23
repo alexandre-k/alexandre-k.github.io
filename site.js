@@ -1,7 +1,7 @@
 // The "Ask" section's assistant: the page-side-agent package's <page-side-agent> panel,
 // which slides in on the right of the page. index.html holds the element:
 //
-//   <page-side-agent id="concierge" agent-base="./" opener="#ask-open" …></page-side-agent>
+//   <page-side-agent id="concierge" agent-base="./" opener="#ask-launch" …></page-side-agent>
 //
 // The package and connect-llm-provider, which it uses for the visitor's AI choice, are
 // copies of their npm releases in assets/vendor/. The import map in index.html, written by
@@ -24,6 +24,8 @@ export class AssistantMount {
    * The id of the <page-side-agent> element in index.html.
    */
   static ELEMENT_ID = "concierge";
+  /** Section buttons that open the panel, besides the header icon the element opens itself. */
+  static OPEN_BUTTONS = "#ask-open";
 
   /**
    * The first chat message once the visitor has an AI chosen: what the assistant can do here.
@@ -102,6 +104,7 @@ export class AssistantMount {
       const element = document.getElementById(AssistantMount.ELEMENT_ID);
       AssistantMount.configure(element);
       AssistantMount.bindPromptStarters(element);
+      AssistantMount.bindOpenButtons(element);
       element.addEventListener("psa-ready", (event) => {
         status.textContent = AssistantMount.needsKey(event.detail.engine)
           ? "Choose your AI in the assistant's settings to start chatting."
@@ -162,6 +165,31 @@ export class AssistantMount {
     return !engine.mockLLM
       && !engine.publisherFundedLLM
       && (!engine.byokKey || engine.byokKey === "demo");
+  }
+
+  /**
+   * The header's icon is the panel's own opener. The section's "Open the assistant"
+   * button opens and closes the same panel, and says whether it is open.
+   *
+   * :param element: The <page-side-agent> element.
+   * :param doc: The document.
+   */
+  static bindOpenButtons(element, doc = document) {
+    for (const button of doc.querySelectorAll(AssistantMount.OPEN_BUTTONS)) {
+      // Bind once, even if start() runs again.
+      if (button.dataset.psaOpener) continue;
+      button.dataset.psaOpener = "true";
+      button.setAttribute("aria-controls", "psa-panel");
+      button.setAttribute("aria-expanded", "false");
+      button.addEventListener("click", () => element.toggle());
+    }
+    const mark = (open) => {
+      for (const button of doc.querySelectorAll(AssistantMount.OPEN_BUTTONS)) {
+        button.setAttribute("aria-expanded", String(open));
+      }
+    };
+    element.addEventListener("psa-open", () => mark(true));
+    element.addEventListener("psa-close", () => mark(false));
   }
 
   /**
