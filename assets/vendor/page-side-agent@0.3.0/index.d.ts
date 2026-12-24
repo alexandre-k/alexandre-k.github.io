@@ -16,13 +16,58 @@ export interface Labels {
   deleteConfirmTitle: string; deleteConfirmBody: string; openHistory: string; backToChat: string; exportActive: string;
 }
 
+/** A setup: where requests go, the key they carry and the model they ask for. */
+export interface LlmSetup { router?: string; model?: string; key?: string }
+
+/** What the panel gives a provider's mount(). */
 export interface ProviderContext {
   engine: any;
   manifest: any;
-  applySetup: (setup: { router?: string; model?: string; key?: string }) => boolean;
+  /** The site's name, from its manifest. */
+  siteName: string;
+  /** The sign-in that the provider's finishSignIn() ended as the page loaded, or null. */
+  signInResult: any | null;
+  /** The setup saved in this browser (or applied in this tab). */
+  savedSetup: () => LlmSetup;
+  /** Whether a router is the route this site pays for, which never takes a visitor's key. */
+  isSiteRoute: (router: string) => boolean;
+  /** Use a setup in this tab only. False when it was refused. */
+  applySetup: (setup: LlmSetup) => boolean;
+  /** Keep a setup in this browser and use it. False when it was refused. */
+  saveSetup: (setup: LlmSetup, opts?: { name?: string }) => boolean;
+  /** Use the setup saved in this browser again, after the provider saved one itself. */
+  useSaved: () => void;
+  /** Say in the chat that the visitor is connected, and go back to it. */
+  connected: (info?: { name?: string; model?: string }) => void;
+  openSettings: () => void;
   closeSettings: () => void;
   setHint: (text?: string, cls?: string) => void;
 }
+
+/**
+ * An AI provider: what fills Assistant settings. page-side-agent depends on none; the
+ * built-in one is ownServerProvider(), and connectLlmProvider() wraps connect-llm-provider.
+ */
+export interface Provider {
+  name?: string;
+  /** How the panel tells the visitor to start, in the provider's words. */
+  setupMessage?: string;
+  /** Draw the picker. Called once, when the assistant first opens. */
+  mount(container: HTMLElement, context: ProviderContext): void;
+  /** End a sign-in this tab started, before the assistant boots. */
+  finishSignIn?(): Promise<any | null>;
+  /** Whether this page load is the end of a sign-in, so the panel opens by itself. */
+  returningFromSignIn?(location: { search: string }, sessionStorage: Pick<Storage, "getItem">): boolean;
+}
+
+/** The built-in provider: a form for an OpenAI-compatible server. */
+export function ownServerProvider(opts?: { router?: string; model?: string }): Provider;
+
+/**
+ * connect-llm-provider as the provider (from "page-side-agent/connect-llm-provider").
+ * Pass the module in: connectLlmProvider(await import("connect-llm-provider"), { wallet }).
+ */
+export function connectLlmProvider(clp: any, opts?: { wallet?: { app: string } | null; ownProviders?: string[] }): Provider;
 
 export interface ExportPayload {
   app: string;
@@ -91,11 +136,11 @@ export interface SidePanelOptions extends PanelOptions {
   guard?: (engine: any) => Promise<void> | void;
   /** Readable names for "How this answer was made", or false to leave it out. */
   provenance?: false | { siteName?: string; agents?: Record<string, string>; tools?: Record<string, string | null> };
-  /** A credits wallet in connect-llm-provider. */
-  wallet?: { app: string } | null;
+  /** The AI provider that fills Assistant settings (default: ownServerProvider()). */
+  provider?: Provider | null;
   /**
-   * Replace or disable the built-in connect-llm-provider UI inside Assistant settings.
-   * Pass a callback to render your own provider picker, or `false` to omit it completely.
+   * A callback that draws your own picker in Assistant settings, or `false` for none.
+   * Shorthand for provider: { mount: callback }.
    */
   renderProvider?: false | ((container: HTMLElement, context: ProviderContext) => void);
   /**
@@ -154,7 +199,7 @@ export interface SidePanelApi {
 
 export function createSidePanel(options?: SidePanelOptions): SidePanelApi;
 export default createSidePanel;
-export function returningFromSignIn(loc: { search: string }, store: Pick<Storage, "getItem">): boolean;
+export function returningFromSignIn(loc: { search: string }, store: Pick<Storage, "getItem">, provider?: Provider | null): boolean;
 export function buildPanel(doc: Document, labels: Labels, extra?: Node[]): HTMLElement;
 export function mountAgent(panel: SidePanel, options?: SidePanelOptions): Promise<{ engine: any; trace: any; actions: any } | { relayed: true } | null>;
 export function drawStarters(panel: SidePanel, welcome: string, starters?: Starter[]): void;
@@ -175,7 +220,7 @@ export class PageSideAgentElement extends HTMLElement {
   dialogs?: Record<string, DialogWords>;
   reviewDetails?: SidePanelOptions["reviewDetails"];
   guard?: SidePanelOptions["guard"];
-  wallet?: SidePanelOptions["wallet"];
+  provider?: SidePanelOptions["provider"];
   partners?: SidePanelOptions["partners"];
   visitorPartners?: SidePanelOptions["visitorPartners"];
   provenance?: SidePanelOptions["provenance"];

@@ -55,11 +55,12 @@ a live news site, packaged for yours.
 - 🧠 **An agent, not a chatbot.** Your page's actions (search, fill a form, book, send) become
   tools the model calls on its own. Read-only ones run instantly; ones you mark
   `irreversible` stop at a confirmation dialog **you** write, with the exact details shown.
-- 💸 **$0 inference.** Visitors sign in with their own AI account through
-  [connect-llm-provider](https://github.com/alexandre-k/connect-llm-provider), approve a key
-  with a spending limit, and come straight back. Or, under "Use my own model", they paste an
-  API key (Anthropic, xAI, OpenAI and others) or point to their own OpenAI-compatible server,
-  such as Ollama on their computer. Keys never leave their browser.
+- 💸 **$0 inference, any provider.** Visitors use their own AI. Out of the box they point the
+  panel at an OpenAI-compatible server (OpenAI, Ollama on their computer, a gateway) with
+  their key. Or plug in a provider: for sign-in with an AI account, pass
+  [connect-llm-provider](https://github.com/alexandre-k/connect-llm-provider) in (see
+  [Providers](#providers)), or write your own in a few lines. page-side-agent depends on none
+  of them, and keys never leave the visitor's browser.
 - 🧩 **Drops into your stack.** A standard custom element, so it works everywhere, plus real
   `<PageSideAgent>` components for **React** and **Vue**, and first-class use in **Angular**.
 - 🎨 **Looks like your site, not ours.** Themes for **Tailwind CSS, Bootstrap, Bulma,
@@ -74,11 +75,8 @@ a live news site, packaged for yours.
 ## 30-second start
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-side-agent@0.1/src/panel.css">
-<script type="importmap">
-{ "imports": { "connect-llm-provider": "https://cdn.jsdelivr.net/npm/connect-llm-provider@0.5/src/index.js" } }
-</script>
-<script type="module" src="https://cdn.jsdelivr.net/npm/page-side-agent@0.1/src/define.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-side-agent@0.3/src/panel.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/page-side-agent@0.3/src/define.js"></script>
 
 <button id="ask">Ask</button>
 <page-side-agent name="Ask about my work" opener="#ask" agent-base="/agent/"
@@ -89,9 +87,38 @@ a live news site, packaged for yours.
 your assistant knows and which of your functions it may call. Copy
 [examples/site/](examples/site/) (three small files: one agent, two actions) and edit it, or let the
 [agentify-website](https://github.com/alexandre-k/agentic-web) skill build one for your whole
-site. The import map is only for pages without a bundler.
+site.
 
-> The CDN addresses work once 0.1.0 is on npm.
+## Providers
+
+The ⚙ Assistant settings hold the AI provider's picker. page-side-agent has no provider
+package of its own: by default the panel shows a short form for an OpenAI-compatible server
+(address, key, model), and you can plug in any other.
+
+**connect-llm-provider** (sign-in with Otari or OpenRouter, a credits wallet, pasted keys).
+Install it yourself and pass the module in, so you choose its version:
+
+```js
+import * as clp from "connect-llm-provider";
+import { connectLlmProvider } from "page-side-agent/connect-llm-provider";
+
+document.querySelector("page-side-agent").provider =
+  connectLlmProvider(clp, { wallet: { app: "my-site" } });   // wallet is optional
+```
+
+**Your own.** A provider is an object with `mount(container, context)`: draw your picker in
+`container`, then call `context.saveSetup({ router, key, model })` (or `applySetup` for this
+tab only) and `context.connected({ name })`. Add `finishSignIn()` and
+`returningFromSignIn(location, sessionStorage)` if it signs in by redirect. See
+[`Provider` and `ProviderContext`](index.d.ts) and
+[src/providers/connect-llm-provider.js](src/providers/connect-llm-provider.js) as an example.
+`renderProvider: (container, context) => {}` is a shorthand, and `renderProvider: false`
+leaves the picker out.
+
+**Moving from 0.2.** Until 0.2, page-side-agent installed connect-llm-provider and showed it
+by default. From 0.3 it shows the built-in form instead. To keep connect-llm-provider, install
+it and set `provider` as above. The `wallet` option moved into it:
+`connectLlmProvider(clp, { wallet })`. Set `provider` before the panel first opens.
 
 ## How it compares
 
@@ -219,7 +246,7 @@ Any other site sets the variables itself: `--psa-bg`, `--psa-s1` to `--psa-s3` (
 | | `dialogs`, `reviewDetails` | The confirmation dialog for irreversible actions |
 | | `guard` | `async (engine) => …` before any partner site is called; if it throws, partner calls are off |
 | | `provenance` | `{ siteName, agents, tools }`: readable names for your agents and tools |
-| | `wallet` | `{ app }` for a credits wallet in connect-llm-provider |
+| | `provider` | The AI provider in the settings (see [Providers](#providers)); default: a form for an OpenAI-compatible server |
 | | `onTurn` | Each turn's record (question, steps, reply): for your own logs. Never the key |
 
 Events: `psa-open`, `psa-close`, `psa-ready` (`detail.engine`), `psa-turn`.
@@ -238,7 +265,7 @@ One panel per page: the runtime gives its chat fixed ids.
 
 ## Documentation
 
-- [HOWTO.md](HOWTO.md) — step-by-step setup, customization, replacing `connect-llm-provider`, and plugging in MCP / Hermes / federated agents
+- [HOWTO.md](HOWTO.md) — step-by-step setup, customization, choosing or writing an AI provider, and plugging in MCP / Hermes / federated agents
 - [docs/api.md](docs/api.md) — full API reference, options, events, and public RFCs / MVS details
 - [ARCHITECTURE.md](ARCHITECTURE.md) — module layout, routing flows, and standards overview
 - [STATUS.md](STATUS.md) — current implementation status, test results, and known issues

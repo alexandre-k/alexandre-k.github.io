@@ -1,8 +1,9 @@
 > **This copy (page-side-agent).** The Altera News edition of the agentic-web runtime,
 > taken from alexandre-k/altera-news at commit `7618aab` (2026-12-22), with one more change:
-> `index.js` and `ui.js` import the settings panel as the npm package `connect-llm-provider`
-> (a bare import) instead of the site's `../connect-llm-provider/index.js`. Everything below
-> is that runtime's own README.
+> the settings panel comes from the AI provider the page passes in (`provider`, see
+> `../providers/`), so the runtime imports no provider package. Since 0.3.0 the notes below
+> about `connect-llm-provider` describe `../providers/connect-llm-provider.js`, which the
+> site hands the package to. Everything below is that runtime's own README.
 
 # Browser runtime
 

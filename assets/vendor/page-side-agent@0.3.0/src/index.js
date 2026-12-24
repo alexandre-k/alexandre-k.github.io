@@ -1,6 +1,7 @@
 // page-side-agent: an AI assistant in a panel beside your page. It reads the page, uses
 // the site's own actions as tools (asking before anything irreversible), and runs on
-// the visitor's own AI account or key, chosen with connect-llm-provider.
+// the visitor's own AI account or key, chosen with the AI provider the site plugs in (the
+// built-in form for an OpenAI-compatible server, connect-llm-provider, or its own).
 //
 // The assistant is an agent network the site publishes (agent-manifest.json and its
 // network file, as the agentic-web "agentify-website" skill builds them). The runtime
@@ -13,18 +14,19 @@ import { mountAgent, drawStarters } from "./mount.js";
 export { SidePanel, LABELS, buildPanel, clamp, drawerMax, fill, DRAWER_MIN, DRAWER_MAX, SHEET_MIN, SHEET_MAX } from "./panel.js";
 export { mountAgent, drawStarters, dialogContent, openDialog } from "./mount.js";
 
+export { ownServerProvider } from "./providers/own-server.js";
+
 /**
  * Tell whether this page load is the end of an AI provider's sign-in, so the panel
- * should open and let the runtime finish it.
+ * should open and let the runtime finish it. Only the provider can tell.
  *
  * :param loc: The page's location.
  * :param store: sessionStorage.
+ * :param provider: The panel's AI provider.
  */
-export function returningFromSignIn(loc, store) {
-  const q = new URLSearchParams(loc.search);
-  if (!q.has("state") || !(q.has("code") || q.has("error"))) return false;
-  if (q.get("state").startsWith("bcp.")) return true;
-  try { return !!store.getItem("connect-llm-provider-pending-v1"); } catch { return false; }
+export function returningFromSignIn(loc, store, provider = null) {
+  if (typeof provider?.returningFromSignIn !== "function") return false;
+  try { return !!provider.returningFromSignIn(loc, store); } catch { return false; }
 }
 
 /**
@@ -47,7 +49,11 @@ export function returningFromSignIn(loc, store) {
  *   (for example Agent Customs). If it throws, partner calls are refused.
  * :param options.provenance: {siteName, agents, tools} for "How this answer was made",
  *   or false to leave it out.
- * :param options.wallet: {app} for a credits wallet in connect-llm-provider.
+ * :param options.provider: The AI provider whose picker fills the settings: {mount(container,
+ *   context), finishSignIn?(), returningFromSignIn?(location, sessionStorage)}. Default: the
+ *   built-in form for an OpenAI-compatible server. For connect-llm-provider, pass
+ *   connectLlmProvider(clp, {wallet}) from "page-side-agent/connect-llm-provider".
+ * :param options.renderProvider: (container, context) => void to draw a picker, or false for none.
  * :param options.partners: Partners the assistant may ask, each after the visitor's OK:
  *   [{name, mcp | network, use}], e.g. {name: "DeepWiki", mcp: "https://mcp.deepwiki.com/mcp",
  *   use: "questions about this project's code"}. See runtime/partners.js.
@@ -124,7 +130,7 @@ export function createSidePanel(options = {}) {
     get engine() { return engine; },
   };
   const win = panel.win;
-  if (options.openOnSignIn !== false && returningFromSignIn(win.location, win.sessionStorage)) api.open();
+  if (options.openOnSignIn !== false && returningFromSignIn(win.location, win.sessionStorage, options.provider)) api.open();
   return api;
 }
 

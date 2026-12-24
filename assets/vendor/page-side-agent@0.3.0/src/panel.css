@@ -642,7 +642,14 @@
 .psa-chip.danger { color: var(--psa-bad); }
 .psa-chip.danger:hover { border-color: var(--psa-bad); background: color-mix(in srgb, var(--psa-bad) 10%, var(--psa-s1)); }
 
-/* connect-llm-provider adopts the panel tokens */
+/* The built-in provider: a form for an OpenAI-compatible server */
+.psa-panel #agent-app .ns-own-server { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 12px; border: 1px solid var(--psa-line); background: var(--psa-s1); }
+.psa-panel #agent-app .ns-own-server h3 { margin: 0; font: 600 16px/22px var(--psa-font-display); }
+.psa-panel #agent-app .ns-own-server label { margin-top: 6px; font-size: 13px; font-weight: 500; }
+.psa-panel #agent-app .ns-own-server input { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--psa-outline); background: var(--psa-bg); color: var(--psa-ink); font: 14px/20px var(--psa-font); }
+.psa-panel #agent-app .ns-own-save { margin-top: 10px; align-self: flex-start; padding: 8px 14px; border-radius: var(--psa-pill); border: 0; background: var(--psa-accent); color: var(--psa-on-accent, #fff); font-weight: 600; cursor: pointer; }
+
+/* connect-llm-provider, when a site plugs it in, adopts the panel tokens */
 .psa-panel #agent-app connect-llm-provider {
   --llm-bg: var(--psa-bg); --llm-surface: var(--psa-s1); --llm-surface-2: var(--psa-s2);
   --llm-ink: var(--psa-ink); --llm-muted: var(--psa-mute); --llm-line: var(--psa-line); --llm-line-strong: var(--psa-outline);

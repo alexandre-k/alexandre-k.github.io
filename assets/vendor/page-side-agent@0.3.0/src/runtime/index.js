@@ -18,16 +18,18 @@ import { mountApp } from "./ui.js";
 import { getSelectedByokProfile, loadTabByokSetup } from "./byok.js";
 import { OpenRouterConnect } from "./openrouter-connect.js";
 import { OtariConnect } from "./otari-connect.js";
-import { finishSignIn, otari, openrouter } from "connect-llm-provider";
 
 export async function boot(rootSelector = "#app", opts = {}) {
-  // Finish an OpenRouter or Otari sign-in first. It takes the one-time code out of the
-  // address and saves the new key, so the URL and the setup read below are the final ones.
-  // Each finishes only a sign-in this tab started with it.
-  // The settings panel (connect-llm-provider, see ../connect-llm-provider) starts its sign-ins with its own
-  // pending item. Sign-ins started by an older page still finish with the old modules.
-  const connect = (await finishSignIn({ providers: [otari(), openrouter()] }))
-    || (await OpenRouterConnect.finish()) || (await OtariConnect.finish());
+  // Finish a sign-in first. It takes the one-time code out of the address and saves the
+  // new key, so the URL and the setup read below are the final ones. The site's AI
+  // provider (opts.provider) finishes the sign-ins it started; sign-ins started by an
+  // older page still finish with the old modules.
+  const provider = opts.provider || null;
+  let connect = null;
+  if (typeof provider?.finishSignIn === "function") {
+    try { connect = await provider.finishSignIn(); } catch (e) { console.error("The AI provider could not finish its sign-in:", e); }
+  }
+  connect = connect || (await OpenRouterConnect.finish()) || (await OtariConnect.finish());
   // This page is the sign-in window, which handed its code back and is closing.
   if (connect?.status === "relayed") return { engine: null, relayed: true };
   const root = typeof rootSelector === "string" ? document.querySelector(rootSelector) : rootSelector;
@@ -80,7 +82,7 @@ export async function boot(rootSelector = "#app", opts = {}) {
     trace,
     manifest,
     connect,
-    wallet: opts.wallet || null,
+    provider,
     renderProvider: opts.renderProvider ?? null,
   });
   // expose for debugging / e2e tests
