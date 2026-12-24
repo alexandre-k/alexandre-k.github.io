@@ -98,11 +98,13 @@ export class AssistantMount {
       FreeModelFallback.install(window);
       AssistantMount.loadStyles(document);
       const { definePageSideAgent } = await import("page-side-agent/element");
+      // The AI provider is read when the panel builds, so it is ready before the element upgrades.
+      const provider = await AssistantMount.provider();
       // The element in the page upgrades here. It builds its panel a moment later, so the
       // properties below are in place before it does, and well before the first open.
       definePageSideAgent();
       const element = document.getElementById(AssistantMount.ELEMENT_ID);
-      AssistantMount.configure(element);
+      AssistantMount.configure(element, provider);
       AssistantMount.bindPromptStarters(element);
       AssistantMount.bindOpenButtons(element);
       element.addEventListener("psa-ready", (event) => {
@@ -138,18 +140,40 @@ export class AssistantMount {
   }
 
   /**
+   * The settings' AI provider: connect-llm-provider with the Packetwraith wallet.
+   * page-side-agent 0.3 and later take it as the provider option; 0.2 drew the same panel
+   * by itself and has no adapter to import, so this gives null there.
+   *
+   * :return: The provider, or null with page-side-agent 0.2.
+   */
+  static async provider() {
+    try {
+      const [{ connectLlmProvider }, clp] = await Promise.all([
+        import("page-side-agent/connect-llm-provider"),
+        import("connect-llm-provider"),
+      ]);
+      return connectLlmProvider(clp, { wallet: PacketwraithProvider.wallet() });
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * Give the element the options an attribute cannot hold.
    *
    * :param element: The <page-side-agent> element.
+   * :param provider: The AI provider from provider(), or null.
    * :return: The element.
    */
-  static configure(element) {
+  static configure(element, provider = null) {
     // Set before the panel first opens: the runtime reads them when it boots.
     element.greeting = AssistantMount.GREETING;
     element.starters = AssistantMount.STARTERS;
     element.dialogs = AssistantMount.DIALOGS;
     element.reviewDetails = AssistantMount.reviewDetails;
-    element.wallet = PacketwraithProvider.wallet();
+    if (provider) element.provider = provider;
+    // page-side-agent 0.2 reads the wallet itself; 0.3 takes it through the provider.
+    else element.wallet = PacketwraithProvider.wallet();
     element.partners = AssistantMount.partners();
     return element;
   }
