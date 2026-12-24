@@ -9,7 +9,7 @@
 import { defineComponent, h, onMounted, ref, watch } from "vue";
 import { definePageSideAgent } from "./element.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "renderProvider", "sandboxWorkerUrl", "partners"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "provider", "provenance", "onTurn", "onExport", "renderProvider", "sandboxWorkerUrl", "partners"];
 
 export const PageSideAgent = defineComponent({
   name: "PageSideAgent",
@@ -35,7 +35,7 @@ export const PageSideAgent = defineComponent({
     dialogs: Object,
     reviewDetails: Function,
     guard: Function,
-    wallet: Object,
+    provider: Object,
     provenance: [Object, Boolean],
     onTurn: Function,
     onExport: Function,

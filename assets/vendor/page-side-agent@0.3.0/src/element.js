@@ -16,14 +16,14 @@
 // JSON list, as the partners property takes it), no-visitor-partners (visitors may not add
 // partner sites of their own).
 // Properties for what an attribute cannot hold: labels, starters, dialogs, reviewDetails,
-// guard, wallet, provenance, onTurn, partners. Set them before the panel first opens.
+// guard, provider, provenance, onTurn, partners. Set them before the panel first opens.
 // Children with slot="settings" move into the settings sheet, under the AI choice.
 // Events: psa-open, psa-close, psa-ready (detail: {engine}), psa-turn (detail: the
 // turn's record).
 
 import { createSidePanel } from "./index.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "renderProvider", "sandboxWorkerUrl", "partners", "visitorPartners"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "provider", "provenance", "onTurn", "onExport", "renderProvider", "sandboxWorkerUrl", "partners", "visitorPartners"];
 
 const Base = typeof HTMLElement === "function" ? HTMLElement : class {};
 

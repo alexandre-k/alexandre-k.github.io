@@ -8,7 +8,7 @@
 import { createElement, forwardRef, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { definePageSideAgent } from "./element.js";
 
-const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "wallet", "provenance", "onTurn", "onExport", "renderProvider", "sandboxWorkerUrl", "partners"];
+const PROPS = ["labels", "starters", "dialogs", "reviewDetails", "guard", "provider", "provenance", "onTurn", "onExport", "renderProvider", "sandboxWorkerUrl", "partners"];
 const EVENTS = { onOpen: "psa-open", onClose: "psa-close", onReady: "psa-ready" };
 
 /**

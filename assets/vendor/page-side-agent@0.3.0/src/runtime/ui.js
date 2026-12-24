@@ -39,12 +39,7 @@ import {
   findActiveMentionQuery,
   parseAgentMentions,
 } from "./mentions.js";
-import {
-  defineConnectLlmProvider, otari, openrouter, packetwraithPay,
-  anthropic, openai,
-} from "connect-llm-provider";
-
-const MAX_OWN_PROVIDERS = 2;
+import { ownServerProvider } from "../providers/own-server.js";
 
 export const AI_MODEL_SETTINGS_LABEL = "Assistant settings";
 /** The last successful endpoint test in this tab, shown again after the reload that applies it. */
@@ -439,7 +434,7 @@ const KIND_TAG = {
   tool_result: "RESULT",
 };
 
-export function mountApp(root, { engine, trace, manifest, connect = null, wallet = null, renderProvider = null }) {
+export function mountApp(root, { engine, trace, manifest, connect = null, provider = null, renderProvider = null }) {
   // A strict page policy (style-src 'self') blocks an inline <style>, which left the
   // runtime unstyled. A constructed stylesheet is not inline markup, so policies allow
   // it; an older browser without one still gets the <style>.
@@ -468,9 +463,6 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   const hasUsableSetup = () => !!(engine.byokKey && engine.byokKey !== "demo")
     || (!engine.byokKey && !!engine.routerOverride && mayGoWithoutKey(engine.routerOverride));
   const needsByok = !engine.mockLLM && !engine.publisherFundedLLM && !hasUsableSetup();
-  // The settings panel (connect-llm-provider) offers sign-in with an AI account where the page
-  // allows it (https or localhost, in its own tab), and the visitor's own model always.
-  const setupMessage = `To start, choose your AI. In ⚙ ${AI_MODEL_SETTINGS_LABEL}, sign in with an AI account such as Otari or OpenRouter, or paste an API key. Your key is saved in this browser.`;
   const chatSlot = root.querySelector('[data-ns-slot="chat"]');
   const agentsSlot = root.querySelector('[data-ns-slot="agents"]');
   const activitySlot = root.querySelector('[data-ns-slot="activity"]');
@@ -483,24 +475,20 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   const siteRoute = manifest?.llm_router?.publisher_funded === true && manifest?.llm_router?.mock !== true;
   const brandName = String(manifest?.brand || net?.name || "this site").replace(/^[^\p{L}\p{N}]+/u, "").trim() || "this site";
   const ownActive = !siteRoute || !engine.publisherFundedLLM;
-  // The panel (connect-llm-provider) signs in over OAuth. Below its cards, its own "Use my own
-  // model" section holds the paste-a-key providers (Anthropic, xAI and others) and the
-  // visitor's own OpenAI-compatible server. The site's own model sits above, as coming later.
-  const useCustomProvider = renderProvider === false || typeof renderProvider === "function";
-  const settingsBodyHtml = useCustomProvider
-    ? `
+  // The AI provider draws its picker in the settings: the site's provider (for example
+  // connect-llm-provider, see ../providers/connect-llm-provider.js), a renderProvider
+  // callback, or the built-in form for an OpenAI-compatible server. renderProvider false
+  // leaves the picker out.
+  const plugin = renderProvider === false ? null
+    : typeof renderProvider === "function" ? { mount: renderProvider }
+    : provider || ownServerProvider();
+  // The provider may say in its own words how to start.
+  const setupMessage = typeof plugin?.setupMessage === "string" && plugin.setupMessage
+    ? plugin.setupMessage
+    : `To start, choose your AI in ⚙ ${AI_MODEL_SETTINGS_LABEL}. Your key is saved in this browser.`;
+  const settingsBodyHtml = `
     <div class="ns-settings-body ns-ai-choice">
-      <div id="ns-provider-mount" tabindex="-1"></div>
-      <div id="ns-profile-hint" class="ns-hint" role="status" hidden></div>
-    </div>`
-    : `
-    <div class="ns-settings-body ns-ai-choice">
-      <connect-llm-provider id="ns-byok" tabindex="-1" site-name="${escapeHtml(brandName)}">
-        <div slot="before-account" class="ns-soon" aria-disabled="true">
-          <span class="ns-soon-title"><span id="ns-site-name">Built-in ${escapeHtml(brandName)} helper</span> <span class="ns-soon-badge" id="ns-site-soon">Coming soon</span></span>
-          <span class="ns-soon-desc" id="ns-site-desc">Works right away. This site pays for it.</span>
-        </div>
-      </connect-llm-provider>
+      ${plugin ? '<div id="ns-provider-mount" tabindex="-1"></div>' : ""}
       <div id="ns-profile-hint" class="ns-hint" role="status" hidden></div>
     </div>`;
   const settingsHtml = `
@@ -1682,9 +1670,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
   });
 
-  // AI model settings: connect-llm-provider by default, or replaced/omitted via renderProvider.
-  const byokEl = useCustomProvider ? null : root.querySelector("#ns-byok");
-  const providerMount = useCustomProvider ? root.querySelector("#ns-provider-mount") : null;
+  // AI model settings: the provider's picker, or none when renderProvider is false.
+  const providerMount = root.querySelector("#ns-provider-mount");
   const profileHintEl = root.querySelector("#ns-profile-hint");
   // Settings are wanted (no key, a model to fix): the page opens its settings sheet.
   const openSettings = () => {
@@ -1697,23 +1684,6 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     profileHintEl.textContent = text;
     profileHintEl.hidden = !text;
   };
-  const byokProviders = byokEl ? [otari(), openrouter()] : [];
-  if (byokEl) {
-    defineConnectLlmProvider();
-    if (wallet?.app) byokProviders.push(packetwraithPay(wallet));
-    // "Use my own model" (the panel draws it): cap to at most MAX_OWN_PROVIDERS (2) key providers.
-    byokProviders.push(...[anthropic(), openai()].slice(0, MAX_OWN_PROVIDERS));
-    byokEl.setAttribute("max-own-providers", String(MAX_OWN_PROVIDERS));
-    byokEl.providers = byokProviders;
-    // Side by side once the settings are wide enough for two cards.
-    const fitLayout = () => {
-      const w = byokEl.parentElement?.getBoundingClientRect().width || 0;
-      if (w >= 560) byokEl.setAttribute("layout", "horizontal");
-      else byokEl.removeAttribute("layout");
-    };
-    if (typeof ResizeObserver === "function" && byokEl.parentElement) new ResizeObserver(fitLayout).observe(byokEl.parentElement);
-    fitLayout();
-  }
   // Without a visitor-chosen model, each agent sends its declared model, then the
   // network's, or else the mock placeholder. Check the same model the runner sends.
   let everyAgentHasModel = true;
@@ -1779,37 +1749,15 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     emitModelSummary();
   };
   emitModelSummary();
-  if (typeof renderProvider === "function" && providerMount) {
-    renderProvider(providerMount, {
-      engine,
-      manifest,
-      applySetup: (setup) => {
-        if (setup?.router && isPublisherFundedRouter(manifest, setup.router)) {
-          setProfileHint("That setup points at this site's own model route, which takes no key.", "warn");
-          return false;
-        }
-        engine.applySetup(setup || {});
-        setProfileHint("");
-        emitModelSummary();
-        return true;
-      },
-      closeSettings: () => {
-        root.dispatchEvent(new CustomEvent("ns-close-settings", { bubbles: true }));
-        const d = root.querySelector(".ns-settings");
-        if (d && !settingsSlot) d.open = false;
-        root.querySelector(".ns-inputbar input")?.focus();
-      },
-      setHint: setProfileHint,
-    });
-  }
-  byokEl?.addEventListener("llm-apply", (ev) => {
-    const router = ev.detail?.setup?.router || "";
-    // A visitor's key never goes to the route this site pays for.
-    if (router && isPublisherFundedRouter(manifest, router)) {
-      ev.preventDefault();
-      setProfileHint("That setup points at this site's own model route, which takes no key. Remove it and sign in again.", "warn");
-      return;
-    }
+  const isSiteRoute = (router) => !!router && isPublisherFundedRouter(manifest, router);
+  const closeSettings = () => {
+    root.dispatchEvent(new CustomEvent("ns-close-settings", { bubbles: true }));
+    const d = root.querySelector(".ns-settings");
+    if (d && !settingsSlot) d.open = false;
+    root.querySelector(".ns-inputbar input")?.focus();
+  };
+  // Use the setup saved in this browser (the provider saved it, or saveSetup did).
+  const useSaved = () => {
     try { sessionStorage.removeItem(TEST_ITEM); } catch {}
     // The key-free query string stays.
     const p = new URLSearchParams(location.search);
@@ -1817,30 +1765,63 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
     const qs = p.toString();
     try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch {}
     applyTabSetup();
-  });
-  byokEl?.addEventListener("llm-remove", (ev) => { if (ev.detail?.wasActive) applyTabSetup(); });
-  // A sign-in finished: back to the chat, which says so. One that did not finish keeps the
-  // panel open, where it shows why.
-  byokEl?.addEventListener("llm-signin", (ev) => {
-    if (ev.detail?.status !== "connected") return;
-    const p = byokProviders.find((x) => x.id === ev.detail.providerId);
-    const setup = loadTabByokSetup(getSelectedByokProfile());
-    const model = setup.model ? ` with ${setup.model}` : "";
-    const saved = setup.key ? "Your key is saved in this browser for this site." : "This setup is saved in this browser for this site.";
-    addBubble(msgs, "bot", `✅ Connected to ${p?.name || ev.detail.providerId}${model}. ${saved} Ask your question below.`);
-    emitModelSummary();
-    root.dispatchEvent(new CustomEvent("ns-close-settings", { bubbles: true }));
-    const d = root.querySelector(".ns-settings");
-    if (d && !settingsSlot) d.open = false;
-    root.querySelector(".ns-inputbar input")?.focus();
-  });
+  };
+  const providerContext = {
+    engine,
+    manifest,
+    siteName: brandName,
+    /** The sign-in the provider's finishSignIn() ended as the page loaded, or null. */
+    signInResult: connect?.providerId ? connect : null,
+    savedSetup: () => loadTabByokSetup(getSelectedByokProfile()),
+    isSiteRoute,
+    // Use a setup in this tab only.
+    applySetup: (setup) => {
+      if (isSiteRoute(setup?.router)) {
+        setProfileHint("That setup points at this site's own model route, which takes no key.", "warn");
+        return false;
+      }
+      engine.applySetup(setup || {});
+      setProfileHint("");
+      emitModelSummary();
+      return true;
+    },
+    // Keep a setup in this browser and use it.
+    saveSetup: (setup, { name = "" } = {}) => {
+      if (!setup || isSiteRoute(setup.router)) {
+        setProfileHint("That setup points at this site's own model route, which takes no key.", "warn");
+        return false;
+      }
+      const { profile } = upsertByokProfile({ name, router: setup.router || "", key: setup.key || "", model: setup.model || "" });
+      if (!profile) return false;
+      saveTabByokSetup({ router: profile.router, key: profile.key, model: profile.model });
+      useSaved();
+      return true;
+    },
+    useSaved,
+    // Say in the chat that the visitor is connected, and go back to it.
+    connected: ({ name = "", model = "" } = {}) => {
+      const setup = loadTabByokSetup(getSelectedByokProfile());
+      const m = model || setup.model;
+      const saved = setup.key ? "Your key is saved in this browser for this site." : "This setup is saved in this browser for this site.";
+      addBubble(msgs, "bot", `✅ Connected${name ? ` to ${name}` : ""}${m ? ` with ${m}` : ""}. ${saved} Ask your question below.`);
+      emitModelSummary();
+      closeSettings();
+    },
+    openSettings,
+    closeSettings,
+    setHint: setProfileHint,
+  };
+  if (plugin && providerMount) {
+    try {
+      plugin.mount(providerMount, providerContext);
+    } catch (e) {
+      console.error("The AI provider's settings could not load:", e);
+      setProfileHint("The AI provider's settings could not load.", "warn");
+    }
+  }
   // Report the sign-in that boot() finished before this panel existed. Older sign-ins
-  // (otari-connect.js, openrouter-connect.js) report a message; the panel's own a result.
-  if (connect?.providerId && byokEl) {
-    // Its llm-signin event says so in the chat (above), or keeps the panel open.
-    byokEl.showResult(connect, { apply: false });
-    if (connect.status !== "connected") openSettings();
-  } else if (connect?.message) {
+  // (otari-connect.js, openrouter-connect.js) report a message; a provider shows its own.
+  if (connect?.message && !connect?.providerId) {
     const connected = connect.status === "connected";
     setProfileHint(connect.message, connected ? "" : "warn");
     addBubble(msgs, "bot", connected ? connect.message : `⚠️ ${connect.message}`);
@@ -1895,7 +1876,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, wallet
   if (needsByok) setProfileHint(setupMessage, "warn");
   root.querySelector("#ns-setup-banner-btn")?.addEventListener("click", () => {
     openSettings();
-    (byokEl || providerMount)?.focus?.();
+    (root.querySelector("#ns-byok") || providerMount)?.focus?.();
   });
 
   root.querySelector("#ns-copylog")?.addEventListener("click", async (e) => {

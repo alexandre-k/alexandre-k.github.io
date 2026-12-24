@@ -102,15 +102,18 @@ export async function mountAgent(panel, options = {}) {
   const { boot } = await import("./runtime/index.js");
   // The partner sites that are on: the site's, less those the visitor turned off, and the visitor's own.
   const choices = partnerChoices(panel, options.partners);
+  if (options.wallet && !options.provider) {
+    console.warn('page-side-agent: the wallet option moved to the AI provider. Pass provider: connectLlmProvider(clp, { wallet }) from "page-side-agent/connect-llm-provider".');
+  }
   const booted = await boot(panel.q("#agent-app"), {
     originUrl: base,
     // Written out in full so bundlers (Vite, webpack, esbuild) copy the worker with the build.
     sandboxWorkerUrl: options.sandboxWorkerUrl || new URL("./runtime/sandbox-worker.js", import.meta.url).href,
-    wallet: options.wallet || null,
     partners: enabledPartners(choices),
+    provider: options.provider ?? null,
     renderProvider: options.renderProvider ?? null,
   });
-  // This page is connect-llm-provider's sign-in window: it handed its code back and is closing.
+  // This page is the AI provider's sign-in window: it handed its code back and is closing.
   if (booted.relayed) return { relayed: true };
   const engine = booted.engine;
   wireSettings(panel, engine, { choices, visitorPartners: options.visitorPartners });
