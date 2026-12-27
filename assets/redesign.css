@@ -597,6 +597,20 @@ footer.foot .ver[hidden] {
 }
 /* The panel and its dialogs sit above the sticky header (z-index 20). */
 .psa-panel { z-index: 60; }
+/* The site's `* { min-width: 0 }` and the panel's `overflow: hidden` would shrink and
+   clip the resize grip's pill. */
+.psa-panel .psa-grip { width: 12px; }
+.psa-panel .psa-grip-pill {
+  flex: none;
+  min-width: 12px;
+  margin-left: 0;
+}
+/* connect-llm-provider colours that the package does not take from --psa-*. */
+.psa-panel #agent-app connect-llm-provider {
+  --llm-hover: #292A2F;
+  --llm-accent-hover: #D6D8FF;
+  --llm-on-accent: #222770;
+}
 
 /* Responsive hero & mobile polish (design/mobile/code.html) */
 @media (max-width: 1023px) {

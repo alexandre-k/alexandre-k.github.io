@@ -57,6 +57,29 @@ export class AssistantMount {
   };
 
   /**
+   * Readable names for the "How this answer was made" list under each reply. Tools are
+   * keyed by the name the agents call (portfolio.network.json). The panel lists a label
+   * after "reading", or, when it starts with a word such as "drafted", as something done
+   * after the visitor confirmed.
+   */
+  static PROVENANCE = {
+    siteName: "Alexandre Krispin's portfolio",
+    agents: {
+      portfolio_guide: "Portfolio guide",
+      contact_helper: "Contact helper",
+    },
+    tools: {
+      website_get_profile: "his profile",
+      website_list_projects: "the project list",
+      website_get_project: "project details",
+      website_show_projects: "projects shown on the page",
+      website_get_github_activity: "his GitHub activity",
+      website_read_live_page: "a live project page",
+      website_draft_email: "drafted an email in your email app",
+    },
+  };
+
+  /**
    * The partners the assistant may ask, each only after the visitor agrees on a card.
    * Altera News allows browsers to call its MCP server. The others are reached through
    * the site's relay on Cloudflare Pages (functions/ext-mcp/[server].js), by the name in
@@ -171,6 +194,7 @@ export class AssistantMount {
     element.starters = AssistantMount.STARTERS;
     element.dialogs = AssistantMount.DIALOGS;
     element.reviewDetails = AssistantMount.reviewDetails;
+    element.provenance = AssistantMount.PROVENANCE;
     if (provider) element.provider = provider;
     // page-side-agent 0.2 reads the wallet itself; 0.3 takes it through the provider.
     else element.wallet = PacketwraithProvider.wallet();
