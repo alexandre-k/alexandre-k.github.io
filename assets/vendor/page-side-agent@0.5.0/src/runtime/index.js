@@ -84,6 +84,7 @@ export async function boot(rootSelector = "#app", opts = {}) {
     connect,
     provider,
     renderProvider: opts.renderProvider ?? null,
+    labels: opts.labels ?? null,
   });
   // expose for debugging / e2e tests
   if (typeof window !== "undefined") window.__nsweb = { engine, trace };

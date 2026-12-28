@@ -23,7 +23,7 @@ import { LlmClient } from "./llm.js";
 import { ToolSandbox } from "./sandbox.js";
 import { TraceBus } from "./trace.js";
 import { fetchManifest, fetchText, resolveUrl, RemoteRegistry } from "./remote.js";
-import { runAgent, toolFailure } from "./runner.js";
+import { runAgent, toolFailure, dispatchToolCall } from "./runner.js";
 import { McpClient } from "./mcp.js";
 import { applyPartners, normalizePartners, partnerNote, partnerRef, preferenceNote, refUrl } from "./partners.js";
 import { effectiveModel, fallbackModel, normalizeModelName } from "./model.js";
@@ -308,8 +308,8 @@ export class Engine {
   }
 
   // Compile the origin's own published front network.
-  async loadTop() {
-    const span = this.trace.start("compile", { origin: hostOf(this.originUrl), what: "top network" });
+  async loadTop(parentSpan = null) {
+    const span = this.trace.start("compile", { parent: parentSpan, origin: hostOf(this.originUrl), what: "top network" });
     try {
       const { manifest, base } = await fetchManifest(this.originUrl);
       const entry = manifest.networks[0];
@@ -696,8 +696,15 @@ export class Engine {
   }
 
   async runTurn(userText, { slyData, interaction, agents, _streamToken, _turnControl } = {}) {
-    if (!this.top) await this.loadTop();
-    const runSpan = this.trace.start("run", { origin: hostOf(this.top.base), input: userText, streamToken: _streamToken });
+    // The turn starts at once, so the visitor sees it begin even while this site's
+    // own network is still loading on the first question.
+    const runSpan = this.trace.start("run", { origin: hostOf(this.top?.base || this.originUrl), input: userText, streamToken: _streamToken });
+    try {
+      if (!this.top) await this.loadTop(runSpan);
+    } catch (err) {
+      this.trace.fail(runSpan, err);
+      throw err;
+    }
     _turnControl?.attach(this.trace, runSpan);
     try {
       const message = interactionMessage(userText, interaction);
@@ -730,6 +737,8 @@ export class Engine {
       const mentionedHosts = Array.isArray(agents) && agents.length > 0
         ? new Set(agents.map((a) => (typeof a === "string" ? a : a?.host)).filter(Boolean))
         : null;
+      // Mentioned partner sites answer for themselves (mentionedPartners).
+      const partners = mentionedPartners(this.top.network, this.top.base, mentionedHosts);
       const ctx = this._makeCtx({
         network: this.top.network,
         base: this.top.base,
@@ -754,7 +763,9 @@ export class Engine {
           deadline: Date.now() + 90_000,
         },
       });
-      const result = await runAgent(ctx, this.top.network.findFrontMan(), message, runSpan, ctx_chain(ctx, this.top));
+      const result = partners
+        ? await askPartners(ctx, partners, message, runSpan, ctx_chain(ctx, this.top))
+        : await runAgent(ctx, this.top.network.findFrontMan(), message, runSpan, ctx_chain(ctx, this.top));
       _turnControl?.close();
       result.turnId = runSpan;
       // The page is this network's client, so it gets the fields the front agent sends up.
@@ -777,6 +788,62 @@ export class Engine {
       throw err;
     }
   }
+}
+
+// The partner sites (networks on another origin) a message names with @, when it names
+// nothing else: not this site's own assistant, not an MCP server. Those partners then
+// answer the message themselves, each after the visitor's consent card, instead of this
+// site's front agent, which could otherwise answer in their place. Returns null when the
+// message also names this site or an MCP server: the front agent then runs as before,
+// with only the named tools.
+export function mentionedPartners(network, base, mentionedHosts) {
+  if (!(mentionedHosts instanceof Set) || !mentionedHosts.size) return null;
+  const local = hostOf(base);
+  if (mentionedHosts.has(local)) return null;
+  const spec = network.getAgentSpec(network.findFrontMan());
+  const out = [];
+  const covered = new Set();
+  for (const ref of spec?.tools || []) {
+    const c = network.classifyTool(ref);
+    if (c.kind !== "remote") continue;
+    const url = typeof ref === "string" ? ref : ref.url;
+    const host = hostOf(url);
+    if (!mentionedHosts.has(host) || covered.has(host)) continue;
+    covered.add(host);
+    out.push({ kind: "remote", url, label: network.linkLabels?.[url] || parseExternalAgent(url, base).agentName, callerSpec: spec, host });
+  }
+  for (const h of mentionedHosts) if (!covered.has(h)) return null;
+  return out.length ? out : null;
+}
+
+// Send the visitor's message, as they wrote it without the @names, to each named
+// partner in turn, and put their answers together under each partner's name. Only that
+// text goes out, and only after the consent card (dispatchToolCall asks); nothing else
+// from the page or the chat. A declined card, a failed load or an error is said plainly.
+export async function askPartners(ctx, partners, message, parentSpan, chain) {
+  const parts = [];
+  for (const p of partners) {
+    let text;
+    // A tool span, so the visitor's status line and steps say "Contacting <partner>".
+    const span = ctx.trace.start("tool", { parent: parentSpan, origin: ctx.displayOrigin, tool: p.label, toolKind: "remote network" });
+    try {
+      const r = await dispatchToolCall(ctx, p, { request: message }, span, chain);
+      text = typeof r === "string" ? r : String(r?.text ?? "");
+      if (typeof r === "string" && /^The user declined to contact /.test(r)) text = `You declined to contact ${p.label}, so nothing was sent to it.`;
+      else if (typeof r === "string" && /^Skipped /.test(r)) text = `${p.label} was not asked: ${r.replace(/^Skipped [^:]*:\s*/, "").replace(/\. Continue.*$/, ".")}`;
+      else if (!text.trim()) text = `${p.label} sent back no answer.`;
+      ctx.trace.end(span, { resultPreview: text.slice(0, 240) });
+    } catch (err) {
+      ctx.trace.fail(span, err);
+      text = `${p.label} could not be reached: ${String(err?.message || err).slice(0, 200)}`;
+    }
+    parts.push({ label: p.label, text });
+  }
+  const text = parts.length === 1
+    ? `**${parts[0].label}:**\n\n${parts[0].text}`
+    : parts.map((x) => `**${x.label}:**\n\n${x.text}`).join("\n\n---\n\n");
+  ctx.trace.note("partners_answered", { parent: parentSpan, origin: ctx.displayOrigin, partners: partners.map((p) => p.host) });
+  return { text, presentation: null, partners: partners.map((p) => ({ label: p.label, origin: p.host })) };
 }
 
 function ctx_chain(ctx, top) {
