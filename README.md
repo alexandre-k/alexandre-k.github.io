@@ -10,6 +10,7 @@ The site uses the "Skytower" theme: clean, bright and futuristic, with white gla
 |---|---|
 | Hero | Availability, name, intro, contact and résumé buttons, key figures and the project map (on phones, a list of the four lines) |
 | Selected work | The projects online now (on packetwraith.site), one numbered card each: a picture, a one-line summary, what was built, tags, and links to the site and the code |
+| Books | The books published about his own projects, each with its cover, a short text and links to the web pages at `/docs/<book>/` and to the PDF |
 | Experience | Jobs from 2015 to 2026, education (including the Open University BSc Mathematics modules) and spoken languages |
 | Hackathons | All Devpost hackathons, grouped under "Now" and by year, with the projects and awards |
 | Repositories | Every original public repository, newest eight first with "Show all", filterable by line and searchable |
@@ -56,6 +57,8 @@ It also includes:
 | `.github/workflows/update-agent-runtime.yml`, `.github/scripts/update-agent-runtime.sh`, `.github/agent-runtime-version` | The weekly runtime update check (see "Runtime updates") |
 | `.github/workflows/update-js-deps.yml`, `.github/scripts/update-js-deps.sh`, `.github/js-dependencies.json` | The weekly JavaScript package update check (see "JavaScript dependency updates") |
 | `content/devpost.json`, `scripts/sync-portfolio.mjs`, `.github/workflows/sync-portfolio.yml` | Hackathons and Android apps (see "Hackathons and Android apps") |
+| `.github/books.json`, `.github/workflows/update-books.yml`, `.github/scripts/check-books.sh`, `.github/scripts/publish-books.sh` | The books at `/docs` and their daily update check (see "Books") |
+| `docs/index.html` | Sends `/docs/` to the "Books" section |
 | `assets/version.js` | Shows the deployed commit and date at the top of the page, from the `version.json` the Cloudflare deploy writes. Select it to check GitHub for a newer commit |
 | `_headers` | Cloudflare Pages headers for the agent files |
 
@@ -66,6 +69,7 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 | To change | Edit in `assets/data.js` |
 |---|---|
 | A project online now | `live`, in the order "Selected work" shows them: `name`, `url`, `code`, `img` (a picture under `assets/shots/`, 1200×750; for an Android app the sync uses its phone screenshot instead), `kind` (the line above the title), `d` (summary), `built` (what was built, one line each), `tags`, and `credit` for software made by others. Set `repo` to a `repos` id to tie the card to that repository, and mark that repository `featured: true`, so the map and the assistant link to the card. Only list sites that are online. For an Android app with no website, leave out `url` and set `repo`: the card then links to the app's newest release. |
+| A book | `books`: see "Books". |
 | A repository | `repos`. `name` is a display name and `why` one line on why it matters. `line` sets its colour: `infra`, `ai`, `btc` or `apps`. |
 | A hackathon | Not here: edit `content/devpost.json` (see "Hackathons and Android apps"). |
 | A job | `experience`, newest first |
@@ -74,6 +78,21 @@ Text in `assets/data.js` is written as `{ en, ja, fr, pt }`. If a language is mi
 | A hobby | `beyond`. `icon` is `drone`, `map`, `radio`, `math` or `run`. Add `url` and `link` for a link. |
 | Interface text | `assets/i18n.js` |
 | A station on the hero map | `MAP` in `assets/app.js` |
+
+## Books
+
+[`/docs/trailgraph/`](https://me.packetwraith.site/docs/trailgraph/) and [`/docs/agent-news/`](https://me.packetwraith.site/docs/agent-news/) are whole books, each a set of web pages with a search and a PDF. They are written and typeset in their own repositories, [trailgraph](https://github.com/alexandre-k/trailgraph) and [agent-news](https://github.com/alexandre-k/agent-news). This repository keeps only the built copies, on the `books` branch, and both deploys (Cloudflare Pages and GitHub Pages) copy that branch into `/docs`.
+
+To change a book, change it in its own repository. After the merge there, the `Update the books` workflow (`.github/workflows/update-books.yml`) does the rest:
+
+- **Every day** at 06:15 in Tokyo, it compares the newest commit of each book's source folders with the one the site has. When a book changed, it builds that book from its `master` branch, replaces its folder on the `books` branch and starts both deploys. Nothing needs merging here.
+- **Now:** in the Actions tab, open `Update the books` and select **Run workflow**.
+
+It needs no secret. The `books` branch has a single commit that each update replaces, so old PDFs don't pile up in the history: don't edit it by hand. `books.json` on that branch says which commit each book was built from. If a build fails, the site keeps the books it has.
+
+To add a book, give it an entry in `.github/books.json` (its repository, the folders its text lives in, the build script and the folder it writes) and in `books` in `assets/data.js` (with the PDF's file name), and add its `test -s` line to both deploy workflows. The build has to write `index.html`, `search.json`, `book.css`, `cover.jpg` and a PDF, with relative links only. If a book starts to need another font or package, add it to `update-books.yml` too.
+
+To see the books in a local copy of the site: `git fetch origin books && git archive FETCH_HEAD docs | tar -x`. Leave those folders out of your commits.
 
 ## Hackathons and Android apps
 
@@ -155,7 +174,7 @@ python3 -m http.server 8000
 
 Every merge to `master` deploys in two places:
 
-- **GitHub Pages** serves the `master` branch at <https://alexandre-k.github.io>.
+- **GitHub Pages:** the `Deploy to GitHub Pages` workflow in `.github/workflows/deploy-gh.yaml` publishes the same files at <https://alexandre-k.github.io>.
 - **Cloudflare Pages:** the `Deploy to Cloudflare Pages` workflow in `.github/workflows/cloudflare-pages.yml` publishes `index.html`, `assets/`, `llms.txt`, `_headers` and the assistant's files (never `resume/`, `tests/` or `portfolio.hocon`) to the `alexandre-k` Pages project at <https://alexandre-k.pages.dev>. You can also run it by hand from the Actions tab.
 
 The Cloudflare workflow needs two repository secrets:

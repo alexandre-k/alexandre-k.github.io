@@ -16,9 +16,10 @@ This is a static, zero-build portfolio site (`index.html` + plain ES modules + C
 | `assets/style.css` | Base layout, dark-only CSS custom properties, typography, section grids, and `@media print` résumé styles. | Yes |
 | `assets/redesign.css` | Loaded after `assets/style.css`. Owns the full-bleed hero layering, `#work` top fade & `.live` pill badges, mobile `.brand` overrides, the `#assistant` section, and the panel's dark palette (`--psa-*` on `.psa-panel`, `.psa-review`). | Yes |
 | `assets/data.js`, `assets/i18n.js` | Structured portfolio content and UI translations (`en`, `ja`, `fr`, `pt`). | Yes |
+| `docs/index.html`, `.github/books.json`, `.github/workflows/update-books.yml`, `.github/scripts/*-books.sh` | The books at `/docs/<book>/`. The built books live on the `books` branch (one commit, replaced by the workflow) and both deploys copy it into `dist/docs`. See README "Books". | Yes (not the `books` branch) |
 | `site-actions.js`, `action-definitions.js`, `portfolio.hocon`, `portfolio.network.json`, `agent-manifest.json` | Agent-callable read-only & `draft_email` action definitions and network manifest. | As needed |
 | `runtime/` | Upstream copy of `agentic-web` runtime. Used by the action bridge (`bridge/`) and the network tests, not by the page's assistant. | **Do not edit** |
-| `tests/` | Node test runner suites (`agentified.test.mjs`, `ai-providers.test.mjs`, `vendor.test.mjs`, `version.test.mjs`, `sync-portfolio.test.mjs`). | Keep passing |
+| `tests/` | Node test runner suites (`agentified.test.mjs`, `ai-providers.test.mjs`, `vendor.test.mjs`, `version.test.mjs`, `sync-portfolio.test.mjs`, `books.test.mjs`). | Keep passing |
 | `design/` | Untracked HTML design reference prototypes (`globe/`, `hero/`, `chat/`, `chat-connection/`). | Reference only |
 
 > **Critical boundary:** Never edit files inside `runtime/` or `assets/vendor/`. Updates overwrite them. All customizations to the assistant live in `site.js`, `assets/ai-providers.js`, `assets/key-vault.js`, and `assets/redesign.css`.

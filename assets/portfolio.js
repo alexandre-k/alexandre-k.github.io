@@ -168,6 +168,12 @@ export class Portfolio {
     return out;
   }
 
+  /** One of his books, as the "Books" section shows it. */
+  static book(b) {
+    const home = `${siteUrl()}docs/${b.id}/`;
+    return { title: `${b.name}: ${b.subtitle}`, about: text(b.d), language: "English", read: home, pdf: home + b.pdf, onThisSite: siteUrl() + "#book-" + b.id };
+  }
+
   /** Today's date, worked out from the clock on each call. */
   static today(now = new Date()) {
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} (${WEEKDAYS[now.getDay()]})`;
@@ -179,7 +185,7 @@ export class Portfolio {
 
   /**
    * Who Alexandre is: background, skills, experience, education, languages, hackathons,
-   * the projects online now, interests and how to reach him.
+   * the projects online now, his books, interests and how to reach him.
    *
    * :param withEmail: Whether to include the email address the page shows.
    * :return: The profile as plain JSON.
@@ -220,6 +226,7 @@ export class Portfolio {
       projectLines: Object.entries(S.lines).map(([id, l]) => ({ id: id, name: text(l.name) })),
       projectCount: S.repos.filter(r => !r.owner).length,
       liveProjects: (S.live || []).map(Portfolio.live),
+      books: (S.books || []).map(Portfolio.book),
       beyondWork: S.beyond.map(b => ({ title: text(b.h), text: text(b.p) })),
       contact: contact,
     };

@@ -363,3 +363,18 @@ window.SITE.live = [
         pt: "Lê a blockchain do meu próprio nó Bitcoin Core com filtros de blocos compactos, por um proxy só de leitura e um pequeno proxy de transmissão." }
     ] }
 ];
+
+/* Books, shown in the "Books" section in this order. `id` is the book's name in
+   .github/books.json: it is read at docs/<id>/, and its cover and PDF come from there too. */
+window.SITE.books = [
+  { id: "trailgraph", name: "TrailGraph", subtitle: "From Signboard Maps to Turn-by-Turn Navigation", pdf: "trailgraph-guide.pdf", line: "ai",
+    d: { en: "How a photo of a trail signboard becomes a map you can navigate with: the geometry, computer vision, graph algorithms and satellite positioning, derived step by step. No background in any of them is assumed.",
+         ja: "登山道の案内板の写真が、ナビゲーションに使える地図になるまで。幾何学、コンピュータビジョン、グラフアルゴリズム、衛星測位を一歩ずつ導きます。予備知識は不要です。",
+         fr: "Comment la photo d’un panneau de sentier devient une carte pour naviguer : géométrie, vision par ordinateur, algorithmes de graphes et positionnement par satellite, démontrés pas à pas. Aucun prérequis dans ces domaines.",
+         pt: "Como a foto de uma placa de trilha vira um mapa para navegar: geometria, visão computacional, algoritmos de grafos e posicionamento por satélite, deduzidos passo a passo. Sem exigir conhecimento prévio dessas áreas." } },
+  { id: "agent-news", name: "Agent News", subtitle: "The Guide", pdf: "agent-news-guide.pdf", line: "ai",
+    d: { en: "How software agents read the news, say who they are, pay, negotiate and argue on one open website, with the requests and the answers. It starts from zero: no knowledge of agents, keys or payments is needed.",
+         ja: "ソフトウェアエージェントが、ひとつの開かれたサイトでニュースを読み、身元を示し、支払い、交渉し、議論する方法を、実際のリクエストと応答の形で紹介します。エージェント、鍵、決済の知識は不要です。",
+         fr: "Comment des agents logiciels lisent l’actualité, disent qui ils sont, paient, négocient et débattent sur un même site ouvert, avec les requêtes et les réponses. Le guide part de zéro : aucune connaissance des agents, des clés ou des paiements n’est nécessaire.",
+         pt: "Como agentes de software leem as notícias, dizem quem são, pagam, negociam e debatem em um único site aberto, com as requisições e as respostas. O guia parte do zero: não é preciso conhecer agentes, chaves ou pagamentos." } }
+];

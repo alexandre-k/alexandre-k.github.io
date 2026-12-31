@@ -1,0 +1,16 @@
+{
+  "trailgraph": {
+    "repo": "alexandre-k/trailgraph",
+    "branch": "master",
+    "sources": ["docs", "book"],
+    "build": "book/build.py",
+    "site": "book/build/site"
+  },
+  "agent-news": {
+    "repo": "alexandre-k/agent-news",
+    "branch": "master",
+    "sources": ["docs"],
+    "build": "docs/book/build.py",
+    "site": "docs/book/build/site"
+  }
+}
