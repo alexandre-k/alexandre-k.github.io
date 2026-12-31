@@ -24,6 +24,7 @@ import { effectiveModel, isPlaceholderModel, isPublishedModel, normalizeModelNam
 import { normalizePresentation } from "./cruse.js";
 import { PRESENTATION_CSS, renderMarkdown, renderRichComponent } from "./cruse-render.js";
 import { createTurnStatusController, statusTextForEvent } from "./turn-status.js";
+import { createStepLog, describeStep, formatSeconds, word } from "./turn-steps.js";
 import { reviewActions, setActionWindowPrompt } from "./action-transport.js";
 import { OpenRouterConnect } from "./openrouter-connect.js";
 import { OtariConnect } from "./otari-connect.js";
@@ -286,6 +287,18 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-turn-status-peek{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-style:italic;opacity:.75}
 .ns-turn-status-peek:empty{display:none}
 .ns-turn-status-clock{flex:none;font-size:12px;font-variant-numeric:tabular-nums;opacity:.7}
+.ns-turn-status-note{font-size:12px;font-weight:600}
+.ns-turn-status-note:empty{display:none}
+.ns-msg.bot.ns-steps-msg{padding:0;background:transparent;max-width:min(85%,680px);white-space:normal}
+.ns-steps{font-size:12.5px;color:var(--ns-muted,#666)}
+.ns-steps summary{cursor:pointer;width:max-content;max-width:100%;padding:2px 8px;border-radius:999px;list-style-position:inside}
+.ns-steps summary:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.ns-steps summary:focus-visible{outline:2px solid var(--ns-primary,#2563eb);outline-offset:1px}
+.ns-steps-list{margin:4px 0 2px;padding:6px 10px 6px 28px;border-left:2px solid var(--ns-border,#e2e2e2);display:flex;flex-direction:column;gap:3px}
+.ns-step-time{font-variant-numeric:tabular-nums;opacity:.8}
+.ns-step-failed .ns-step-state{color:var(--ns-danger,#b42318);font-weight:600}
+.ns-step-skipped .ns-step-state{font-style:italic}
+.ns-step-running .ns-step-state{font-style:italic}
 .ns-msg.bot.ns-streaming::after{content:"▍";animation:ns-blink 1s steps(2) infinite;margin-left:1px}
 @keyframes ns-blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ns-msg.bot.ns-streaming::after{animation:none}}
@@ -434,7 +447,9 @@ const KIND_TAG = {
   tool_result: "RESULT",
 };
 
-export function mountApp(root, { engine, trace, manifest, connect = null, provider = null, renderProvider = null }) {
+// labels: the panel's words, read when shown, so a site can translate the running turn's
+// status and steps too (keys of TURN_WORDS in turn-steps.js).
+export function mountApp(root, { engine, trace, manifest, connect = null, provider = null, renderProvider = null, labels = null }) {
   // A strict page policy (style-src 'self') blocks an inline <style>, which left the
   // runtime unstyled. A constructed stylesheet is not inline markup, so policies allow
   // it; an older browser without one still gets the <style>.
@@ -787,6 +802,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
   let currentBot = null;
   let turnStatus = null;
   const turnStatusController = createTurnStatusController({
+    words: labels,
     show(text, event) {
       if (!turnStatus) {
         turnStatus = document.createElement("div");
@@ -805,9 +821,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
         // What a helper agent is writing right now, a line at a time.
         const peek = document.createElement("span");
         peek.className = "ns-turn-status-peek";
+        // A short word to the visitor, such as "already sent".
+        const note = document.createElement("span");
+        note.className = "ns-turn-status-note";
         const col = document.createElement("span");
         col.className = "ns-turn-status-col";
-        col.append(copy, peek);
+        col.append(copy, peek, note);
         turnStatus.append(spinner, col, clock);
         msgs.appendChild(turnStatus);
       }
@@ -827,6 +846,45 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
   engine.onAnswerDelta = undefined;
 
   let activeTurnStream = null;
+  // The question being answered, and a turn that is starting (setup check).
+  let activeTurnText = "";
+  let turnStarting = null;
+  const sameRequest = (a, b) => !!a && !!b
+    && a.replace(/\s+/g, " ").trim().toLowerCase() === b.replace(/\s+/g, " ").trim().toLowerCase();
+  let noteTimer = 0;
+  function flashStatusNote(text) {
+    const note = turnStatus?.querySelector(".ns-turn-status-note");
+    if (!note) return;
+    note.textContent = text;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { note.textContent = ""; }, 4000);
+  }
+  // The turn's steps, folded: an arrow opens the list of what the agents did, how
+  // long each step took and where one failed. Closed by default; a <details>, so
+  // the keyboard and screen readers work it as they do any disclosure.
+  function startStepsView(t0) {
+    const log = createStepLog({ startedAt: t0, words: labels });
+    const view = stepsElement(labels);
+    msgs.appendChild(view.wrap);
+    let running = true;
+    const paint = () => { if (running) paintSteps(view, log.rows(), { running, now: Date.now() - t0 }); };
+    view.details.addEventListener("toggle", paint);
+    paint();
+    return {
+      log,
+      paint,
+      // The turn ended: the list moves above the answer (or the error) and keeps its total.
+      finish(ok, before) {
+        if (!running) return;
+        running = false;
+        log.finish(ok);
+        paintSteps(view, log.rows(), { running: false, total: Date.now() - t0 });
+        if (before && before.parentNode === msgs) msgs.insertBefore(view.wrap, before);
+        if (!log.size) view.wrap.remove();
+      },
+      saved: () => ({ total: Date.now() - t0, rows: log.rows().slice(0, STEPS_KEPT) }),
+    };
+  }
   engine.onActionConfirm = items => reviewActions(items);
   let actionSubmissionBusy = false;
   const idlePlaceholder = input.getAttribute("placeholder") || "Type a request…";
@@ -863,23 +921,33 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
       finally { actionSubmissionBusy = false; newChatBtn.disabled = false; input.disabled = false; sendBtn.disabled = false; }
     }
     text = (text || "").trim();
-    if (!text || activeTurnStream) return false;
-    if (!await validateConfiguredModel()) {
-      // Kept so a reload from settings does not lose it; show inline warning + retry right next to copy.
-      const entry = journalAdd({ role: "user", text, state: "waiting" });
-      const asked = addBubble(msgs, "user", text);
-      metaLine(asked, entry);
-      attachRetryControls(asked, entry);
-      input.value = "";
-      draftSave("");
-      return false;
-    }
+    if (!text || activeTurnStream || turnStarting) return false;
+    // Taken at once, before any wait: the question shows, the box empties and the
+    // status line starts, so a second press of Send cannot start the same turn again.
+    turnStarting = { text };
+    const t0 = Date.now();
     input.value = "";
     draftSave("");
     // The same question kept while waiting for a model is asked now: keep it once.
     journal = journal.filter((x) => !(x.role === "user" && x.state === "waiting" && x.text === text));
-    metaLine(addBubble(msgs, "user", text), journalAdd({ role: "user", text, state: "pending" }));
-    const asked = journal[journal.length - 1];
+    const askedBubble = addBubble(msgs, "user", text);
+    const asked = journalAdd({ role: "user", text, state: "pending" });
+    metaLine(askedBubble, asked);
+    setTurnInputState(true);
+    turnStatusController.handle({ type: "turn.preparing" });
+    let ready = false;
+    try { ready = await validateConfiguredModel(); }
+    catch { ready = false; }
+    finally { turnStarting = null; }
+    if (!ready) {
+      // Kept so a reload from settings does not lose it; show inline warning + retry right next to copy.
+      turnStatusController.clear();
+      setTurnInputState(false);
+      asked.state = "waiting";
+      saveJournal();
+      attachRetryControls(askedBubble, asked);
+      return false;
+    }
     currentBot = null;
     // The engine adds the private context it keeps for this chat.
     // Route directly to the connected LLM unless the user explicitly @mentions an agent.
@@ -887,9 +955,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
     const promptText = matched && matched.length ? strippedText : text;
     const stream = engine.streamTurn(promptText, { interaction, agents: interaction ? undefined : matched });
     activeTurnStream = stream;
-    setTurnInputState(true);
-    // When the turn started and its steps, kept for the record of a failed turn too.
-    const t0 = Date.now();
+    activeTurnText = text;
+    // The steps, folded under the status line, then under the answer.
+    const steps = startStepsView(t0);
+    // The turn's steps as plain lines, kept for the record of a failed turn too.
     const log = [];
     try {
       let result = null;
@@ -899,6 +968,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
       const tick = setInterval(() => {
         const c = turnStatus?.querySelector(".ns-turn-status-clock");
         if (c) c.textContent = Math.round((Date.now() - t0) / 1000) + " s";
+        steps.paint();
       }, 1000);
       const paint = () => {
         if (painted === -1) return;
@@ -923,9 +993,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
             continue;
           }
           if (event.type === "turn.steering.applied") refreshQueued(false);
+          if (event.visibility !== "developer" && steps.log.handle(event)) steps.paint();
           if (event.visibility !== "developer") {
             turnStatusController.handle(event);
-            const line = statusTextForEvent(event);
+            const line = statusTextForEvent(event, labels);
             if (line) log.push(`+${((Date.now() - t0) / 1000).toFixed(1)}s ${line}`);
           }
           if (event.type === "turn.completed") result = event.result;
@@ -945,6 +1016,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
       // (which could be an AAOSA envelope / cruse-ui JSON). Empty is fine: widgets carry the turn.
       if (!currentBot) currentBot = addBubble(msgs, "bot", clean);
       currentBot.classList.remove("ns-streaming");
+      steps.finish(true, currentBot);
       renderMarkdown(currentBot, clean);
       // For the page's "copy for debugging" option: the question, the raw answer
       // and the steps, kept on the bubble (never sent anywhere).
@@ -953,12 +1025,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
       root.dispatchEvent(new CustomEvent("ns-turn-log", { bubbles: true, detail: { question: text, steps: log, seconds: Math.round((Date.now() - t0) / 100) / 10, reply: clean, raw: String(result.text || "").slice(0, 20000) } }));
       asked.state = "done";
       if (clean) {
-        const botEntry = journalAdd({ role: "bot", text: clean, debug: currentBot.dataset.debug });
+        const botEntry = journalAdd({ role: "bot", text: clean, debug: currentBot.dataset.debug, steps: steps.saved() });
         metaLine(currentBot, botEntry);
       } else {
         saveJournal();
       }
-      if (!clean) currentBot.remove();
+      if (!clean) { steps.finish(true, currentBot.nextSibling); currentBot.remove(); }
       renderPresentation(msgs, result.presentation, runUserTurn, result.turnId);
       renderPrivateNote(msgs, result.privateData);
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
@@ -967,15 +1039,16 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
       currentBot?.classList.remove("ns-streaming");
       const full = errorDetail(err);
       const failed = errorBubble(msgs, "⚠️ " + err.message, full);
+      steps.finish(false, failed);
       failed.dataset.debug = JSON.stringify({ question: text, error: err.message, steps: err.log || [] });
       root.dispatchEvent(new CustomEvent("ns-turn-log", { bubbles: true, detail: { question: text, error: full ? err.message + "\n" + full : err.message, steps: err.log || log, seconds: Math.round((Date.now() - t0) / 100) / 10 } }));
       asked.state = "failed";
-      journalAdd({ role: "bot", text: "⚠️ " + err.message, detail: full, debug: failed.dataset.debug, failed: true });
+      journalAdd({ role: "bot", text: "⚠️ " + err.message, detail: full, debug: failed.dataset.debug, failed: true, steps: steps.saved() });
     } finally {
       turnStatusController.clear();
       refreshQueued(true);
       saveJournal();
-      if (activeTurnStream === stream) activeTurnStream = null;
+      if (activeTurnStream === stream) { activeTurnStream = null; activeTurnText = ""; }
       setTurnInputState(false);
       currentBot = null;
     }
@@ -1001,6 +1074,16 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
   const send = () => {
     const text = (input.value || "").trim();
     if (!text) return false;
+    // The question that is already being answered, sent again, starts no more work.
+    if (turnStarting || activeTurnStream) {
+      const same = sameRequest(text, turnStarting?.text || activeTurnText)
+        || queuedInputs.some((q) => q.bubble.classList.contains("ns-queued") && sameRequest(text, q.text));
+      if (same || turnStarting) {
+        if (same) { input.value = ""; draftSave(""); }
+        flashStatusNote(word(labels, same ? "alreadySent" : "stillStarting"));
+        return false;
+      }
+    }
     if (activeTurnStream) {
       const stream = activeTurnStream;
       const queued = stream.steer?.(text);
@@ -1036,7 +1119,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
       cancel.addEventListener("click", () => {
         if (bubble.classList.contains("ns-withdrawn")) { journal = journal.filter((x) => x !== entry); saveJournal(); }
       });
-      queuedInputs.push({ bubble, queued, stream });
+      queuedInputs.push({ bubble, queued, stream, text });
       msgs.scrollTop = msgs.scrollHeight;
       return true;
     }
@@ -1933,6 +2016,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null, provid
         if (e.steering) b.classList.add("ns-steering-message");
       } else if (e.failed) fillError(b, e.text, e.detail || "");
       else renderMarkdown(b, e.text);
+      if (e.role !== "user" && Array.isArray(e.steps?.rows) && e.steps.rows.length) {
+        const view = stepsElement(labels);
+        paintSteps(view, e.steps.rows, { running: false, total: e.steps.total });
+        msgs.insertBefore(view.wrap, b);
+      }
       if (e.debug) b.dataset.debug = e.debug;
       b.dataset.restored = "true";
       metaLine(b, e);
@@ -1955,6 +2043,53 @@ function errorDetail(err) {
 }
 function prettyBody(text) {
   try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return text; }
+}
+
+// The folded list of a turn's steps (see startStepsView).
+const STEPS_KEPT = 60;
+function stepsElement(words = null) {
+  const wrap = document.createElement("div");
+  wrap.className = "ns-msg bot ns-steps-msg";
+  const details = document.createElement("details");
+  details.className = "ns-steps";
+  const summary = document.createElement("summary");
+  const list = document.createElement("ol");
+  list.className = "ns-steps-list";
+  details.append(summary, list);
+  wrap.append(details);
+  return { wrap, details, summary, list, words };
+}
+function paintSteps(view, rows, { running, now = 0, total = null }) {
+  const failed = rows.filter((r) => r.state === "failed").length;
+  const vars = { count: rows.length, failed, time: total != null ? formatSeconds(total) : "" };
+  view.summary.textContent = word(view.words, running ? "stepsRunning" : failed ? "stepsDoneFailed" : "stepsDone", vars);
+  if (!view.details.open && running) return; // nothing to paint while it is closed
+  const shown = rows.slice(-STEPS_KEPT);
+  const items = shown.map((row) => {
+    const d = describeStep(row, now, view.words);
+    const li = document.createElement("li");
+    li.className = `ns-step ns-step-${row.state}`;
+    const label = document.createElement("span");
+    label.className = "ns-step-label";
+    label.textContent = d.label;
+    const state = document.createElement("span");
+    state.className = "ns-step-state";
+    state.textContent = ` — ${d.state}`;
+    li.append(label, state);
+    if (d.time) {
+      const time = document.createElement("span");
+      time.className = "ns-step-time";
+      time.textContent = `, ${d.time}`;
+      li.append(time);
+    }
+    return li;
+  });
+  if (rows.length > shown.length) {
+    const more = document.createElement("li");
+    more.textContent = word(view.words, "stepsEarlier", { count: rows.length - shown.length });
+    items.unshift(more);
+  }
+  view.list.replaceChildren(...items);
 }
 
 // An error in the chat: the message in full, selectable, with a Copy button and,

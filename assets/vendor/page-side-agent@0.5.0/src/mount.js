@@ -112,6 +112,8 @@ export async function mountAgent(panel, options = {}) {
     partners: enabledPartners(choices),
     provider: options.provider ?? null,
     renderProvider: options.renderProvider ?? null,
+    // The panel's words, kept live: the chat's status and steps read them when shown.
+    labels: panel.labels,
   });
   // This page is the AI provider's sign-in window: it handed its code back and is closing.
   if (booted.relayed) return { relayed: true };

@@ -55,6 +55,12 @@ class AsyncEventQueue {
   [Symbol.asyncIterator]() { return this; }
 }
 
+const STEP_KINDS = new Set(["compile", "remote_fetch", "remote_call", "model_call", "mcp_call", "rest_call"]);
+
+function hostFromUrl(value) {
+  try { return new URL(String(value)).host; } catch { return ""; }
+}
+
 function preview(value, limit = 240) {
   const text = typeof value === "string" ? value : JSON.stringify(value ?? "");
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
@@ -117,6 +123,33 @@ export function createTurnEventStream(trace, runTurn, streamToken) {
       agent: agent.agent,
       invocationId: agent.invocation,
     } : undefined;
+
+    // The steps underneath (loading a network, a partner answering, a model or MCP
+    // call, a consent card waiting): only names, hosts and timings, never payloads.
+    if (STEP_KINDS.has(ev.kind) && (ev.phase === "start" || ev.phase === "end")) {
+      const step = {
+        kind: ev.kind,
+        host: ev.kind === "model_call" ? (ev.routerHost || "") : ev.kind === "compile" ? "" : (ev.peerOrigin || ""),
+        ...(ev.kind === "model_call" && ev.model ? { model: String(ev.model) } : {}),
+        ...(ev.kind === "mcp_call" && ev.method ? { method: String(ev.method) } : {}),
+      };
+      if (ev.phase === "start") queue.push(base("step.started", ev, { source, step, visibility: "user" }));
+      else queue.push(base(ev.status === "error" ? "step.failed" : "step.completed", ev, {
+        source, step, durationMs: ev.durationMs, error: ev.status === "error" ? ev.error : undefined, visibility: "user",
+      }));
+      return;
+    }
+    if (ev.phase === "note" && ev.kind === "consent") {
+      const step = { host: ev.peerOrigin || "", label: ev.peerLabel || "", decision: ev.decision };
+      queue.push(base(ev.decision === "waiting" ? "step.waiting" : "step.answered", ev, { source, step, visibility: "user" }));
+      return;
+    }
+    if (ev.phase === "note" && (ev.kind === "composition_limit" || ev.kind === "partner_failed")) {
+      const host = ev.peerOrigin || hostFromUrl(ev.target) || "";
+      const kind = ev.kind === "partner_failed" ? "unreachable" : "not_made";
+      queue.push(base("step.skipped", ev, { source, step: { kind, host, reason: ev.reason || ev.error || "" }, visibility: "user" }));
+      return;
+    }
 
     if (ev.phase === "start" && ev.kind === "agent") {
       queue.push(base("agent.started", ev, {
