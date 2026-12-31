@@ -90,13 +90,18 @@ jobs:
 
       - name: Typeset the PDF and the web edition
         env:
+          BOOK: ${{ matrix.book }}
           BUILD: ${{ matrix.build }}
-        run: python3 "$BUILD"
+          SITE: ${{ matrix.site }}
+        run: |
+          python3 "$BUILD"
+          mkdir "$RUNNER_TEMP/built"
+          mv "$SITE" "$RUNNER_TEMP/built/$BOOK"
 
       - uses: actions/upload-artifact@v7
         with:
           name: book-${{ matrix.book }}
-          path: ${{ matrix.site }}
+          path: ${{ runner.temp }}/built
           include-hidden-files: true
           retention-days: 7
 
@@ -113,16 +118,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           pattern: book-*
-          path: ${{ runner.temp }}/downloads
+          path: ${{ runner.temp }}/built
+          merge-multiple: true
       - name: Update the books branch
         env:
           BOOKS: ${{ needs.check.outputs.books }}
-          DOWNLOADS: ${{ runner.temp }}/downloads
         run: |
-          mkdir "$RUNNER_TEMP/built"
-          for folder in "$DOWNLOADS"/book-*; do
-            mv "$folder" "$RUNNER_TEMP/built/${folder##*/book-}"
-          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           .github/scripts/publish-books.sh "$RUNNER_TEMP/built" "$BOOKS"
