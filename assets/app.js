@@ -88,6 +88,24 @@ export class App {
     }).join("");
   };
 
+  // The books come with the deploy (docs/<id>/, see README "Books"), covers included.
+  const drawBooks = () => {
+    document.getElementById("book-list").innerHTML = (S.books || []).map(b => {
+      const L = S.lines[b.line];
+      const home = `docs/${b.id}/`;
+      return `<li class="card book" id="book-${esc(b.id)}" style="--c:${L.color}">
+        <a class="cover" href="${esc(home)}" tabindex="-1"><img src="${esc(home)}cover.jpg" width="600" height="740" alt="${esc(t("books.cover").replace("{name}", b.name))}" loading="lazy" decoding="async"></a>
+        <div class="book-copy">
+          <div class="kicker"><span class="dot"></span>${esc(t("books.kind"))}</div>
+          <h3><a href="${esc(home)}">${esc(b.name)}</a></h3>
+          <p class="book-sub">${esc(b.subtitle)}</p>
+          <p class="why">${esc(tx(b.d))}</p>
+          <div class="links"><a href="${esc(home)}">${esc(t("books.read"))}</a><a href="${esc(home + b.pdf)}">${esc(t("books.pdf"))}</a></div>
+        </div>
+      </li>`;
+    }).join("");
+  };
+
   const drawHack = () => {
     const row = h => {
       const r = h.repo && byId[h.repo];
@@ -227,7 +245,7 @@ export class App {
     document.title = t("meta.title");
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = t("meta.desc");
-    drawMap(); drawStats(); drawFeatured(); drawHack(); drawChips(); drawList(); drawSkills(); drawResume(); drawBeyond(); applyTheme();
+    drawMap(); drawStats(); drawFeatured(); drawBooks(); drawHack(); drawChips(); drawList(); drawSkills(); drawResume(); drawBeyond(); applyTheme();
     if (save) {
       store.set("ak-lang", l);
       const u = new URL(location.href);

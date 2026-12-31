@@ -13,6 +13,7 @@ This is the portfolio of Alexandre Krispin, in English, Japanese, French and Bra
 ## Sections
 
 - [Selected work](https://me.packetwraith.site/#work): the projects online now, each with a picture and what was built: Altera News (https://news.packetwraith.site/), TrailGraph (an Android app: https://github.com/alexandre-k/trailgraph/releases), the Packetwraith wallet and LLM gateway (https://pay.packetwraith.site/) and Liana in the browser (https://liana.packetwraith.site/, a hosted web build of Wizardsardine's open-source Liana wallet)
+- [Books](https://me.packetwraith.site/#books): the books he published about his own projects, in English, each as web pages and a PDF: [TrailGraph: From Signboard Maps to Turn-by-Turn Navigation](https://me.packetwraith.site/docs/trailgraph/) and [Agent News: The Guide](https://me.packetwraith.site/docs/agent-news/)
 - [Experience](https://me.packetwraith.site/#experience): 8gears (Switzerland, remote backend and Kubernetes, 2022–2026), Upstairs (web, 2019–2022), TT1 · Sony (web and desktop tools, 2017–2019), Frontier Solutions at Sony HQ (network engineering, 2015–2016); a BSc (Honours) in Mathematics in progress at the Open University
 - [Hackathons](https://me.packetwraith.site/#hackathons): 9 Devpost hackathon projects, 1 award (HelloSign Go Paperless Hackathon, Winner: Most Creative (HelloSign API))
 - [Repositories](https://me.packetwraith.site/#repos): every original public repository, by line: infrastructure and security, AI and maps, Bitcoin and cryptography, apps and tools

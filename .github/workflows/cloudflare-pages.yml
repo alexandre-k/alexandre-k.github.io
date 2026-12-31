@@ -38,6 +38,16 @@ jobs:
           # Stamp content hashes onto local CSS/JS URLs in dist/index.html.
           python3 scripts/stamp-cache.py dist
 
+      # The books at /docs/trailgraph and /docs/agent-news: built by update-books.yml and
+      # kept on the `books` branch. Without them the deploy stops, and the site stays as it is.
+      - name: Add the books
+        run: |
+          cp -r docs dist/
+          git fetch --depth 1 origin books
+          git archive FETCH_HEAD docs | tar -x -C dist
+          test -s dist/docs/trailgraph/index.html
+          test -s dist/docs/agent-news/index.html
+
       # Creates the Pages project the first time only: it asks Cloudflare whether the
       # project exists, so later runs neither fail nor show an error here.
       - name: Create the Pages project if it is missing

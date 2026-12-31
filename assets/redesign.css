@@ -77,6 +77,11 @@ body {
   padding: 8px 12px;
   transition: color 140ms cubic-bezier(0.2, 0, 0, 1), background 140ms cubic-bezier(0.2, 0, 0, 1);
 }
+/* Eight links fit beside the language switch on small laptops and tablets too. */
+@media (max-width: 1100px) {
+  .nav { gap: 2px; }
+  .nav a { padding: 8px 10px; }
+}
 .nav a:hover {
   color: #E3E1E9;
   background: rgba(41, 42, 47, 0.6);
@@ -306,6 +311,7 @@ body {
 
 /* Content sections below the hero: solid dark surfaces so copy stays crisp */
 #work,
+#books,
 #cv,
 #hackathons,
 #repos,
@@ -326,6 +332,7 @@ footer.foot {
     #121318 240px
   );
 }
+#books,
 #hackathons,
 #about,
 #assistant.band {
@@ -436,6 +443,59 @@ footer.foot .ver[hidden] {
   .card.work { grid-template-columns: 1fr; }
   .card.work .shot { order: -1; min-height: 170px; }
   .card.work .shot.phone img { max-height: 340px; }
+}
+
+/* Books: the cover beside a short text, two to a row where there is room */
+#books { padding-top: 0; }
+.book-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.card.book {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 24px;
+  border-radius: 20px;
+  background: rgba(30, 31, 37, 0.92);
+  border: 1px solid rgba(70, 70, 81, 0.8);
+  box-shadow: 0 12px 40px -24px rgba(0, 0, 0, 0.55);
+  transition: border-color 140ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+.card.book:hover {
+  border-color: #BEC2FF;
+  transform: translateY(-2px);
+}
+.card.book .cover { flex: 0 0 38%; max-width: 200px; }
+.card.book .cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.8);
+}
+.card.book .book-copy {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card.book p { flex: none; }
+.card.book .book-sub { color: #E3E1E9; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.card.book .why { font-size: 15px; line-height: 1.55; }
+.card.book .links { margin-top: auto; padding-top: 8px; }
+@media (max-width: 520px) {
+  .card.book { gap: 16px; padding: 18px; }
+  .card.book .cover { flex-basis: 34%; }
+}
+@media print {
+  .card.book .cover, .card.book .links { display: none; }
+  .card.book, .card.book .book-sub { background: #fff; color: #000; }
 }
 
 /* Ask AI Concierge section (design/chat/code.html, dark-only) */
@@ -708,7 +768,8 @@ footer.foot .ver[hidden] {
 
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .motion-sphere-wrap {
+  .motion-sphere-wrap,
+  .card.book:hover {
     transform: none !important;
   }
 }
