@@ -16,6 +16,8 @@ on:
         description: "Build every book, even if it did not change"
         type: boolean
         default: false
+  push:
+    branches: [books-build-test]
   pull_request:
     paths:
       - ".github/books.json"
