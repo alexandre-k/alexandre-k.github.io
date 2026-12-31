@@ -1,0 +1,136 @@
+name: Update the books
+
+# The books at /docs/trailgraph and /docs/agent-news are written and typeset in their own
+# repositories (.github/books.json). Once a day this checks whether one of them changed on
+# its master branch. If so, it builds that book the way its own repository does, puts the
+# result on the `books` branch and starts both deploys. A normal day takes a few seconds.
+#
+# To bring a change in at once, run it from the Actions tab ("Run workflow").
+# It needs no secret: the books' repositories are public.
+on:
+  schedule:
+    - cron: "15 21 * * *"  # 06:15 in Tokyo
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Build every book, even if it did not change"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - ".github/books.json"
+      - ".github/scripts/*-books.sh"
+      - ".github/workflows/update-books.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-books-${{ github.event_name == 'pull_request' && github.ref || 'site' }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Look for changes
+    runs-on: ubuntu-24.04
+    outputs:
+      books: ${{ steps.check.outputs.books }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # A pull request that changes how the books are built has to build all of them.
+          ALL: ${{ (inputs.all || github.event_name == 'pull_request') && '--all' || '' }}
+        run: |
+          books="$(.github/scripts/check-books.sh $ALL)"
+          echo "books=$books" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.book }}
+    needs: check
+    if: needs.check.outputs.books != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.check.outputs.books) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+
+      # The same tools as build-guide.yml in the books' repositories.
+      - name: Install Pandoc, LuaLaTeX and the fonts of the books
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc \
+            texlive-luatex \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-pictures \
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            texlive-lang-english \
+            fonts-noto-core \
+            fonts-noto-cjk \
+            fonts-dejavu-core
+          luaotfload-tool --update --force
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the Python packages that draw the figures
+        run: pip install --quiet matplotlib numpy pillow fonttools
+
+      - name: Typeset the PDF and the web edition
+        env:
+          BUILD: ${{ matrix.build }}
+        run: python3 "$BUILD"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: book-${{ matrix.book }}
+          path: ${{ matrix.site }}
+          include-hidden-files: true
+          retention-days: 7
+
+  publish:
+    name: Put them on the site
+    needs: [check, build]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: book-*
+          path: ${{ runner.temp }}/downloads
+      - name: Update the books branch
+        env:
+          BOOKS: ${{ needs.check.outputs.books }}
+          DOWNLOADS: ${{ runner.temp }}/downloads
+        run: |
+          mkdir "$RUNNER_TEMP/built"
+          for folder in "$DOWNLOADS"/book-*; do
+            mv "$folder" "$RUNNER_TEMP/built/${folder##*/book-}"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          .github/scripts/publish-books.sh "$RUNNER_TEMP/built" "$BOOKS"
+      # A push made with the workflow's own token starts no workflow, so start the deploys here.
+      - name: Deploy to Cloudflare and GitHub
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run cloudflare-pages.yml --ref master
+          gh workflow run deploy-gh.yaml --ref master
