@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the claims in this guide are tested · TrailGraph</title>
+<meta name="description" content="Geometry, computer vision, graph algorithms and satellite positioning, derived step by step">
+<meta property="og:title" content="How the claims in this guide are tested · TrailGraph">
+<meta property="og:image" content="cover.jpg">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="book.css">
+<script src="search.js" defer></script>
+</head>
+<body class="chapter">
+<header class="bar">
+<a class="home" href="index.html">TrailGraph</a>
+<form role="search"><input type="search" id="search" placeholder="Search the book" aria-label="Search the book" autocomplete="off"><div id="results" hidden></div></form>
+<a class="download" href="trailgraph-guide.pdf">PDF</a>
+</header>
+<details class="menu"><summary>Contents</summary><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html" aria-current="page"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></details><nav class="side" aria-label="Contents"><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html" aria-current="page"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></nav>
+<main><svg class="trail" viewBox="0 0 982 90" aria-hidden="true"><polyline class="walked" points="10,72.6 47,68.5 84,61.8 121,65.8 158,59.1 195,52.3 232,45.6 269,49.6 306,57.8 343,53.7 380,44.2 417,36.1 454,40.2 491,29.4 528,21.3 565,25.3 602,33.4 639,28.0 676,18.6 713,10.5 750,15.9 787,26.7 824,37.5 861,33.4 898,45.6 935,57.8 972,67.2"/><circle class="walked" cx="10" cy="72.6" r="2.6"/><circle class="walked" cx="47" cy="68.5" r="2.6"/><circle class="walked" cx="84" cy="61.8" r="2.6"/><circle class="walked" cx="121" cy="65.8" r="2.6"/><circle class="walked" cx="158" cy="59.1" r="2.6"/><circle class="walked" cx="195" cy="52.3" r="2.6"/><circle class="walked" cx="232" cy="45.6" r="2.6"/><circle class="walked" cx="269" cy="49.6" r="2.6"/><circle class="walked" cx="306" cy="57.8" r="2.6"/><circle class="walked" cx="343" cy="53.7" r="2.6"/><circle class="walked" cx="380" cy="44.2" r="2.6"/><circle class="walked" cx="417" cy="36.1" r="2.6"/><circle class="walked" cx="454" cy="40.2" r="2.6"/><circle class="walked" cx="491" cy="29.4" r="2.6"/><circle class="walked" cx="528" cy="21.3" r="2.6"/><circle class="walked" cx="565" cy="25.3" r="2.6"/><circle class="walked" cx="602" cy="33.4" r="2.6"/><circle class="walked" cx="639" cy="28.0" r="2.6"/><circle class="walked" cx="676" cy="18.6" r="2.6"/><circle class="walked" cx="713" cy="10.5" r="2.6"/><circle class="walked" cx="750" cy="15.9" r="2.6"/><circle class="walked" cx="787" cy="26.7" r="2.6"/><circle class="walked" cx="824" cy="37.5" r="2.6"/><circle class="walked" cx="861" cy="33.4" r="2.6"/><circle class="walked" cx="898" cy="45.6" r="2.6"/><circle class="walked" cx="935" cy="57.8" r="2.6"/><circle class="here" cx="972" cy="67.2" r="6.5"/><circle class="walked" cx="972" cy="67.2" r="2.8"/></svg><h1 class="chapter" id="sec-27"><span class="number">27</span> How the claims in this guide are tested</h1>
+<p>Every number in this guide comes from code that runs. The main checks:</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 48%" />
+<col style="width: 51%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Claim</th>
+<th style="text-align: left;">Test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">the similarity is exact at the pins and metric</td>
+<td style="text-align: left;"><code>similarity_transform_is_metric_isotropic_and_exact_at_anchors</code> (Rust); <code>coord-math</code> tests (JS)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">homography + spline passes through all pins; the Togakushi runs lie on OSM pistes</td>
+<td style="text-align: left;"><code>src/rectify.rs</code> unit tests; <code>tests/oblique_ski_map.rs</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">park boards are detected, town and ski maps are not</td>
+<td style="text-align: left;"><code>tests/park_signboard.rs</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">white roads are found on the station board, and nowhere else</td>
+<td style="text-align: left;"><code>tests/town_white_roads.rs</code>; <code>web/js/test/white-road-ink.test.js</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ski runs, lifts and badges on Hakuba</td>
+<td style="text-align: left;"><code>tests/ski_map.rs</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">upload, History, Cypher, routing, background jobs, sharing end to end</td>
+<td style="text-align: left;"><code>tests/api_integration.rs</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">VLM JSON repair and 25-POI routing on a real board</td>
+<td style="text-align: left;"><code>tests/funabashi_poi_routing.rs</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a dropped pin is reached along the user’s own road, leaves from a reachable road, and is never stored</td>
+<td style="text-align: left;"><code>temporary_destination_*</code> in <code>src/graph/routing.rs</code>; <code>temporary_destination_route_leaves_the_stored_map_untouched</code> (<code>tests/api_integration.rs</code>); <code>web/js/test/temporary-destination.test.js</code>, <code>web/js/test/long-press.test.js</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">the OSM Data Merge adds only what the traced map lacks, joins it to the network, matches its own POIs on a second merge, and reads the cache on a Paths refresh</td>
+<td style="text-align: left;"><code>src/osm_import.rs</code> unit tests; <code>tests/osm_import.rs</code> (Gyoda scan against a mock Overpass server); <code>web/js/test/osm-merge-setting.test.js</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a missing feature is never exported until confirmed; a modify keeps id, version and other tags; a deprecated lift becomes <code>disused:aerialway</code>; delete emits <code>&lt;delete&gt;</code>; the upload runs create → upload → close</td>
+<td style="text-align: left;"><code>src/osm_diff.rs</code>, <code>src/osm_export.rs</code> unit tests; <code>tests/osm_merge.rs</code> (Gyoda scan against a mock OSM API); <code>web/js/test/osm-merge.test.js</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">photo, paths and markers stay aligned at every bearing and mid-gesture</td>
+<td style="text-align: left;"><code>scripts/verify-rotated-map.mjs</code>, <code>scripts/verify-map-interactions.mjs</code> (Firefox over WebDriver BiDi)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">the standalone pipeline on the phone matches the server</td>
+<td style="text-align: left;"><code>web/js/test/standalone-map.test.js</code>, <code>scripts/verify-standalone-scan.mjs</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">POI keywords, scan jobs, GPS heading, path filters, …</td>
+<td style="text-align: left;"><code>npm test</code> (<code>web/js/test/*.test.js</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Part <a href="part-iv.html#sec-iv">IV</a> Cypher counts, <code>[*1..9]</code> explosion (3,946 paths / 825 ms vs. <code>shortestPath</code> 18.9 ms), hop-vs-metre counterexamples (Funabashi 515.5 m, Niseko 959.2 m, Gyoda 103.1 m), Kleene <code>NULL</code> drops (37/61 Gyoda POIs), <code>:NEAR</code> island diagnostics (21.8 ms), and <code>UNWIND</code> vs. <code>WHERE IN</code> write speedup (463× at 1,000 rows)</td>
+<td style="text-align: left;">Verified live with Relate v1.5.0 (<code>relate query --read-only --mode jsonl --timings</code> and scratch copy in <code>/tmp/</code>) against <code>demo/trailgraph-20261211-1333.rl</code>; unit/integration tests in <code>src/graph/*.rs</code>, <code>tests/api_integration.rs</code>, <code>tests/browser_site.rs</code>, and <code>web/js/test/poi-keywords.test.js</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Interactive Julia notebooks (<code>notebooks/01_*.jl</code> – <code>04_*.jl</code>) execute cleanly on real repository maps and <code>/tmp/</code> RelateDB copy without modifying <code>demo/trailgraph-20261211-1333.rl</code></td>
+<td style="text-align: left;"><code>GKSwstype=100 julia --project=notebooks notebooks/verify_notebooks.jl</code> (Pluto DAG topology checks, end-to-end execution, numerical invariants, and SHA-256 immutability check)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">every figure</td>
+<td style="text-align: left;"><code>docs/assets/generate_figures.py</code> re-implements the mathematics it plots</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Run <code>cargo test --release</code> and <code>npm test</code>; the browser checks need Firefox and are run with <code>npm run verify:rotated</code> and friends.</p>
+<nav class="turn" aria-label="Pages"><a class="previous" href="chapter-26.html" rel="prev"><small>Previous</small>Giving back: the two-way OpenStreetMap merge</a><a class="next" href="history.html" rel="next"><small>Next</small>History: the roads not taken</a></nav></main>
+</body>
+</html>

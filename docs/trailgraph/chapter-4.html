@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven coordinate systems and the journey between them · TrailGraph</title>
+<meta name="description" content="Geometry, computer vision, graph algorithms and satellite positioning, derived step by step">
+<meta property="og:title" content="Seven coordinate systems and the journey between them · TrailGraph">
+<meta property="og:image" content="cover.jpg">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="book.css">
+<script src="search.js" defer></script>
+</head>
+<body class="chapter">
+<header class="bar">
+<a class="home" href="index.html">TrailGraph</a>
+<form role="search"><input type="search" id="search" placeholder="Search the book" aria-label="Search the book" autocomplete="off"><div id="results" hidden></div></form>
+<a class="download" href="trailgraph-guide.pdf">PDF</a>
+</header>
+<details class="menu"><summary>Contents</summary><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html" aria-current="page"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></details><nav class="side" aria-label="Contents"><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html" aria-current="page"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></nav>
+<main><svg class="trail" viewBox="0 0 982 90" aria-hidden="true"><polyline class="ahead" points="121,65.8 158,59.1 195,52.3 232,45.6 269,49.6 306,57.8 343,53.7 380,44.2 417,36.1 454,40.2 491,29.4 528,21.3 565,25.3 602,33.4 639,28.0 676,18.6 713,10.5 750,15.9 787,26.7 824,37.5 861,33.4 898,45.6 935,57.8 972,67.2"/><polyline class="walked" points="10,72.6 47,68.5 84,61.8 121,65.8"/><circle class="walked" cx="10" cy="72.6" r="2.6"/><circle class="walked" cx="47" cy="68.5" r="2.6"/><circle class="walked" cx="84" cy="61.8" r="2.6"/><circle class="ahead" cx="158" cy="59.1" r="2.6"/><circle class="ahead" cx="195" cy="52.3" r="2.6"/><circle class="ahead" cx="232" cy="45.6" r="2.6"/><circle class="ahead" cx="269" cy="49.6" r="2.6"/><circle class="ahead" cx="306" cy="57.8" r="2.6"/><circle class="ahead" cx="343" cy="53.7" r="2.6"/><circle class="ahead" cx="380" cy="44.2" r="2.6"/><circle class="ahead" cx="417" cy="36.1" r="2.6"/><circle class="ahead" cx="454" cy="40.2" r="2.6"/><circle class="ahead" cx="491" cy="29.4" r="2.6"/><circle class="ahead" cx="528" cy="21.3" r="2.6"/><circle class="ahead" cx="565" cy="25.3" r="2.6"/><circle class="ahead" cx="602" cy="33.4" r="2.6"/><circle class="ahead" cx="639" cy="28.0" r="2.6"/><circle class="ahead" cx="676" cy="18.6" r="2.6"/><circle class="ahead" cx="713" cy="10.5" r="2.6"/><circle class="ahead" cx="750" cy="15.9" r="2.6"/><circle class="ahead" cx="787" cy="26.7" r="2.6"/><circle class="ahead" cx="824" cy="37.5" r="2.6"/><circle class="ahead" cx="861" cy="33.4" r="2.6"/><circle class="ahead" cx="898" cy="45.6" r="2.6"/><circle class="ahead" cx="935" cy="57.8" r="2.6"/><circle class="ahead" cx="972" cy="67.2" r="2.6"/><circle class="here" cx="121" cy="65.8" r="6.5"/><circle class="walked" cx="121" cy="65.8" r="2.8"/></svg><h1 class="chapter" id="sec-4"><span class="number">4</span> Seven coordinate systems and the journey between them</h1>
+<p>A point on the signboard is written down in up to seven different ways on its way to your screen. Most bugs in this kind of software are a point written in one system and read in another, so it is worth naming them all once.</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 33%" />
+<col style="width: 25%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">System</th>
+<th style="text-align: left;">Units and orientation</th>
+<th style="text-align: left;">Who uses it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><strong>Photo pixels</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></td>
+<td style="text-align: left;">px; origin top-left, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> down</td>
+<td style="text-align: left;">the uploaded photo, CV, pins</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><strong>VLM grid</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1000</mn><mo stretchy="false" form="postfix">]</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">[0, 1000]^2</annotation></semantics></math></td>
+<td style="text-align: left;">thousandths of width and height, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> down</td>
+<td style="text-align: left;">what the VLM is asked to answer in</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;"><strong>UV</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">[0, 1]^2</annotation></semantics></math></td>
+<td style="text-align: left;">fractions of width and height</td>
+<td style="text-align: left;">everything about POIs after parsing (<code>normalize_poi_coords_to_uv</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><strong>Flipped complex plane</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>x</mi><mo>−</mo><mi>i</mi><mspace width="0.167em"></mspace><mi>y</mi></mrow><annotation encoding="application/x-tex">z = x - i\,y</annotation></semantics></math></td>
+<td style="text-align: left;">px; imaginary axis up</td>
+<td style="text-align: left;">the similarity fit</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;"><strong>Local tangent plane</strong> <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>γ</mi><mi>λ</mi><mo>+</mo><mi>i</mi><mspace width="0.167em"></mspace><mi>ϕ</mi></mrow><annotation encoding="application/x-tex">w = \gamma\lambda + i\,\phi</annotation></semantics></math></span>, or metres east/north</td>
+<td style="text-align: left;">degrees (isotropic) or m</td>
+<td style="text-align: left;">the similarity fit; rectification works in metres</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;"><strong>WGS84</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>ϕ</mi><mo>,</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\phi, \lambda)</annotation></semantics></math></td>
+<td style="text-align: left;">degrees on the ellipsoid</td>
+<td style="text-align: left;">RelateDB, GeoJSON (as <code>[lon, lat]</code>), GPS</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7</td>
+<td style="text-align: left;"><strong>Web Mercator layer and screen pixels</strong></td>
+<td style="text-align: left;">px; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> down; the screen also rotates</td>
+<td style="text-align: left;">Leaflet, the drawing</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<figure id="fig-transform_journey"><a href="figures/transform_journey.svg">
+<img src="figures/transform_journey.svg" alt="The journey of one point: photo pixels, the VLM’s 0–1000 grid, the flipped complex plane, the similarity, and the WGS84 overlay. The same five panels are the five steps of pixel_to_gps." />
+</a><figcaption>
+<span class="number">Figure 4.1</span> The journey of one point: photo pixels, the VLM’s 0–1000 grid, the flipped complex plane, the similarity, and the WGS84 overlay. The same five panels are the five steps of <code>pixel_to_gps</code>.
+</figcaption></figure>
+</div>
+<div class="aside aside-picture">
+<div class="eyebrow">
+The Big Picture
+</div>
+<p>A photo counts its rows from the top down; a map counts north upwards. A sloppy program forgets to flip, and your map comes out upside down and mirror-imaged, which is surprisingly easy to miss on a symmetric park (until you try to walk to the café and end up in a parallel-universe parking lot). TrailGraph flips once, at a single, well-tested place.</p>
+</div>
+<div class="callout callout-concept">
+<div class="eyebrow">
+Core Concept
+</div>
+<div class="callout-title">
+Tangent Plane, Conformal, and Anisotropic
+</div>
+<p>Imagine pressing a stiff sheet of cardboard against the side of an orange at one spot. Right where it touches, the curved orange looks flat—that flat sheet is the <strong>tangent plane</strong>.</p>
+<p>A map is <strong>conformal</strong> (from <em>con-form</em>, “same shape”) if tiny squares and circles on the ground stay true squares and circles on the map, without getting squished in one direction. If east–west distances get stretched differently from north–south distances, the map is <strong>anisotropic</strong> (<em>an-</em> “not”, <em>iso-</em> “equal”, <em>tropic</em> “direction”)—like printing a photo on a rubber band and pulling only sideways.</p>
+</div>
+<div>
+<figure id="fig-concept_anisotropy_rubberband"><a href="figures/concept_anisotropy_rubberband.svg">
+<img src="figures/concept_anisotropy_rubberband.svg" alt="Visualizing isotropy vs. anisotropy: on a conformal grid (left), circles stay true circles. On an anisotropic grid (right)—like a map printed on a rubber band pulled sideways, or raw unscaled longitude/latitude degrees—circles squash into ovals." />
+</a><figcaption>
+<span class="number">Figure 4.2</span> Visualizing isotropy vs. anisotropy: on a conformal grid (left), circles stay true circles. On an anisotropic grid (right)—like a map printed on a rubber band pulled sideways, or raw unscaled longitude/latitude degrees—circles squash into ovals.
+</figcaption></figure>
+</div>
+<div class="run-in">
+<p><strong>In the codebase (Rust): how <code>detect_coord_space</code> stops coordinate mix-ups.</strong> When a vision-language model (VLM) returns POI coordinates, <a href="https://github.com/alexandre-k/trailgraph/blob/master/src/plan.rs"><code>detect_coord_space</code></a> inspects the <em>entire batch</em> once before picking a single coordinate space:</p>
+</div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb6-1"><a href="chapter-4.html#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// src/plan.rs — pick ONE coordinate space for the whole reply</span></span>
+<span id="cb6-2"><a href="chapter-4.html#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> all_unit <span class="op">=</span> finite_points<span class="op">.</span>iter()<span class="op">.</span>all(<span class="op">|</span>point<span class="op">|</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="chapter-4.html#cb6-3" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">0.0</span><span class="op">..=</span><span class="dv">1.0</span>)<span class="op">.</span>contains(<span class="op">&amp;</span>point[<span class="dv">0</span>])</span>
+<span id="cb6-4"><a href="chapter-4.html#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">&amp;&amp;</span> (<span class="dv">0.0</span><span class="op">..=</span><span class="dv">1.0</span>)<span class="op">.</span>contains(<span class="op">&amp;</span>point[<span class="dv">1</span>])</span>
+<span id="cb6-5"><a href="chapter-4.html#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>)<span class="op">;</span></span>
+<span id="cb6-6"><a href="chapter-4.html#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> all_unit <span class="op">{</span></span>
+<span id="cb6-7"><a href="chapter-4.html#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="pp">CoordSpace::</span>UnitFloat<span class="op">;</span></span>
+<span id="cb6-8"><a href="chapter-4.html#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-9"><a href="chapter-4.html#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> exceeds_thousand <span class="op">=</span> finite_points</span>
+<span id="cb6-10"><a href="chapter-4.html#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>iter()</span>
+<span id="cb6-11"><a href="chapter-4.html#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>any(<span class="op">|</span>point<span class="op">|</span> point[<span class="dv">0</span>] <span class="op">&gt;</span> <span class="dv">1000.0</span> <span class="op">||</span> point[<span class="dv">1</span>] <span class="op">&gt;</span> <span class="dv">1000.0</span>)<span class="op">;</span></span>
+<span id="cb6-12"><a href="chapter-4.html#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> exceeds_thousand <span class="op">&amp;&amp;</span> image_width <span class="op">&gt;</span> <span class="dv">1.0</span> <span class="op">&amp;&amp;</span> image_height <span class="op">&gt;</span> <span class="dv">1.0</span> <span class="op">{</span></span>
+<span id="cb6-13"><a href="chapter-4.html#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="pp">CoordSpace::</span>RawPixels <span class="op">{</span></span>
+<span id="cb6-14"><a href="chapter-4.html#cb6-14" aria-hidden="true" tabindex="-1"></a>        width<span class="op">:</span> image_width<span class="op">,</span></span>
+<span id="cb6-15"><a href="chapter-4.html#cb6-15" aria-hidden="true" tabindex="-1"></a>        height<span class="op">:</span> image_height<span class="op">,</span></span>
+<span id="cb6-16"><a href="chapter-4.html#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb6-17"><a href="chapter-4.html#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-18"><a href="chapter-4.html#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="pp">CoordSpace::</span>NormalizedThousand</span></code></pre></div>
+<div class="callout callout-exercise">
+<div class="eyebrow">
+Chapter 4 Workshop
+</div>
+<div class="callout-title">
+Coordinate Systems &amp; Teleporting Toilets! (3-Tier Ladder)
+</div>
+<ul>
+<li><strong>Level 1 — Warm-Up (Simple):</strong> A pixel sits at <code>(x = 300, y = 200)</code> in photo coordinates (where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> points <strong>down</strong>). Write its flipped complex coordinate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>x</mi><mo>−</mo><mi>i</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">z = x - iy</annotation></semantics></math>. If you forget the minus sign on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, which way does the map flip?</li>
+<li><strong>Level 2 — Field Practice (Intermediate):</strong> A VLM inspects a <code>1280 × 960</code> station board and returns <code>Toilet</code> at <code>[0.8, 0.9]</code> and <code>Exit A</code> at <code>[450, 620]</code>. Which <code>CoordSpace</code> does <code>detect_coord_space</code> select for the batch, and what pixel coordinate <code>(x, y)</code> does <code>Exit A</code> land on?</li>
+<li><strong>Level 3 — Deep Dive (Difficult):</strong> Suppose a VLM returns 10 places in <code>[0, 1000]</code> coordinates, including a genuinely top-left entrance at <code>[1, 1]</code> and a central station at <code>[500, 500]</code>. Explain what happens if a naive parser classifies <em>each point individually</em> instead of choosing one space per reply—and calculate how many pixels <code>[1, 1]</code> teleports on a <code>1000 × 1000</code> photo!</li>
+</ul>
+</div>
+<div class="callout callout-solution">
+<div class="callout-title">
+Complete Step-by-Step Solutions
+</div>
+<ul>
+<li><p><strong>Level 1 (Warm-Up):</strong></p>
+<ol>
+<li>Plug <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>300</mn><mo>,</mo><mi>y</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">x = 300, y = 200</annotation></semantics></math> into <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>x</mi><mo>−</mo><mi>i</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">z = x - iy</annotation></semantics></math>: <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>300</mn><mo>−</mo><mn>200</mn><mi>i</mi></mrow><annotation encoding="application/x-tex">z = 300 - 200i</annotation></semantics></math></strong>.</li>
+<li>Forgetting the minus sign keeps <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> pointing downward while north points upward—so the map comes out <strong>mirror-imaged upside down</strong> (east and west swapped or north and south flipped)!</li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> Complex multiplication can spin and zoom, never mirror—so flipping <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> once up front makes photo space right-handed, matching Earth’s <code>(east, north)</code>.</p></li>
+<li><p><strong>Level 2 (Field Practice):</strong></p>
+<ol>
+<li><code>all_unit</code> is <code>false</code> because <code>Exit A</code> has <code>450 &gt; 1.0</code>.</li>
+<li><code>exceeds_thousand</code> is <code>false</code> because no value exceeds <code>1000.0</code>.</li>
+<li>Therefore <code>detect_coord_space</code> picks <strong><code>CoordSpace::NormalizedThousand</code></strong> (<code>[0, 1000]</code> grid) for the entire batch.</li>
+<li>Convert <code>Exit A</code>: UV <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mrow><mo stretchy="false" form="prefix">(</mo><mn>450</mn><mi>/</mi><mn>1000</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>620</mn><mi>/</mi><mn>1000</mn><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.45</mn><mo>,</mo><mn>0.62</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">= (450/1000,\; 620/1000) = (0.45, 0.62)</annotation></semantics></math></span>. Multiply by <code>(1280, 960)</code>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.45</mn><mo>×</mo><mn>1280</mn><mo>=</mo><mrow><mn>𝟓𝟕𝟔</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="bold"> 𝐩𝐱</mtext></mrow></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><mn>0.62</mn><mo>×</mo><mn>960</mn><mo>=</mo><mrow><mn mathvariant="bold">595.2</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="bold"> 𝐩𝐱</mtext></mrow></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">x = 0.45 \times 1280 = \mathbf{576\text{ px}}, \qquad y = 0.62 \times 960 = \mathbf{595.2\text{ px}}.</annotation></semantics></math></li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> Normalizing everything into <code>[0, 1]</code> UV means downscaling the photo for the VLM never shifts a single POI!</p></li>
+<li><p><strong>Level 3 (Deep Dive):</strong></p>
+<ol>
+<li>A point-by-point parser sees <code>[1, 1]</code> has both values in <code>[0.0, 1.0]</code>, so it misclassifies <code>[1, 1]</code> as <code>UnitFloat</code> (<code>UV = (1.0, 1.0)</code> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> pixel <strong><code>(1000, 1000)</code></strong>, bottom-right corner!) instead of <code>[0, 1000]</code> (<code>UV = (0.001, 0.001)</code> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> pixel <strong><code>(1, 1)</code></strong>, top-left corner!).</li>
+<li>Teleport distance: <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><msup><mrow><mo stretchy="false" form="prefix">(</mo><mn>1000</mn><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false" form="prefix">(</mo><mn>1000</mn><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mo>=</mo><mn>999</mn><msqrt><mn>2</mn></msqrt><mo>≈</mo><mrow><mn>𝟏</mn><mspace width="0.167em"></mspace><mn>𝟒𝟏𝟑</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="bold"> 𝐩𝐱</mtext></mrow></mrow></mrow><annotation encoding="application/x-tex">\sqrt{(1000 - 1)^2 + (1000 - 1)^2} = 999\sqrt{2} \approx \mathbf{1\,413\text{ px}}</annotation></semantics></math></span>—literally across the entire diagonal of the map!</li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> One coordinate-space decision per payload (<code>src/plan.rs</code>) eliminates split-brain POI teleportation forever.</p></li>
+</ul>
+</div>
+<div class="aside aside-hood">
+<div class="eyebrow">
+Under the Hood
+</div>
+<p>Steps 2 → 3 happen in <code>src/plan.rs</code>: a VLM may answer in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math> floats, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1000</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1000]</annotation></semantics></math> integers or raw pixels, and it does not always say which. <code>detect_coord_space</code> decides <strong>one space for the whole reply</strong> (all values in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math> → unit floats; any value above 1000 with known image size → raw pixels; otherwise the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1000</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1000]</annotation></semantics></math> grid), so a reply never mixes interpretations point by point (otherwise half the toilets in Tokyo would quietly teleport into the top-left corner of the map); out-of-range, <code>NaN</code> and infinite values are dropped. Steps 4 → 6 are <code>pixel_to_gps</code> and <code>AffineTransform::apply</code> in <code>src/graph/types_and_helpers.rs</code> (mirrored by <code>createPixelToGpsTransform</code> / <code>applyPixelToGpsTransform</code> in <code>web/js/coord-math.js</code>). Step 7 is Leaflet’s job; Chapter <a href="chapter-9.html#sec-9">9</a> explains how the rotated screen relates to it.</p>
+</div>
+<nav class="turn" aria-label="Pages"><a class="previous" href="part-ii.html" rel="prev"><small>Previous</small>Geometry: from pixels to the planet</a><a class="next" href="chapter-5.html" rel="next"><small>Next</small>The similarity transform</a></nav></main>
+</body>
+</html>

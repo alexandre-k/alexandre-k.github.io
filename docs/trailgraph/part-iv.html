@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphs and routing · TrailGraph</title>
+<meta name="description" content="Geometry, computer vision, graph algorithms and satellite positioning, derived step by step">
+<meta property="og:title" content="Graphs and routing · TrailGraph">
+<meta property="og:image" content="cover.jpg">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="book.css">
+<script src="search.js" defer></script>
+</head>
+<body class="part">
+<header class="bar">
+<a class="home" href="index.html">TrailGraph</a>
+<form role="search"><input type="search" id="search" placeholder="Search the book" aria-label="Search the book" autocomplete="off"><div id="results" hidden></div></form>
+<a class="download" href="trailgraph-guide.pdf">PDF</a>
+</header>
+<details class="menu"><summary>Contents</summary><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html" aria-current="page"><span class="number">Part IV</span> Graphs and routing</a><ol><li><a href="part-iv.html#sec-toolkitiv-our-running-lab-dataset-demo-trailgraph-20261211-1333-rl">Our Running Lab Dataset: <code>demo/trailgraph-20261211-1333.rl</code></a></li></ol></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></details><nav class="side" aria-label="Contents"><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html" aria-current="page"><span class="number">Part IV</span> Graphs and routing</a><ol><li><a href="part-iv.html#sec-toolkitiv-our-running-lab-dataset-demo-trailgraph-20261211-1333-rl">Our Running Lab Dataset: <code>demo/trailgraph-20261211-1333.rl</code></a></li></ol></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></nav>
+<main><div class="part-art" style="background-image:url(part-IV.jpg)"></div><h1 class="part" id="sec-iv"><span class="number">Part IV</span> Graphs and routing</h1>
+<h1 class="toolkit" id="sec-toolkitiv">Zero-Prerequisites Toolkit</h1>
+<div class="chapter-subtitle">
+<p>Graphs, Adjacency Pointers, Min-Heaps &amp; Cypher Patterns</p>
+</div>
+<p>Before diving into RelateDB, query planners, and Dijkstra’s algorithm, let’s unpack the core graph-database concepts you need—using zero computer-science prerequisites!</p>
+<div class="callout callout-concept">
+<div class="eyebrow">
+Core Concept
+</div>
+<div class="callout-title">
+Graphs, Postcard Pointers vs. Phonebooks, Min-Heaps, and Cypher ASCII Art
+</div>
+<ul>
+<li><strong>Property graph</strong>: dots (<strong>nodes / vertices</strong>, like trail junctions and toilets) linked by arrows (<strong>relationships / edges</strong>, like ski runs and footpaths), where <em>both</em> dots and arrows carry sticky-note key–value properties (<code>{name: '北入口', category: 'landmark'}</code> on a node; <code>{distance_m: 839.2, bidirectional: false}</code> on an arrow).</li>
+<li><strong>Index-free adjacency (postcards with direct room numbers) vs. B-tree joins (a 10,000-page phonebook)</strong>: imagine asking <em>“from North Entrance, what junctions can I reach in 5 turns?”</em> A relational SQL database flips through a giant global phonebook (<strong>B-tree</strong>) at <em>every single turn</em> to look up who connects to whom. A native graph store like RelateDB instead staples a <strong>postcard with the exact memory/page address of its neighbours</strong> directly onto every junction—hopping from junction to junction is just following a direct room number, no matter how many other maps sit in the building!</li>
+<li><strong>Priority queue (binary min-heap)</strong>: a VIP waiting room where you drop in <code>(distance, junction)</code> tickets in any order, and asking <em>“who’s next?”</em> (<code>heap.pop()</code>) <strong>always</strong> hands you the ticket with the <strong>smallest distance</strong> in just <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mo>log</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log V)</annotation></semantics></math> steps.</li>
+<li><strong>Cypher pattern</strong>: a visual ASCII-art database query! Writing <code>(:POI)-[:SNAPPED_TO]-&gt;(:Junction)</code> literally draws the node-arrow-node picture you want RelateDB to match on the chalkboard.</li>
+<li><strong>Three-valued <code>NULL</code> logic</strong>: in databases, a missing property (<code>p.name_en</code> on a Japanese-only shrine) is not <code>""</code> (empty text) and not <code>FALSE</code>—it is <strong><code>NULL</code> (“I don’t know!”)</strong>, which quietly turns comparisons like <code>NULL &lt;&gt; 'wc'</code> and <code>NOT NULL</code> into <code>NULL</code> (dropped by <code>WHERE</code>) unless you wrap them in <code>coalesce(p.name_en, '')</code>!</li>
+</ul>
+</div>
+<div class="callout callout-symbols">
+<div class="callout-title">
+Cypher ASCII-Art &amp; Complexity Symbol Decoder (Part <a href="part-iv.html#sec-iv">IV</a>)
+</div>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 62%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cypher / Math Syntax</th>
+<th style="text-align: left;">Plain-English Translation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>(p:POI {map_id: $map_id})</code></td>
+<td style="text-align: left;">Match a <strong>node</strong> nicknamed <code>p</code> with label <code>:POI</code> whose <code>map_id</code> equals parameter <code>$map_id</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>-[r:LIFT_TO]-&gt;</code></td>
+<td style="text-align: left;">Follow a <strong>directed</strong> relationship nicknamed <code>r</code> of type <code>:LIFT_TO</code> strictly left-to-right (uphill).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>-[:PATH_TO</code> or <code>:SKI_RUN]-</code></td>
+<td style="text-align: left;">Match <strong>either</strong> <code>:PATH_TO</code> <strong>or</strong> <code>:SKI_RUN</code> (separated by <code>|</code>) in <strong>either</strong> direction (note the missing <code>&gt;</code>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>*1..30</code></td>
+<td style="text-align: left;">Repeat this relationship pattern between <strong>1 and 30 hops</strong> in a row (variable-length traversal).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>shortestPath((a)-[*1..30]-(b))</code></td>
+<td style="text-align: left;">Find <strong>one</strong> fewest-hop path by breadth-first search instead of enumerating every winding trail.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>$map_id</code>, <code>$ids</code>, <code>$by_id</code></td>
+<td style="text-align: left;">Query <strong>parameters</strong> bound safely outside the query string (no SQL/Cypher injection, reusable query plan).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>E</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub></mrow><annotation encoding="application/x-tex">V,\ E,\ d_{\text{avg}}</annotation></semantics></math></td>
+<td style="text-align: left;">Number of <strong>vertices</strong> (nodes), <strong>edges</strong> (relationships), and average outgoing edges per junction.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mi>d</mi></msup><annotation encoding="application/x-tex">b^d</annotation></semantics></math></td>
+<td style="text-align: left;">Exponential branching blowup: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> choices per fork raised to hop depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(R \cdot E)</annotation></semantics></math> vs. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(E + R)</annotation></semantics></math></td>
+<td style="text-align: left;">Scanning all <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> edges once per input row <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> (slow cliff!) vs. scanning <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> <strong>once</strong> with a hash-set probe (fast!).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<h2 class="plainsection" id="sec-toolkitiv-our-running-lab-dataset-demo-trailgraph-20261211-1333-rl">Our Running Lab Dataset: <code>demo/trailgraph-20261211-1333.rl</code></h2>
+<p>Every worked example, benchmark, query trace, figure, and workshop solution in Part <a href="part-iv.html#sec-iv">IV</a> is measured directly against the repository’s real self-contained demo bundle, <code>demo/trailgraph-20261211-1333.rl</code> (9.58 MB, carrying <strong>3 scanned maps</strong>, <strong>9,022 nodes</strong>, <strong>14,219 relationships</strong>, and <strong>4 embedded map photos</strong> inside a single RelateDB v1.5.0 file). To explore it yourself without touching the original file’s writer lock, copy it to <code>/tmp/</code> and open it read-only:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb31-1"><a href="part-iv.html#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> demo/trailgraph-20261211-1333.rl /tmp/trailgraph-demo.rl</span>
+<span id="cb31-2"><a href="part-iv.html#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;MATCH (m:MapRecord)</span></span>
+<span id="cb31-3"><a href="part-iv.html#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="st">RETURN m.id AS map_id, m.name AS name, m.map_type AS type,</span></span>
+<span id="cb31-4"><a href="part-iv.html#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="st">       m.node_count AS junctions, m.edge_count AS edges, m.poi_count AS pois</span></span>
+<span id="cb31-5"><a href="part-iv.html#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="st">ORDER BY m.created_at&quot;</span> <span class="dt">\</span></span>
+<span id="cb31-6"><a href="part-iv.html#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">relate</span> query <span class="at">--database</span> /tmp/trailgraph-demo.rl <span class="at">--read-only</span> <span class="at">--mode</span> jsonl</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb32-1"><a href="part-iv.html#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;map_id&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796959911-2&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Gyoda park&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;park&quot;</span><span class="fu">,</span></span>
+<span id="cb32-2"><a href="part-iv.html#cb32-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;junctions&quot;</span><span class="fu">:</span> <span class="dv">254</span><span class="fu">,</span> <span class="dt">&quot;edges&quot;</span><span class="fu">:</span> <span class="dv">652</span><span class="fu">,</span> <span class="dt">&quot;pois&quot;</span><span class="fu">:</span> <span class="dv">61</span><span class="fu">}</span></span>
+<span id="cb32-3"><a href="part-iv.html#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;map_id&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796960290-2&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796960290-2&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;ski&quot;</span><span class="fu">,</span></span>
+<span id="cb32-4"><a href="part-iv.html#cb32-4" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;junctions&quot;</span><span class="fu">:</span> <span class="dv">1597</span><span class="fu">,</span> <span class="dt">&quot;edges&quot;</span><span class="fu">:</span> <span class="dv">3900</span><span class="fu">,</span> <span class="dt">&quot;pois&quot;</span><span class="fu">:</span> <span class="dv">182</span><span class="fu">}</span></span>
+<span id="cb32-5"><a href="part-iv.html#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;map_id&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796963138-2&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796963138-2&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;town&quot;</span><span class="fu">,</span></span>
+<span id="cb32-6"><a href="part-iv.html#cb32-6" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;junctions&quot;</span><span class="fu">:</span> <span class="dv">1872</span><span class="fu">,</span> <span class="dt">&quot;edges&quot;</span><span class="fu">:</span> <span class="dv">5348</span><span class="fu">,</span> <span class="dt">&quot;pois&quot;</span><span class="fu">:</span> <span class="dv">181</span><span class="fu">}</span></span></code></pre></div>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 15%" />
+<col style="width: 11%" />
+<col style="width: 31%" />
+<col style="width: 10%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Map &amp; <code>map_id</code></th>
+<th style="text-align: right;">Junctions (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><annotation encoding="application/x-tex">d_{\text{avg}}</annotation></semantics></math>)</th>
+<th style="text-align: right;">POIs (<code>NULL name_en</code>)</th>
+<th style="text-align: left;">Walkable Edges</th>
+<th style="text-align: right;"><code>:NEAR</code> / <code>:OsmSeed</code></th>
+<th style="text-align: right;">Components (main)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Gyoda park</strong> (<code>map-1796959911-2</code>, park)</td>
+<td style="text-align: right;">254 (2.807)</td>
+<td style="text-align: right;">61 (37)</td>
+<td style="text-align: left;">774 <code>:PATH_TO</code>, 61 <code>:SNAPPED_TO</code></td>
+<td style="text-align: right;">285 / 414</td>
+<td style="text-align: right;">5 (241)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Niseko ski</strong> (<code>map-1796960290-2</code>, ski)</td>
+<td style="text-align: right;">1,597 (2.556)</td>
+<td style="text-align: right;">182 (127)</td>
+<td style="text-align: left;">2,158 <code>:SKI_RUN</code>, 2,044 <code>:PATH_TO</code>, 62 <code>:LIFT_TO</code>, 182 <code>:SNAPPED_TO</code></td>
+<td style="text-align: right;">1,300 / 1,641</td>
+<td style="text-align: right;">92 (1,365)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Funabashi town</strong> (<code>map-1796963138-2</code>, town)</td>
+<td style="text-align: right;">1,872 (2.954)</td>
+<td style="text-align: right;">181 (161)</td>
+<td style="text-align: left;">5,698 <code>:PATH_TO</code>, 12 <code>:SKI_RUN</code>, 181 <code>:SNAPPED_TO</code></td>
+<td style="text-align: right;">1,462 / 2,813</td>
+<td style="text-align: right;">35 (1,794)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Whole <code>.rl</code> totals</strong> <em>(+4 <code>:MapImage</code>)</em></td>
+<td style="text-align: right;"><strong>3,723</strong> (2.773)</td>
+<td style="text-align: right;"><strong>424</strong> (325)</td>
+<td style="text-align: left;"><strong>11,172</strong> walkable relationships</td>
+<td style="text-align: right;"><strong>3,047</strong> / <strong>4,868</strong></td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>(Why does Gyoda park list <code>edge_count: 652</code> on <code>:MapRecord</code> while RelateDB holds <code>774</code> <code>:PATH_TO</code> relationships? Because <code>652</code> counts the junction-to-junction path segments, and snapping the <code>61</code> POIs adds <code>61 × 2 = 122</code> bidirectional <code>poi_snap</code> <code>:PATH_TO</code> connectors: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>652</mn><mo>+</mo><mn>122</mn><mo>=</mo><mn>774</mn></mrow><annotation encoding="application/x-tex">652 + 122 = 774</annotation></semantics></math>!)</em></p>
+<nav class="turn" aria-label="Pages"><a class="previous" href="chapter-16.html" rel="prev"><small>Previous</small>CV, VLM, or both</a><a class="next" href="chapter-17.html" rel="next"><small>Next</small>A property graph in RelateDB</a></nav></main>
+</body>
+</html>

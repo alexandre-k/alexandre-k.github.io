@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A property graph in RelateDB · TrailGraph</title>
+<meta name="description" content="Geometry, computer vision, graph algorithms and satellite positioning, derived step by step">
+<meta property="og:title" content="A property graph in RelateDB · TrailGraph">
+<meta property="og:image" content="cover.jpg">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="book.css">
+<script src="search.js" defer></script>
+</head>
+<body class="chapter">
+<header class="bar">
+<a class="home" href="index.html">TrailGraph</a>
+<form role="search"><input type="search" id="search" placeholder="Search the book" aria-label="Search the book" autocomplete="off"><div id="results" hidden></div></form>
+<a class="download" href="trailgraph-guide.pdf">PDF</a>
+</header>
+<details class="menu"><summary>Contents</summary><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html" aria-current="page"><span class="number">17</span> A property graph in RelateDB</a><ol><li><a href="chapter-17.html#sec-17-1">17.1 The model</a></li><li><a href="chapter-17.html#sec-17-index-free-adjacency-vs-relational-joins-relatedb-page-layout">Math Room: Index-Free Adjacency vs. Relational Joins &amp; RelateDB Page Layout</a></li><li><a href="chapter-17.html#sec-17-2">17.2 Cypher vs SQL vs adjacency lists</a></li><li><a href="chapter-17.html#sec-17-combinatorial-path-explosion-1-30-vs-shortestpath-trail-isomorphism">Math Room: Combinatorial Path Explosion (<code>[*1..30]</code>) vs. <code>shortestPath</code> &amp; Trail Isomorphism</a></li><li><a href="chapter-17.html#sec-17-query-planner-execution-models-unwind-o-r-cdot-e-vs-chunked-where-in-o-e-r">Math Room: Query Planner Execution Models — <code>UNWIND</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(R \cdot E)</annotation></semantics></math>) vs. Chunked <code>WHERE IN</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(E + R)</annotation></semantics></math>)</a></li><li><a href="chapter-17.html#sec-17-3">17.3 War story: the two-minute query freeze (<code>[*1..30]</code> without <code>shortestPath</code>)</a></li><li><a href="chapter-17.html#sec-17-4">17.4 War story: why nested maps broke RelateDB 1.5 (<code>InvalidPropertyValueType</code>)</a></li><li><a href="chapter-17.html#sec-17-5">17.5 War story: the <code>UNWIND</code> full-scan cliff in OSM batch diffs</a></li><li><a href="chapter-17.html#sec-17-6">17.6 War story: the ghost file lock (<code>trailgraph.rl</code> &amp; <code>Database::clone</code>)</a></li></ol></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></details><nav class="side" aria-label="Contents"><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html" aria-current="page"><span class="number">17</span> A property graph in RelateDB</a><ol><li><a href="chapter-17.html#sec-17-1">17.1 The model</a></li><li><a href="chapter-17.html#sec-17-index-free-adjacency-vs-relational-joins-relatedb-page-layout">Math Room: Index-Free Adjacency vs. Relational Joins &amp; RelateDB Page Layout</a></li><li><a href="chapter-17.html#sec-17-2">17.2 Cypher vs SQL vs adjacency lists</a></li><li><a href="chapter-17.html#sec-17-combinatorial-path-explosion-1-30-vs-shortestpath-trail-isomorphism">Math Room: Combinatorial Path Explosion (<code>[*1..30]</code>) vs. <code>shortestPath</code> &amp; Trail Isomorphism</a></li><li><a href="chapter-17.html#sec-17-query-planner-execution-models-unwind-o-r-cdot-e-vs-chunked-where-in-o-e-r">Math Room: Query Planner Execution Models — <code>UNWIND</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(R \cdot E)</annotation></semantics></math>) vs. Chunked <code>WHERE IN</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(E + R)</annotation></semantics></math>)</a></li><li><a href="chapter-17.html#sec-17-3">17.3 War story: the two-minute query freeze (<code>[*1..30]</code> without <code>shortestPath</code>)</a></li><li><a href="chapter-17.html#sec-17-4">17.4 War story: why nested maps broke RelateDB 1.5 (<code>InvalidPropertyValueType</code>)</a></li><li><a href="chapter-17.html#sec-17-5">17.5 War story: the <code>UNWIND</code> full-scan cliff in OSM batch diffs</a></li><li><a href="chapter-17.html#sec-17-6">17.6 War story: the ghost file lock (<code>trailgraph.rl</code> &amp; <code>Database::clone</code>)</a></li></ol></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></nav>
+<main><svg class="trail" viewBox="0 0 982 90" aria-hidden="true"><polyline class="ahead" points="602,33.4 639,28.0 676,18.6 713,10.5 750,15.9 787,26.7 824,37.5 861,33.4 898,45.6 935,57.8 972,67.2"/><polyline class="walked" points="10,72.6 47,68.5 84,61.8 121,65.8 158,59.1 195,52.3 232,45.6 269,49.6 306,57.8 343,53.7 380,44.2 417,36.1 454,40.2 491,29.4 528,21.3 565,25.3 602,33.4"/><circle class="walked" cx="10" cy="72.6" r="2.6"/><circle class="walked" cx="47" cy="68.5" r="2.6"/><circle class="walked" cx="84" cy="61.8" r="2.6"/><circle class="walked" cx="121" cy="65.8" r="2.6"/><circle class="walked" cx="158" cy="59.1" r="2.6"/><circle class="walked" cx="195" cy="52.3" r="2.6"/><circle class="walked" cx="232" cy="45.6" r="2.6"/><circle class="walked" cx="269" cy="49.6" r="2.6"/><circle class="walked" cx="306" cy="57.8" r="2.6"/><circle class="walked" cx="343" cy="53.7" r="2.6"/><circle class="walked" cx="380" cy="44.2" r="2.6"/><circle class="walked" cx="417" cy="36.1" r="2.6"/><circle class="walked" cx="454" cy="40.2" r="2.6"/><circle class="walked" cx="491" cy="29.4" r="2.6"/><circle class="walked" cx="528" cy="21.3" r="2.6"/><circle class="walked" cx="565" cy="25.3" r="2.6"/><circle class="ahead" cx="639" cy="28.0" r="2.6"/><circle class="ahead" cx="676" cy="18.6" r="2.6"/><circle class="ahead" cx="713" cy="10.5" r="2.6"/><circle class="ahead" cx="750" cy="15.9" r="2.6"/><circle class="ahead" cx="787" cy="26.7" r="2.6"/><circle class="ahead" cx="824" cy="37.5" r="2.6"/><circle class="ahead" cx="861" cy="33.4" r="2.6"/><circle class="ahead" cx="898" cy="45.6" r="2.6"/><circle class="ahead" cx="935" cy="57.8" r="2.6"/><circle class="ahead" cx="972" cy="67.2" r="2.6"/><circle class="here" cx="602" cy="33.4" r="6.5"/><circle class="walked" cx="602" cy="33.4" r="2.8"/></svg><h1 class="chapter" id="sec-17"><span class="number">17</span> A property graph in RelateDB</h1>
+<div class="callout callout-story">
+<div class="eyebrow">
+History
+</div>
+<div class="callout-title">
+Leonhard Euler and the Seven Bridges of Königsberg (1736)
+</div>
+<p>In the 1730s, citizens of the Prussian city of Königsberg (now Kaliningrad) loved strolling across the Pregel River, whose two islands were joined to the north and south banks by <strong>seven bridges</strong>. A favourite Sunday puzzle haunted the town: <em>can you take a single walk that crosses every bridge <strong>exactly once</strong>?</em> Nobody could find a route, yet nobody could prove it impossible either. In 1736, the 29-year-old Swiss mathematician <strong>Leonhard Euler</strong> solved the riddle with a stroke of radical minimalism: he <strong>threw away the map’s geometry</strong>—the river’s width, the island shapes, the bridge lengths in metres—and reduced the entire city to <strong>4 dots</strong> (landmasses) and <strong>7 lines</strong> (bridges). Counting how many lines touched each dot (its <strong>degree</strong>: 3, 3, 3, and 5—all odd!), Euler observed that every time you pass <em>through</em> an intermediate landmass you must enter by one bridge and leave by another, consuming bridges in pairs. At most two dots (start and finish) can have odd degree; with four odd dots, the walk is <strong>mathematically impossible</strong>. By discarding metric geometry to study pure <strong>incidence topology</strong>, Euler invented <strong>graph theory</strong>—and every modern property graph (<code>(:Junction)-[:PATH_TO]-&gt;(:Junction)</code>) is a direct descendant of his 1736 sketch!</p>
+</div>
+<div id="portrait-euler" class="callout callout-profile">
+<img src="portraits/euler.jpg" class="portrait" alt="Leonhard Euler (1707–1783)" />
+<div class="callout-title">
+Leonhard Euler (1707–1783)
+</div>
+<div class="motto">
+The Inventor of Graph Theory and Master of Mathematical Abstraction.
+</div>
+<p>Working in St. Petersburg and Berlin—and producing nearly half of his monumental output <em>after going completely blind</em>—Euler founded graph theory, topology, and much of modern notation (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">f(x)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math>). His 1736 Königsberg paper (<em>Solutio problematis ad geometriam situs pertinentis</em>) gave us the exact abstraction behind TrailGraph’s nodes, edges, vertex degrees, and <strong>Eulerian trails</strong> (walks that never repeat an edge—the very rule openCypher enforces nearly three centuries later!).</p>
+</div>
+<h2 class="section" id="sec-17-1"><span class="number">17.1</span> The model</h2>
+<p>A <strong>property graph</strong> has nodes and directed relationships, each with a label (or type) and key–value properties. A trail network is one almost by definition: junctions are nodes, path segments are relationships, and a place is a node linked to the junction where it meets the paths. TrailGraph stores every map in <strong>RelateDB</strong>, an embedded graph database (one file, <code>trailgraph.rl</code>, no separate database daemon) queried in <strong>Cypher</strong>.</p>
+<p>Each uploaded map gets a unique <code>map_id</code> (for example <code>map-1796959911-2</code> for Gyoda park or <code>map-1796960290-2</code> for Niseko), stamped on its routable nodes and relationships as both <code>map_id</code> and the older <code>scn</code> (“scenario”), so maps stay cleanly isolated inside one <code>.rl</code> file. A fresh install starts with an empty database: there are no built-in demo maps.</p>
+<div>
+<figure id="fig-graph_schema_visual_map"><a href="figures/graph_schema_visual_map.svg">
+<img src="figures/graph_schema_visual_map.svg" alt="TrailGraph’s property-graph topology populated with real nodes and edges around the Ace family pair chairlift on Niseko (map-1796960290-2) in demo/trailgraph-20261211-1333.rl: metadata (:MapRecord, :MapImage, isolated :OsmSeed), attached :POI nodes, one-way uphill :LIFT_TO, bidirectional :SKI_RUN pairs, and the non-walkable dashed :NEAR halo." />
+</a><figcaption>
+<span class="number">Figure 17.1</span> TrailGraph’s property-graph topology populated with real nodes and edges around the Ace family pair chairlift on Niseko (<code>map-1796960290-2</code>) in <code>demo/trailgraph-20261211-1333.rl</code>: metadata (<code>:MapRecord</code>, <code>:MapImage</code>, isolated <code>:OsmSeed</code>), attached <code>:POI</code> nodes, one-way uphill <code>:LIFT_TO</code>, bidirectional <code>:SKI_RUN</code> pairs, and the non-walkable dashed <code>:NEAR</code> halo.
+</figcaption></figure>
+</div>
+<div class="run-in">
+<p><strong>Node labels.</strong></p>
+</div>
+<ul>
+<li><code>:MapRecord {id, map_id, name, map_type, created_at, image_width, image_height, center_lat, center_lon, min_lat, max_lat, min_lon, max_lon, transform_json, image_path, vlm_status, source, node_count, poi_count, edge_count}</code>, plus, for a rectified map, <code>original_image_path, original_width, original_height, original_model_json</code> (and <code>osm_tolerance_m, osm_changeset_id</code> when OSM merge runs).</li>
+<li><code>:Junction {id, name, kind: 'junction', lat, lon, px_x, px_y, split, scn, map_id, hidden: true, goal: false}</code>; <code>split: true</code> marks junctions created by snapping a POI onto an edge.</li>
+<li><code>:POI {id, name, name_en, kind, category, lat, lon, px_x, px_y, scn, map_id, hidden: false, goal, snapped}</code>; POIs merged from OpenStreetMap also carry <code>source: 'osm'</code>, whereas scanned POIs omit <code>source</code> (and <strong>325 of 424</strong> POIs in <code>demo/trailgraph-20261211-1333.rl</code> have <code>name_en: null</code>!).</li>
+<li><code>:MapImage {image_of, role, mime, byte_count, data_base64}</code> (<code>src/graph/map_images.rs</code>): carries each map’s work <code>photo</code> (and rectified <code>original</code>) inside exported <code>.rl</code> bundles. Notice it deliberately has <strong>no <code>scn</code> or <code>map_id</code></strong> property, so routing, map readers, and deletes never accidentally touch megabyte base64 blobs!</li>
+<li><code>:OsmSeed</code>, <code>:OsmRemovalCandidate</code>, <code>:OsmChangeset</code> (<code>src/graph/osm_store.rs</code>): OpenStreetMap conflation cache and audit state, isolated behind <code>osm_map_id</code> (not <code>scn</code> / <code>map_id</code>), so routing and share exports stay completely blind to them.</li>
+</ul>
+<div class="run-in">
+<p><strong>Relationship types.</strong> Walkable ones (<code>TRAVERSABLE_RELATIONSHIP_TYPES</code> in <code>src/graph/proximity.rs</code>) are <code>PATH</code>, <code>PATH_TO</code>, <code>SNAPPED_TO</code>, <code>LIFT_TO</code>, <code>SKI_RUN</code> and <code>EXIT_TO</code>. Every path edge carries <code>{id, mid, dist_m, distance_m, length_m, kind, path_type, grade, line_style, extraction, difficulty, step_free, source, scn, map_id, color, bridged, confidence, bidirectional}</code>.</p>
+</div>
+<ul>
+<li><code>(:Junction)-[:PATH_TO]-&gt;(:Junction)</code>: roads, walkways, trails (<code>path_type</code> <code>road</code>, <code>walkway</code>, <code>hiking_trail</code>; dashed strokes become trails), stored <strong>in both directions</strong> (a forward edge like <code>map-1796959911-2-e_0</code> and a <code>-rev</code> twin <code>map-1796959911-2-e_0-rev</code> with the flat <code>mid</code> vertex list reversed).</li>
+<li><code>(:Junction)-[:SKI_RUN]-&gt;(:Junction)</code>: runs, stored in both directions, <code>difficulty</code> <code>beginner</code> / <code>intermediate</code> / <code>expert</code>. On Niseko (<code>map-1796960290-2</code>), that is 956 beginner edges (478 segments, 77.6 km), 696 expert edges (348 segments, 61.8 km), and 506 intermediate edges (253 segments, 43.2 km).</li>
+<li><code>(:Junction)-[:LIFT_TO]-&gt;(:Junction)</code>: lifts, <strong>one direction only</strong>, uphill (<code>bidirectional: false</code>). On the image “up” is assumed to be uphill: <code>merge.rs</code> swaps a lift’s ends so that it runs from the larger image <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> to the smaller (<code>orient_lifts_by_image_y</code>). On Niseko (<code>map-1796960290-2</code>), <code>Ace family pair</code> (<code>osm-j1</code>) rides <strong>839.2 m uphill</strong> to <code>osm-j2</code> (<code>1</code> <code>:LIFT_TO</code> edge), while querying the reverse direction <code>osm-j2 -&gt; osm-j1</code> returns <strong>0</strong>!</li>
+<li><code>(:POI)-[:SNAPPED_TO]-&gt;(:Junction)</code>: <code>{dist_m, snap_px, difficulty: 'easy', step_free: true, source: 'merge', …}</code>, plus a pair of <code>PATH_TO</code> edges of <code>extraction: 'poi_snap'</code> so routers that only follow <code>PATH_TO</code> still reach the place. Routing and Cypher patterns traverse <code>SNAPPED_TO</code> in both directions.</li>
+<li><code>:NEAR {distance_m, near_kind, radius_m}</code>: <strong>never walkable</strong>. A pre-materialized spatial fact (<em>“this POI is 61.1 m from <code>osm-j664</code>”</em> or <em>“dead end <code>osm-j36</code> sits 25.9 m from <code>osm-j13</code>”</em>), rebuilt for the whole map whenever its graph changes (<code>rebuild_near_links_in_connection</code> in <code>src/graph/proximity.rs</code>): up to <code>NEAR_LINKS_PER_NODE = 3</code> nearest junctions within <code>DEFAULT_NEAR_RADIUS_METERS = 120.0 m</code> for each POI (<code>poi_to_path</code>) and for each degree-1 dead end (<code>dead_end_to_path</code>, excluding its already-connected neighbour). Every router and map reader explicitly excludes <code>:NEAR</code>.</li>
+</ul>
+<p>Here are three real <code>README.md</code>-style exploration queries verified directly against <code>demo/trailgraph-20261211-1333.rl</code>:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb33-1"><a href="chapter-17.html#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- 1. Kilometres of Niseko ski run by grade (halved because runs are stored fwd + -rev)</span></span>
+<span id="cb33-2"><a href="chapter-17.html#cb33-2" aria-hidden="true" tabindex="-1"></a>MATCH ()<span class="op">-</span>[run<span class="ch">:SKI_RUN</span> {map_id: <span class="st">&#39;map-1796960290-2&#39;</span>}]<span class="op">-&gt;</span>()</span>
+<span id="cb33-3"><a href="chapter-17.html#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> run.difficulty <span class="kw">AS</span> difficulty,</span>
+<span id="cb33-4"><a href="chapter-17.html#cb33-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">count</span>(<span class="op">*</span>) <span class="op">/</span> <span class="dv">2</span> <span class="kw">AS</span> segments,</span>
+<span id="cb33-5"><a href="chapter-17.html#cb33-5" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(<span class="fu">sum</span>(run.distance_m) <span class="op">/</span> <span class="fl">2000.0</span>, <span class="dv">2</span>) <span class="kw">AS</span> km</span>
+<span id="cb33-6"><a href="chapter-17.html#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> km <span class="kw">DESC</span></span></code></pre></div>
+<pre class="text"><code>{&quot;difficulty&quot;:&quot;beginner&quot;,&quot;segments&quot;:478,&quot;km&quot;:77.61}
+{&quot;difficulty&quot;:&quot;expert&quot;,&quot;segments&quot;:348,&quot;km&quot;:61.82}
+{&quot;difficulty&quot;:&quot;intermediate&quot;,&quot;segments&quot;:253,&quot;km&quot;:43.16}</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb35-1"><a href="chapter-17.html#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- 2. Verify one-way uphill LIFT_TO on Ace family pair (Niseko: 839.2 m up, 0 down!)</span></span>
+<span id="cb35-2"><a href="chapter-17.html#cb35-2" aria-hidden="true" tabindex="-1"></a>MATCH (station<span class="ch">:POI</span> {<span class="kw">id</span>: <span class="st">&#39;map-1796960290-2-osm-node-242920053&#39;</span>})</span>
+<span id="cb35-3"><a href="chapter-17.html#cb35-3" aria-hidden="true" tabindex="-1"></a>      <span class="op">-</span>[<span class="ch">:SNAPPED_TO</span>]<span class="op">-&gt;</span>(bot<span class="ch">:Junction</span>)<span class="op">-</span>[lift<span class="ch">:LIFT_TO</span>]<span class="op">-&gt;</span>(top<span class="ch">:Junction</span>)</span>
+<span id="cb35-4"><a href="chapter-17.html#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> station.name <span class="kw">AS</span> station, bot.<span class="kw">id</span> <span class="kw">AS</span> bottom, top.<span class="kw">id</span> <span class="kw">AS</span> top,</span>
+<span id="cb35-5"><a href="chapter-17.html#cb35-5" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(lift.distance_m, <span class="dv">1</span>) <span class="kw">AS</span> ride_m</span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb36-1"><a href="chapter-17.html#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;station&quot;</span><span class="fu">:</span> <span class="st">&quot;Ace family pair&quot;</span><span class="fu">,</span> <span class="dt">&quot;bottom&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796960290-2-osm-j1&quot;</span><span class="fu">,</span></span>
+<span id="cb36-2"><a href="chapter-17.html#cb36-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;top&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796960290-2-osm-j2&quot;</span><span class="fu">,</span> <span class="dt">&quot;ride_m&quot;</span><span class="fu">:</span> <span class="fl">839.2</span><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb37-1"><a href="chapter-17.html#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- 3. Provenance audit on Funabashi town (CV traced vs bridged vs OSM merged — 62.6 ms)</span></span>
+<span id="cb37-2"><a href="chapter-17.html#cb37-2" aria-hidden="true" tabindex="-1"></a>MATCH ()<span class="op">-</span>[<span class="kw">segment</span>]<span class="op">-&gt;</span>()</span>
+<span id="cb37-3"><a href="chapter-17.html#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="kw">segment</span>.map_id <span class="op">=</span> <span class="st">&#39;map-1796963138-2&#39;</span></span>
+<span id="cb37-4"><a href="chapter-17.html#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> <span class="kw">type</span>(<span class="kw">segment</span>) <span class="kw">IN</span> [<span class="st">&#39;PATH_TO&#39;</span>, <span class="st">&#39;SKI_RUN&#39;</span>, <span class="st">&#39;LIFT_TO&#39;</span>]</span>
+<span id="cb37-5"><a href="chapter-17.html#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> <span class="kw">segment</span>.<span class="kw">source</span> <span class="kw">AS</span> <span class="kw">source</span>, <span class="kw">segment</span>.extraction <span class="kw">AS</span> extraction,</span>
+<span id="cb37-6"><a href="chapter-17.html#cb37-6" aria-hidden="true" tabindex="-1"></a>       <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">AS</span> edges, <span class="fu">round</span>(<span class="fu">sum</span>(<span class="kw">segment</span>.distance_m) <span class="op">/</span> <span class="fl">1000.0</span>, <span class="dv">1</span>) <span class="kw">AS</span> km</span>
+<span id="cb37-7"><a href="chapter-17.html#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> edges <span class="kw">DESC</span></span></code></pre></div>
+<pre class="text"><code>{&quot;source&quot;:&quot;osm&quot;,&quot;extraction&quot;:&quot;osm&quot;,&quot;edges&quot;:3726,&quot;km&quot;:265.3}
+{&quot;source&quot;:&quot;unified-cv-vlm&quot;,&quot;extraction&quot;:&quot;traced&quot;,&quot;edges&quot;:1326,&quot;km&quot;:70.9}
+{&quot;source&quot;:&quot;reextract_manual&quot;,&quot;extraction&quot;:&quot;poi_snap&quot;,&quot;edges&quot;:300,&quot;km&quot;:4.1}
+{&quot;source&quot;:&quot;osm&quot;,&quot;extraction&quot;:&quot;traced&quot;,&quot;edges&quot;:230,&quot;km&quot;:11.3}
+{&quot;source&quot;:&quot;unified-cv-vlm&quot;,&quot;extraction&quot;:&quot;bridged&quot;,&quot;edges&quot;:66,&quot;km&quot;:2.9}
+{&quot;source&quot;:&quot;merge&quot;,&quot;extraction&quot;:&quot;poi_snap&quot;,&quot;edges&quot;:62,&quot;km&quot;:5.7}</code></pre>
+<div class="callout callout-concept">
+<div class="callout-title">
+There are No Dumb Questions (Chapter <a href="chapter-17.html#sec-17">17</a> — Schema Design)
+</div>
+<div class="run-in">
+<p><strong>Q: Wait—if a footpath lets you walk both ways, why does TrailGraph store TWO directed <code>:PATH_TO</code> relationships (<code>e_0</code> and <code>e_0-rev</code>) instead of one undirected edge?</strong></p>
+</div>
+<div class="run-in">
+<p><strong>A:</strong> Two very practical reasons! First, openCypher and RelateDB require every stored relationship to have a <strong>direction</strong> (<code>-&gt;</code>)—there is no undirected edge primitive on disk. Second, a curved trail segment stores its intermediate bends in <code>mid: [lat0, lon0, lat1, lon1, …]</code> <strong>ordered from start junction to end junction</strong>! Storing a forward edge (<code>e_0</code>) and its reversed twin (<code>e_0-rev</code>, with <code>mid</code> flipped) means <em>any</em> directed query <code>(a)-[:PATH_TO|SKI_RUN|LIFT_TO]-&gt;(b)</code> can obey one-way uphill lifts (<code>LIFT_TO</code> has no <code>-rev</code> twin!) <strong>and</strong> draw every curved path in exact travel order without ever guessing whether to reverse <code>mid</code>!</p>
+</div>
+<div class="run-in">
+<p><strong>Q: Why bother pre-materializing 3,047 <code>:NEAR</code> relationships in RelateDB when Cypher already has <code>point.distance(...)</code>?</strong></p>
+</div>
+<div class="run-in">
+<p><strong>A:</strong> Try asking <em>“find every dead end sitting within 40 m of another trail it isn’t connected to”</em> using <code>point.distance(...)</code> on Funabashi town (<code>1,872</code> junctions, <code>312</code> dead ends): without a spatial R-tree index, Cypher would compute <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>312</mn><mo>×</mo><mn>1</mn><mo>,</mo><mn>872</mn><mo>=</mo><mrow><mn>𝟓𝟖𝟒</mn><mspace width="0.167em"></mspace><mn>𝟎𝟔𝟒</mn></mrow></mrow><annotation encoding="application/x-tex">312 \times 1,872 = \mathbf{584\,064}</annotation></semantics></math></span> Haversine distances on every query! Pre-computing at most <code>3</code> <code>:NEAR</code> edges per POI and dead end inside Rust (<code>rebuild_near_links_in_connection</code>) turns spatial gap-hunting into an instant <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mtext mathvariant="normal">near</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(d_{\text{near}})</annotation></semantics></math> pointer hop</strong>—returning Gyoda park’s top 11 unbridged gaps in <strong>7.07 ms</strong>!</p>
+</div>
+</div>
+<h2 class="mathroom" id="sec-17-index-free-adjacency-vs-relational-joins-relatedb-page-layout"><span class="eyebrow">Math Room</span> Index-Free Adjacency vs. Relational Joins &amp; RelateDB Page Layout</h2>
+<p>Why did TrailGraph choose an embedded property-graph database (<strong>RelateDB</strong>) instead of dropping two tables (<code>nodes</code> and <code>edges</code>) into SQLite? Let’s compare what happens inside the CPU and disk cache when you walk a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-hop trail path!</p>
+<div class="run-in">
+<p><strong>Variables and notation:</strong></p>
+</div>
+<div class="table-scroll">
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 47%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Value in <code>demo/trailgraph-20261211-1333.rl</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>E</mi></mrow><annotation encoding="application/x-tex">V,\ E</annotation></semantics></math></td>
+<td style="text-align: left;">Total nodes and total relationships in the database</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>9</mn><mspace width="0.167em"></mspace><mn>022</mn></mrow><annotation encoding="application/x-tex">V = 9\,022</annotation></semantics></math> nodes; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>14</mn><mspace width="0.167em"></mspace><mn>219</mn></mrow><annotation encoding="application/x-tex">E = 14\,219</annotation></semantics></math> relationships</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><annotation encoding="application/x-tex">d_{\text{avg}}</annotation></semantics></math></td>
+<td style="text-align: left;">Average outgoing walkable edges per <code>:Junction</code></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.807</mn><annotation encoding="application/x-tex">2.807</annotation></semantics></math> (Gyoda), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.556</mn><annotation encoding="application/x-tex">2.556</annotation></semantics></math> (Niseko), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.954</mn><annotation encoding="application/x-tex">2.954</annotation></semantics></math> (Funabashi)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></td>
+<td style="text-align: left;">Number of hops along a queried trail path</td>
+<td style="text-align: left;">e.g. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">k = 15</annotation></semantics></math> hops (Gyoda park average POI–POI path)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math></td>
+<td style="text-align: left;">B-tree branching factor (keys per 4 KiB disk page)</td>
+<td style="text-align: left;">typically <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>≈</mo><mn>64</mn><mtext mathvariant="normal">–</mtext><mn>256</mn></mrow><annotation encoding="application/x-tex">B \approx 64\text{--}256</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="run-in">
+<p><strong>1. Relational SQL (<code>edges</code> table with a B-tree index on <code>from_id</code>).</strong> To step from junction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mn>0</mn></msub><annotation encoding="application/x-tex">u_0</annotation></semantics></math> to its neighbours, a relational engine searches a <strong>global B-tree</strong> indexing every edge in the entire <code>edges</code> table. A balanced binary/B-tree holding <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> entries has height <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>log</mo><mi>B</mi></msub><mi>E</mi></mrow><annotation encoding="application/x-tex">\log_B E</annotation></semantics></math> pages and requires <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><msub><mo>log</mo><mn>2</mn></msub><mi>E</mi></mrow><annotation encoding="application/x-tex">\approx \log_2 E</annotation></semantics></math> key comparisons per lookup. Walking a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-hop chain performs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> independent index probes (a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-way self-join): <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">SQL</mtext></msub><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><mi>O</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>⋅</mo><mrow><mo stretchy="false" form="prefix">(</mo><msub><mo>log</mo><mn>2</mn></msub><mi>E</mi><mo>+</mo><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">T_{\text{SQL}}(k, E) = O\!\left(k \cdot (\log_2 E + d_{\text{avg}})\right).</annotation></semantics></math> Notice the hidden villain: <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>log</mo><mn>2</mn></msub><mi>E</mi></mrow><annotation encoding="application/x-tex">\log_2 E</annotation></semantics></math> depends on the TOTAL size of the database!</strong> Even if you only care about tiny 254-junction Gyoda park, stuffing 100 other scanned maps into <code>edges</code> grows <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mspace width="0.167em"></mspace><mn>219</mn></mrow><annotation encoding="application/x-tex">14\,219</annotation></semantics></math> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>log</mo><mn>2</mn></msub><mi>E</mi><mo>≈</mo><mn>13.8</mn></mrow><annotation encoding="application/x-tex">\log_2 E \approx 13.8</annotation></semantics></math>) to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>400</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">1\,400\,000</annotation></semantics></math> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>log</mo><mn>2</mn></msub><mi>E</mi><mo>≈</mo><mn>20.4</mn></mrow><annotation encoding="application/x-tex">\log_2 E \approx 20.4</annotation></semantics></math>), forcing deeper B-tree traversals and colder cache lines on <em>every single hop</em>.</p>
+</div>
+<div class="run-in">
+<p><strong>2. Native Graph Storage (Index-Free Adjacency in RelateDB).</strong> Inside a native property graph store, each node record holds a direct fixed-offset pointer (an adjacency slot / page ID) to the head of its outgoing and incoming relationship lists—like a hotel room with the exact room numbers of its neighbouring rooms written inside the door! Once you land on the starting node (one entry lookup), <strong>zero global indexes are consulted for the next <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> hops</strong>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mtext mathvariant="normal">graph</mtext></msub><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>⋅</mo><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">T_{\text{graph}}(k) = O(k \cdot d_{\text{avg}}).</annotation></semantics></math> Look at the astonishing consequence: <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> disappeared from the formula!</strong> Traversing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">k = 15</annotation></semantics></math> hops on Gyoda park inspects roughly <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>×</mo><mn>2.807</mn><mo>≈</mo><mn>𝟒𝟐</mn></mrow><annotation encoding="application/x-tex">15 \times 2.807 \approx \mathbf{42}</annotation></semantics></math></span> direct adjacency pointers—whether <code>trailgraph.rl</code> holds 3 maps (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>14</mn><mspace width="0.167em"></mspace><mn>219</mn></mrow><annotation encoding="application/x-tex">E = 14\,219</annotation></semantics></math>) or 3,000 maps (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>14</mn><mspace width="0.167em"></mspace><mn>000</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">E = 14\,000\,000</annotation></semantics></math>)! (Look at Panel 2 of <a href="chapter-17.html#fig-math_cypher_explosion">Figure 17.2</a> below.)</p>
+</div>
+<div class="run-in">
+<p><strong>Worked numerical comparison on <code>demo/trailgraph-20261211-1333.rl</code>.</strong> Take a typical <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">k = 15</annotation></semantics></math>-hop walk on Gyoda park inside the 3-map bundle (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>14</mn><mspace width="0.167em"></mspace><mn>219</mn></mrow><annotation encoding="application/x-tex">E = 14\,219</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><mo>=</mo><mn>2.807</mn></mrow><annotation encoding="application/x-tex">d_{\text{avg}} = 2.807</annotation></semantics></math>):</p>
+</div>
+<ul>
+<li><strong>Relational B-tree self-join</strong>: <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>×</mo><mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">⌈</mo><msub><mo>log</mo><mn>2</mn></msub><mn>14</mn><mspace width="0.167em"></mspace><mn>219</mn><mo stretchy="false" form="postfix">⌉</mo><mo>+</mo><mn>2.81</mn><mo stretchy="false" form="postfix">)</mo></mrow><mo>≈</mo><mn>15</mn><mo>×</mo><mrow><mo stretchy="false" form="prefix">(</mo><mn>14</mn><mo>+</mo><mn>2.81</mn><mo stretchy="false" form="postfix">)</mo></mrow><mo>≈</mo><mn>𝟐𝟓𝟐</mn></mrow><annotation encoding="application/x-tex">15 \times (\lceil\log_2 14\,219\rceil + 2.81) \approx 15 \times (14 + 2.81) \approx \mathbf{252}</annotation></semantics></math></span> index-key comparisons + page lookups across the global edge table.</li>
+<li><strong>Index-free adjacency</strong>: <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>×</mo><mn>2.81</mn><mo>≈</mo><mn>𝟒𝟐</mn></mrow><annotation encoding="application/x-tex">15 \times 2.81 \approx \mathbf{42}</annotation></semantics></math></span> direct pointer dereferences—<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">6\times</annotation></semantics></math> fewer operations</strong> even at just 3 maps, and completely immune to database growth!</li>
+</ul>
+<div class="run-in">
+<p><strong>3. Wait—what about finding the <em>very first</em> node? (Where indexes DO matter!)</strong> Index-free adjacency accelerates <em>hopping</em> once you are already standing on a node, <strong>not</strong> finding the starting node by string <code>id</code>! If you run <code>EXPLAIN MATCH (p:POI {map_id: 'map-1796959911-2'})-[:SNAPPED_TO]-&gt;(j:Junction) RETURN p.name LIMIT 5</code> in RelateDB 1.5, the planner’s <code>MorselPipeline</code> emits a polite performance hint:</p>
+</div>
+<pre class="text"><code>Relate.Notification.Statement.MissingIndex:
+  the equality predicate on map_id filters :POI without a range index on (:POI {map_id})
+  remedy: CREATE INDEX relate_POI__map_5fid FOR (n:POI) ON (n.map_id)</code></pre>
+<p>TrailGraph felt this firsthand when persisting a 4,240-element Niseko map edge-by-edge (<code>MATCH (a:Junction {id: $from_id}), (b:Junction {id: $to_id}) CREATE (a)-[:SKI_RUN]-&gt;(b)</code>): without <code>id</code> indexes, every edge write scanned all 1,597 junctions! Adding explicit label-scoped node-ID indexes in <code>src/graph/browser_export.rs</code> (and matching endpoints by label in <code>persist_merged_graph</code> and <code>rebuild_near_links_in_connection</code>) collapsed writing Niseko from <strong>31 seconds to 2 seconds</strong>—a <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15.5</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">15.5\times</annotation></semantics></math> speedup</strong>:</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb40-1"><a href="chapter-17.html#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co">// src/graph/browser_export.rs — index entry points for fast edge creation</span></span>
+<span id="cb40-2"><a href="chapter-17.html#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span> <span class="kw">fn</span> create_node_id_indexes(database<span class="op">:</span> <span class="op">&amp;</span>Database) <span class="op">-&gt;</span> GraphResult<span class="op">&lt;</span>()<span class="op">&gt;</span> <span class="op">{</span></span>
+<span id="cb40-3"><a href="chapter-17.html#cb40-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> <span class="kw">mut</span> connection <span class="op">=</span> database<span class="op">.</span>connect()<span class="op">.</span>map_err(to_error_string)<span class="op">?;</span></span>
+<span id="cb40-4"><a href="chapter-17.html#cb40-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (index_name<span class="op">,</span> label) <span class="kw">in</span> [</span>
+<span id="cb40-5"><a href="chapter-17.html#cb40-5" aria-hidden="true" tabindex="-1"></a>        (<span class="st">&quot;trailgraph_junction_id&quot;</span><span class="op">,</span> <span class="st">&quot;Junction&quot;</span>)<span class="op">,</span></span>
+<span id="cb40-6"><a href="chapter-17.html#cb40-6" aria-hidden="true" tabindex="-1"></a>        (<span class="st">&quot;trailgraph_poi_id&quot;</span><span class="op">,</span> <span class="st">&quot;POI&quot;</span>)<span class="op">,</span></span>
+<span id="cb40-7"><a href="chapter-17.html#cb40-7" aria-hidden="true" tabindex="-1"></a>    ] <span class="op">{</span></span>
+<span id="cb40-8"><a href="chapter-17.html#cb40-8" aria-hidden="true" tabindex="-1"></a>        connection</span>
+<span id="cb40-9"><a href="chapter-17.html#cb40-9" aria-hidden="true" tabindex="-1"></a>            <span class="op">.</span>query(<span class="op">&amp;</span><span class="pp">format!</span>(</span>
+<span id="cb40-10"><a href="chapter-17.html#cb40-10" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;CREATE INDEX {index_name} IF NOT EXISTS FOR (node:{label}) ON (node.id)&quot;</span></span>
+<span id="cb40-11"><a href="chapter-17.html#cb40-11" aria-hidden="true" tabindex="-1"></a>            ))</span>
+<span id="cb40-12"><a href="chapter-17.html#cb40-12" aria-hidden="true" tabindex="-1"></a>            <span class="op">.</span>map_err(to_error_string)<span class="op">?;</span></span>
+<span id="cb40-13"><a href="chapter-17.html#cb40-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb40-14"><a href="chapter-17.html#cb40-14" aria-hidden="true" tabindex="-1"></a>    <span class="cn">Ok</span>(())</span>
+<span id="cb40-15"><a href="chapter-17.html#cb40-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="run-in">
+<p><strong>RelateDB single-file page layout &amp; embedded WAL.</strong> Everything lives inside one binary file (<code>trailgraph.rl</code>): fixed-size storage pages hold node/relationship records and property blocks, paired with an embedded <strong>Write-Ahead Log (WAL)</strong> so every committed transaction is atomic and crash-safe (ACID). Calling <code>database.checkpoint()</code> folds WAL entries cleanly back into the main pages; calling <code>Database::open(":memory:")</code> runs the identical engine in RAM for unit tests and public-site read-only Cypher (<code>src/graph/browser_query.rs</code>).</p>
+</div>
+<h2 class="section" id="sec-17-2"><span class="number">17.2</span> Cypher vs SQL vs adjacency lists</h2>
+<div class="callout callout-story">
+<div class="eyebrow">
+History
+</div>
+<div class="callout-title">
+Edgar F. Codd’s 1970 Relational Revolution—and Why Graph Queries Went Back to the Chalkboard
+</div>
+<p>In 1970, British-born IBM researcher <strong>Edgar F. Codd</strong> published a 12-page paper (<em>A Relational Model of Data for Large Shared Data Banks</em>) that overthrew messy, brittle mainframe pointer-chasing databases (IMS, CODASYL) by proving that <em>all</em> business data could live in simple mathematical <strong>tables</strong> (relations) queried declaratively with set algebra—the blueprint that gave birth to <strong>SQL</strong>. Codd won the 1981 Turing Award and transformed computing. Yet half a century later, when your data is a dense web of trails, lifts, and social links, forcing variable-length paths into flat tables makes SQL write tangled <code>WITH RECURSIVE</code> self-joins. In 2011, engineers at Neo4j (and later the <strong>openCypher</strong> community) asked a disarmingly simple question: <em>what if a declarative query language kept Codd’s clean separation of “what I want” from “how to execute it,” while letting you draw the graph right inside the text—<code>(a:POI)-[:SNAPPED_TO]-&gt;(j:Junction)</code>—just like on a chalkboard?</em> RelateDB speaks that exact openCypher dialect!</p>
+</div>
+<div id="portrait-codd" class="callout callout-profile">
+<img src="portraits/codd.jpg" class="portrait" alt="Edgar F. Codd (1923–2003)" />
+<div class="callout-title">
+Edgar F. Codd (1923–2003)
+</div>
+<div class="motto">
+Father of the Relational Model and Declarative Querying.
+</div>
+<p>An RAF coastal-command pilot in World War II before joining IBM Research in San Jose, Codd gave databases their mathematical spine: physical data independence, declarative set-based queries, and three-valued <code>NULL</code> logic (which we will meet face-to-face in Chapter <a href="chapter-20.html#sec-20">20</a>!). Cypher doesn’t reject Codd—it generalizes his declarative insight from flat tables to connected graphs.</p>
+</div>
+<p>Here is the exact same question asked three ways on <code>demo/trailgraph-20261211-1333.rl</code>: <em>for pairs of places on Gyoda park (<code>map-1796959911-2</code>), how many walkable hops apart are they?</em></p>
+<p><strong>1. Cypher</strong> (the drawer’s <code>Shortest Path</code> preset, verbatim):</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb41-1"><a href="chapter-17.html#cb41-1" aria-hidden="true" tabindex="-1"></a>MATCH (a<span class="ch">:POI</span> {map_id: $map_id}), (b<span class="ch">:POI</span> {map_id: $map_id})</span>
+<span id="cb41-2"><a href="chapter-17.html#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> a.<span class="kw">id</span> <span class="op">&lt;&gt;</span> b.<span class="kw">id</span></span>
+<span id="cb41-3"><a href="chapter-17.html#cb41-3" aria-hidden="true" tabindex="-1"></a>MATCH p <span class="op">=</span> shortestPath(</span>
+<span id="cb41-4"><a href="chapter-17.html#cb41-4" aria-hidden="true" tabindex="-1"></a>  (a)<span class="op">-</span>[<span class="ch">:SNAPPED_TO</span>|SKI_RUN|LIFT_TO|PATH_TO|PATH<span class="op">*</span><span class="dv">1</span><span class="op">..</span><span class="dv">30</span>]<span class="op">-</span>(b)</span>
+<span id="cb41-5"><a href="chapter-17.html#cb41-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb41-6"><a href="chapter-17.html#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> a.name <span class="kw">AS</span> from_poi, b.name <span class="kw">AS</span> to_poi, <span class="fu">length</span>(p) <span class="kw">AS</span> hops</span>
+<span id="cb41-7"><a href="chapter-17.html#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">5</span></span></code></pre></div>
+<p>On Gyoda park (<code>map-1796959911-2</code>), RelateDB 1.5 answers the first 5 pairs immediately (<code>東入口 → 駐車場</code>: 4 hops; <code>東入口 → 東区域</code>: 10 hops; <code>東入口 → レストランコーナー</code>: 15 hops)—and computes <code>shortestPath</code> from <code>北入口</code> to <strong>all 60 other POIs</strong> (58 reachable, max 27 hops, average 15.1 hops) in just <strong>18.88 ms</strong>!</p>
+<p><strong>2. SQL</strong> (nodes and edges as flat tables, using a recursive common table expression; one start node at a time):</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb42-1"><a href="chapter-17.html#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> RECURSIVE reach(node_id, hops) <span class="kw">AS</span> (</span>
+<span id="cb42-2"><a href="chapter-17.html#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> e.to_id, <span class="dv">1</span> <span class="kw">FROM</span> edges e</span>
+<span id="cb42-3"><a href="chapter-17.html#cb42-3" aria-hidden="true" tabindex="-1"></a>   <span class="kw">WHERE</span> e.from_id <span class="op">=</span> <span class="ch">:start</span></span>
+<span id="cb42-4"><a href="chapter-17.html#cb42-4" aria-hidden="true" tabindex="-1"></a>     <span class="kw">AND</span> e.<span class="kw">type</span> <span class="kw">IN</span> (<span class="st">&#39;PATH_TO&#39;</span>, <span class="st">&#39;SKI_RUN&#39;</span>, <span class="st">&#39;LIFT_TO&#39;</span>, <span class="st">&#39;SNAPPED_TO&#39;</span>)</span>
+<span id="cb42-5"><a href="chapter-17.html#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">UNION</span></span>
+<span id="cb42-6"><a href="chapter-17.html#cb42-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> e.to_id, r.hops <span class="op">+</span> <span class="dv">1</span> <span class="kw">FROM</span> reach r</span>
+<span id="cb42-7"><a href="chapter-17.html#cb42-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">JOIN</span> edges e <span class="kw">ON</span> e.from_id <span class="op">=</span> r.node_id</span>
+<span id="cb42-8"><a href="chapter-17.html#cb42-8" aria-hidden="true" tabindex="-1"></a>   <span class="kw">WHERE</span> r.hops <span class="op">&lt;</span> <span class="dv">30</span></span>
+<span id="cb42-9"><a href="chapter-17.html#cb42-9" aria-hidden="true" tabindex="-1"></a>     <span class="kw">AND</span> e.<span class="kw">type</span> <span class="kw">IN</span> (<span class="st">&#39;PATH_TO&#39;</span>, <span class="st">&#39;SKI_RUN&#39;</span>, <span class="st">&#39;LIFT_TO&#39;</span>, <span class="st">&#39;SNAPPED_TO&#39;</span>)</span>
+<span id="cb42-10"><a href="chapter-17.html#cb42-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb42-11"><a href="chapter-17.html#cb42-11" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> n.name, <span class="fu">MIN</span>(r.hops) <span class="kw">AS</span> hops <span class="kw">FROM</span> reach r</span>
+<span id="cb42-12"><a href="chapter-17.html#cb42-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">JOIN</span> nodes n <span class="kw">ON</span> n.<span class="kw">id</span> <span class="op">=</span> r.node_id</span>
+<span id="cb42-13"><a href="chapter-17.html#cb42-13" aria-hidden="true" tabindex="-1"></a> <span class="kw">WHERE</span> n.<span class="kw">label</span> <span class="op">=</span> <span class="st">&#39;POI&#39;</span> <span class="kw">GROUP</span> <span class="kw">BY</span> n.name;</span></code></pre></div>
+<p>(<code>UNION</code> without <code>ALL</code> stops re-visiting identical <code>(node, hops)</code> rows, but the recursion still explores by hop count rather than settling each node once; a production SQL version has to track a visited array manually.)</p>
+<p><strong>3. In-memory adjacency list</strong> (what TrailGraph’s Rust router builds per request in <code>src/graph/routing.rs</code>): <code>HashMap&lt;NodeId, Vec&lt;(NodeId, EdgeId, f64)&gt;&gt;</code>, loaded once from RelateDB’s rows, then searched with a <code>BinaryHeap</code> Dijkstra loop in ~1 ms.</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 31%" />
+<col style="width: 23%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Capability</th>
+<th style="text-align: left;">Cypher (RelateDB)</th>
+<th style="text-align: left;">SQL (Recursive CTE)</th>
+<th style="text-align: left;">Rust Adjacency List</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Expresses multi-hop paths</td>
+<td style="text-align: left;">Natively (<code>*1..30</code>, <code>shortestPath</code>)</td>
+<td style="text-align: left;">Verbose recursive CTE</td>
+<td style="text-align: left;">Explicit loop in Rust</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Variable-length patterns</td>
+<td style="text-align: left;">One ASCII-art line</td>
+<td style="text-align: left;">One CTE per pattern</td>
+<td style="text-align: left;">Custom BFS/DFS function</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Edge weights &amp; custom rules</td>
+<td style="text-align: left;"><code>CALL</code> procedure, or post-filter (slow)</td>
+<td style="text-align: left;">Possible, clumsy &amp; slow</td>
+<td style="text-align: left;">Trivial: any predicate + <code>BinaryHeap</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ad-hoc user exploration</td>
+<td style="text-align: left;">Yes: live Cypher drawer &amp; CLI</td>
+<td style="text-align: left;">Yes, but no graph vocabulary</td>
+<td style="text-align: left;">No (compiled code only)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Weighted routing speed</td>
+<td style="text-align: left;">Good for hop counts only</td>
+<td style="text-align: left;">Poor on cyclic graphs</td>
+<td style="text-align: left;">Best (~1 ms per map)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>TrailGraph uses each tool where it shines: <strong>RelateDB + Cypher</strong> for single-file ACID storage, schema queries, Smart Search, OSM conflation, and ad-hoc exploration; <strong>in-memory Rust adjacency lists + Dijkstra</strong> for metric-weighted, rule-aware routing (<a href="chapter-19.html#sec-19">§19</a>), exposed seamlessly inside Cypher via <code>CALL trailgraph.route_from_gps(...)</code>.</p>
+<h2 class="mathroom" id="sec-17-combinatorial-path-explosion-1-30-vs-shortestpath-trail-isomorphism"><span class="eyebrow">Math Room</span> Combinatorial Path Explosion (<code>[*1..30]</code>) vs. <code>shortestPath</code> &amp; Trail Isomorphism</h2>
+<div class="callout callout-concept">
+<div class="callout-title">
+The Cloned-Hiker Metaphor: Why <code>[*1..30]</code> Explodes While <code>shortestPath</code> Cruises
+</div>
+<p>Imagine standing at <code>北入口</code> (North Entrance) in Gyoda park with 254 trail junctions ahead of you:</p>
+<ul>
+<li><strong><code>shortestPath</code> (Hikers Leaving Chalk Arrows):</strong> A wave of hikers fans out together. The <em>very first</em> hiker to reach any junction draws a chalk arrow on the pavement (<em>“been here at hop 4!”</em>). Any hiker arriving later sees the chalk mark and stops immediately. Even with loops everywhere, each of the 241 connected junctions is explored <strong>at most once</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(V + E)</annotation></semantics></math>).</li>
+<li><strong>Unguarded <code>[*1..30]</code> (Self-Cloning Hikers):</strong> At every junction, each hiker <strong>clones themselves</strong> down every outgoing path they haven’t personally stepped on yet! With loops and forks, two hikers become 8, then 46, then 3,946—even though they are all milling around the <em>same</em> 70 park junctions!</li>
+</ul>
+</div>
+<p>To understand <em>how fast</em> <code>[*1..d]</code> explodes in openCypher, we must distinguish <strong>four</strong> kinds of sequences on a graph <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">G = (V, E)</annotation></semantics></math>:</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 26%" />
+<col style="width: 16%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Traversal Rule</th>
+<th style="text-align: left;">What Can Repeat?</th>
+<th style="text-align: left;">Mathematical Name</th>
+<th style="text-align: left;">OpenCypher / TrailGraph Equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Anything goes</td>
+<td style="text-align: left;">Both nodes <strong>and</strong> edges</td>
+<td style="text-align: left;"><strong>Walk</strong></td>
+<td style="text-align: left;">Unconstrained matrix power <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mi>d</mi></msup><annotation encoding="application/x-tex">A^d</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Unique relationship IDs</td>
+<td style="text-align: left;">Nodes may repeat; <strong>edges cannot</strong></td>
+<td style="text-align: left;"><strong>Trail</strong> (<em>trail isomorphism</em>)</td>
+<td style="text-align: left;"><code>MATCH p = (a)-[:PATH_TO*1..d]-&gt;(b)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unique vertex IDs</td>
+<td style="text-align: left;">Neither nodes nor edges</td>
+<td style="text-align: left;"><strong>Simple path</strong></td>
+<td style="text-align: left;">Vertex-disjoint DFS</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Settle each node once</td>
+<td style="text-align: left;">Visited nodes pruned globally</td>
+<td style="text-align: left;"><strong>BFS shortest tree</strong></td>
+<td style="text-align: left;"><code>MATCH p = shortestPath((a)-[:PATH_TO*1..d]-(b))</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="run-in">
+<p><strong>Why does openCypher enforce <em>trail isomorphism</em> (relationship-uniqueness)—and why does it STILL explode?</strong> Standard openCypher prevents infinite ping-pong loops on a single edge by forbidding the <strong>same relationship ID</strong> from appearing twice inside one <code>MATCH</code> pattern. That guarantees termination on finite graphs, <em>not</em> tractability! Even worse in TrailGraph: because every two-way path segment is stored as <strong>two distinct directed relationships</strong> (<code>e_0</code> forward and <code>e_0-rev</code> backward), walking <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mover><mo>→</mo><mtext mathvariant="monospace">𝚎_𝟶</mtext></mover><mi>B</mi><mover><mo>→</mo><mtext mathvariant="monospace">𝚎_𝟶-𝚛𝚎𝚟</mtext></mover><mi>A</mi></mrow><annotation encoding="application/x-tex">A \xrightarrow{\texttt{e\_0}} B \xrightarrow{\texttt{e\_0-rev}} A</annotation></semantics></math></span> uses <strong>two different relationship IDs</strong>—making a 2-hop U-turn a legal openCypher trail!</p>
+</div>
+<p>If each junction has an effective forward branching factor <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≈</mo><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b \approx d_{\text{avg}} - 1</annotation></semantics></math></span> (or up to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><annotation encoding="application/x-tex">d_{\text{avg}}</annotation></semantics></math> with <code>-rev</code> U-turns), the number of trails of length up to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> grows as a geometric series: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext mathvariant="normal">trails</mtext></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msup><mi>b</mi><mi>k</mi></msup><mo>=</mo><mfrac><mrow><mi>b</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>b</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mi>Θ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">N_{\text{trails}}(d) \approx \sum_{k=1}^{d} b^k = \frac{b(b^d - 1)}{b - 1} = \Theta(b^d).</annotation></semantics></math></p>
+<div class="run-in">
+<p><strong>Exact live measurements on <code>demo/trailgraph-20261211-1333.rl</code> (Gyoda park, starting at <code>北入口</code> / <code>map-1796959911-2-j_split_149_1</code>, 254 junctions total):</strong></p>
+</div>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 17%" />
+<col style="width: 11%" />
+<col style="width: 20%" />
+<col style="width: 8%" />
+<col style="width: 23%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Max hop <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></th>
+<th style="text-align: right;">BFS distinct nodes (<code>shortestPath</code>)</th>
+<th style="text-align: right;">Cumulative simple paths</th>
+<th style="text-align: right;">Cumulative junction trails (edge-unique)</th>
+<th style="text-align: right;">Cumulative walks</th>
+<th style="text-align: right;">RelateDB 1.5 <code>[*1..d]</code> paths (incl. <code>poi_snap</code>)</th>
+<th style="text-align: right;">RelateDB 1.5 <code>execute_ms</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4.55 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4.81 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">5.22 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">8.32 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">10.02 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">133</td>
+<td style="text-align: right;">248</td>
+<td style="text-align: right;">213</td>
+<td style="text-align: right;">33.98 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">316</td>
+<td style="text-align: right;">646</td>
+<td style="text-align: right;">477</td>
+<td style="text-align: right;">83.15 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">187</td>
+<td style="text-align: right;">939</td>
+<td style="text-align: right;">1,974</td>
+<td style="text-align: right;">1,328</td>
+<td style="text-align: right;">246.97 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">341</td>
+<td style="text-align: right;">3,009</td>
+<td style="text-align: right;">6,385</td>
+<td style="text-align: right;">3,946</td>
+<td style="text-align: right;"><strong>825.23 ms</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">76 <em>(capped at 241)</em></td>
+<td style="text-align: right;">616</td>
+<td style="text-align: right;"><strong>10,741</strong></td>
+<td style="text-align: right;"><strong>24,183</strong></td>
+<td style="text-align: right;"><em>(~12,000+)</em></td>
+<td style="text-align: right;"><em>(~2.7 s)</em></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Look at <code>d = 7 → 8 → 9</code>: RelateDB’s execution time triples at every single extra hop (<strong>83 ms → 247 ms → 825 ms</strong>), with effective branching factor <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≈</mo><mn>2.65</mn><mtext mathvariant="normal">–</mtext><mn>3.0</mn></mrow><annotation encoding="application/x-tex">b \approx 2.65\text{--}3.0</annotation></semantics></math></span>! By <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">d = 14</annotation></semantics></math> it blows past <strong>two minutes</strong>, and at <code>[*1..30]</code>, <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2.65</mn><mn>30</mn></msup><mo>≈</mo><mn>5.2</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup></mrow><annotation encoding="application/x-tex">2.65^{30} \approx 5.2 \times 10^{12}</annotation></semantics></math></span> trails—longer than your phone battery could ever survive! Meanwhile, <strong><code>shortestPath</code> from <code>北入口</code> to all 60 POIs up to 30 hops settles in 18.88 ms</strong>.</p>
+<div>
+<figure id="fig-math_cypher_explosion"><a href="figures/math_cypher_explosion.svg">
+<img src="figures/math_cypher_explosion.svg" alt="Left: Exact measured combinatorial explosion from North Entrance on Gyoda park (demo/trailgraph-20261211-1333.rl)—openCypher trails soar as b^d (3,946 paths / 825 ms at just d=9), while shortestPath BFS settles in 18.9 ms. Center: Relational B-tree index joins O(k\log_2 E) vs. RelateDB index-free adjacency O(k \cdot d_{\text{avg}}). Right: Measured RelateDB 1.5 write latency comparing per-row UNWIND ... MATCH (O(R \cdot E): 14.22 s at 1,000 rows) against chunked WHERE r.id IN $ids (O(E + R): 30.7 ms—463× faster!)." />
+</a><figcaption>
+<span class="number">Figure 17.2</span> Left: Exact measured combinatorial explosion from North Entrance on Gyoda park (<code>demo/trailgraph-20261211-1333.rl</code>)—openCypher trails soar as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mi>d</mi></msup><annotation encoding="application/x-tex">b^d</annotation></semantics></math> (3,946 paths / 825 ms at just <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">d=9</annotation></semantics></math>), while <code>shortestPath</code> BFS settles in 18.9 ms. Center: Relational B-tree index joins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><msub><mo>log</mo><mn>2</mn></msub><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k\log_2 E)</annotation></semantics></math> vs. RelateDB index-free adjacency <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>⋅</mo><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k \cdot d_{\text{avg}})</annotation></semantics></math></span>. Right: Measured RelateDB 1.5 write latency comparing per-row <code>UNWIND ... MATCH</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(R \cdot E)</annotation></semantics></math>: 14.22 s at 1,000 rows) against chunked <code>WHERE r.id IN $ids</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(E + R)</annotation></semantics></math>: 30.7 ms—463× faster!).
+</figcaption></figure>
+</div>
+<div class="run-in">
+<p><strong>Wait: why isn’t <code>shortestPath</code> enough for TrailGraph’s turn-by-turn router?</strong> Because Cypher’s <code>shortestPath</code> minimizes <strong>hops</strong> (edge count), <strong>not metres</strong>! A graph where two giant 400-metre outer arterials bypass ten crisp 40-metre neighbourhood blocks tricks <code>shortestPath</code> every time. Here are <strong>three real counterexamples</strong> measured directly on <code>demo/trailgraph-20261211-1333.rl</code> (comparing RelateDB <code>shortestPath</code> vs. TrailGraph’s weighted Dijkstra):</p>
+</div>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 29%" />
+<col style="width: 17%" />
+<col style="width: 20%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Map (<code>demo/trailgraph-20261211-1333.rl</code>)</th>
+<th style="text-align: left;">Origin POI → Destination POI</th>
+<th style="text-align: left;">Cypher <code>shortestPath</code> (BFS)</th>
+<th style="text-align: left;">Rust Dijkstra (<code>route_from_gps</code>)</th>
+<th style="text-align: right;">Walk Saved!</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Funabashi town</strong> (<code>map-1796963138-2</code>)</td>
+<td style="text-align: left;"><code>マツモトキヨシ</code> → <code>夏見日枝神社</code></td>
+<td style="text-align: left;"><strong>9 hops</strong> · <strong>947.8 m</strong> <em>(uses 385.2 m + 207.0 m arterials!)</em></td>
+<td style="text-align: left;"><strong>10 hops</strong> · <strong>432.3 m</strong></td>
+<td style="text-align: right;"><strong>515.5 m (54%)</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Niseko ski</strong> (<code>map-1796960290-2</code>)</td>
+<td style="text-align: left;"><code>Toilet</code> (<code>osm-2039614934</code>) → <code>Ace family pair</code></td>
+<td style="text-align: left;"><strong>7 hops</strong> · <strong>1,707.8 m</strong> <em>(rides 839.2 m lift + 691.1 m run!)</em></td>
+<td style="text-align: left;"><strong>9 hops</strong> · <strong>748.6 m</strong></td>
+<td style="text-align: right;"><strong>959.2 m (56%)</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Gyoda park</strong> (<code>map-1796959911-2</code>)</td>
+<td style="text-align: left;"><code>行田団地</code> → <code>船橋警察署行田交番</code></td>
+<td style="text-align: left;"><strong>6 hops</strong> · <strong>330.8 m</strong></td>
+<td style="text-align: left;"><strong>7 hops</strong> · <strong>227.7 m</strong></td>
+<td style="text-align: right;"><strong>103.1 m (31%)</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Adding <strong>one</strong> extra hop from Matsumoto Kiyoshi to Natsumi Hie Shrine cuts over <strong>half a kilometre</strong> off your walk! That is why Cypher’s <code>shortestPath</code> is great for quick topological hop counts, while weighted navigation belongs to Dijkstra (<a href="chapter-19.html#sec-19">§19</a>).</p>
+<h2 class="mathroom" id="sec-17-query-planner-execution-models-unwind-o-r-cdot-e-vs-chunked-where-in-o-e-r"><span class="eyebrow">Math Room</span> Query Planner Execution Models — <code>UNWIND</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(R \cdot E)</annotation></semantics></math>) vs. Chunked <code>WHERE IN</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(E + R)</annotation></semantics></math>)</h2>
+<p>Suppose OpenStreetMap conflation (<a href="chapter-26.html#sec-26">§26</a>) just compared <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">R = 1\,000</annotation></semantics></math> trail edges on Funabashi town (<code>map-1796963138-2</code>, which has 5,698 <code>:PATH_TO</code> edges inside a database holding <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mtext mathvariant="normal">PATH_TO</mtext></msub><mo>=</mo><mn>8</mn><mspace width="0.167em"></mspace><mn>516</mn></mrow><annotation encoding="application/x-tex">E_{\text{PATH\_TO}} = 8\,516</annotation></semantics></math></span> <code>:PATH_TO</code> edges total) and needs to stamp <code>osm_status</code> on each edge in RelateDB. Most Cypher textbooks recommend writing <code>UNWIND $rows AS row MATCH ()-[r:PATH_TO]-&gt;() WHERE r.id = row.id SET ...</code>. Let’s ask RelateDB 1.5’s own query planner (<code>EXPLAIN</code>) what actually executes under the hood!</p>
+<pre class="text"><code>-- EXPLAIN UNWIND $ids AS eid MATCH ()-[r:PATH_TO]-&gt;() WHERE r.map_id = &#39;...&#39; AND r.id = eid
++------------------+----+------------------------------------------------------------+
+| Operator         | Id | Details                                                    |
++------------------+----+------------------------------------------------------------+
+| + ProduceResults | 0  | 1 item(s)                                                  |
+| | + Expand       | 1  | ()-[r:PATH_TO]-&gt;(), WHERE filter, strategy: MorselPipeline |
+| | | + Unwind     | 2  | AS eid                                                     |
++------------------+----+------------------------------------------------------------+</code></pre>
+<div class="run-in">
+<p><strong>1. Nested-Loop <code>Apply</code> (<code>UNWIND</code> → <code>Expand</code>):</strong> Notice that <code>Unwind</code> sits <em>below</em> <code>Expand</code>, and relationship property <code>r.id</code> has no relationship index! For <strong>every single row</strong> emitted by <code>Unwind</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">i = 1, 2, \dots, R</annotation></semantics></math>), the <code>Expand</code> operator scans <strong>all</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mtext mathvariant="normal">PATH_TO</mtext></msub><annotation encoding="application/x-tex">E_{\text{PATH\_TO}}</annotation></semantics></math> relationships from scratch to check <code>r.id = eid</code>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">UNWIND</mtext></msub><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><mi>R</mi><mo>×</mo><msub><mi>E</mi><mtext mathvariant="normal">PATH_TO</mtext></msub><mo>=</mo><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">C_{\text{UNWIND}}(R, E) = R \times E_{\text{PATH\_TO}} = O(R \cdot E).</annotation></semantics></math> At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">R = 1\,000</annotation></semantics></math> rows and <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mtext mathvariant="normal">PATH_TO</mtext></msub><mo>=</mo><mn>8</mn><mspace width="0.167em"></mspace><mn>516</mn></mrow><annotation encoding="application/x-tex">E_{\text{PATH\_TO}} = 8\,516</annotation></semantics></math></span>, RelateDB performs <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mspace width="0.167em"></mspace><mn>516</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">8\,516\,000</annotation></semantics></math> edge inspections</strong>!</p>
+</div>
+<div class="run-in">
+<p><strong>2. Single-Scan <code>HashSet</code> Probe (Chunked <code>WHERE r.id IN $ids</code>):</strong> Now invert the loop! Pass two parameters: <code>$ids</code> (a list of up to 2,000 IDs) and <code>$by_id</code> (a map from edge ID to its property payload):</p>
+</div>
+<div class="sourceCode" id="cb44"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb44-1"><a href="chapter-17.html#cb44-1" aria-hidden="true" tabindex="-1"></a>MATCH ()<span class="op">-</span>[r<span class="ch">:PATH_TO</span>]<span class="op">-&gt;</span>()</span>
+<span id="cb44-2"><a href="chapter-17.html#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> r.map_id <span class="op">=</span> $scn <span class="kw">AND</span> r.<span class="kw">id</span> <span class="kw">IN</span> $ids</span>
+<span id="cb44-3"><a href="chapter-17.html#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> r.osm_status <span class="op">=</span> $by_id[r.<span class="kw">id</span>].status,</span>
+<span id="cb44-4"><a href="chapter-17.html#cb44-4" aria-hidden="true" tabindex="-1"></a>    r.osm_review <span class="op">=</span> $by_id[r.<span class="kw">id</span>].review</span></code></pre></div>
+<p>Now there is <strong>no <code>Unwind</code> loop</strong>! RelateDB builds an in-memory set from <code>$ids</code> in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(R)</annotation></semantics></math> and runs <code>Expand</code> <strong>exactly once</strong>, testing <code>r.id IN $ids</code> in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> average time per edge and reading <code>$by_id[r.id]</code> in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mtext mathvariant="normal">IN</mtext></msub><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>,</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>E</mi><mtext mathvariant="normal">PATH_TO</mtext></msub><mo>+</mo><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">C_{\text{IN}}(R, E) = E_{\text{PATH\_TO}} + O(R) = O(E + R).</annotation></semantics></math> For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">R = 1\,000</annotation></semantics></math> rows, that is just <strong>8,516</strong> edge inspections instead of <strong>8,516,000</strong>—a <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1\,000\times</annotation></semantics></math> reduction in scan work</strong>!</p>
+<div class="run-in">
+<p><strong>Live benchmark measured on <code>demo/trailgraph-20261211-1333.rl</code> (Funabashi town <code>map-1796963138-2</code>, RelateDB v1.5.0 <code>--timings</code>):</strong></p>
+</div>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 30%" />
+<col style="width: 39%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Rows Updated (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>)</th>
+<th style="text-align: right;"><code>UNWIND ... MATCH</code> (<code>execute_ms</code>)</th>
+<th style="text-align: right;">Chunked <code>WHERE r.id IN $ids</code> (<code>execute_ms</code>)</th>
+<th style="text-align: right;">Measured Speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1,685.5 ms</td>
+<td style="text-align: right;"><strong>29.0 ms</strong></td>
+<td style="text-align: right;"><strong>58×</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">5,771.9 ms</td>
+<td style="text-align: right;"><strong>19.5 ms</strong></td>
+<td style="text-align: right;"><strong>296×</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">6,501.6 ms</td>
+<td style="text-align: right;"><strong>23.9 ms</strong></td>
+<td style="text-align: right;"><strong>272×</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;"><strong>14,215.7 ms</strong> (14.2 s!)</td>
+<td style="text-align: right;"><strong>30.7 ms</strong></td>
+<td style="text-align: right;"><strong>463×</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,000</td>
+<td style="text-align: right;"><em>(~28.4 s linear trend)</em></td>
+<td style="text-align: right;"><strong>45.9 ms</strong></td>
+<td style="text-align: right;"><strong>~620×</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4,000 <em>(2 chunks of 2,000)</em></td>
+<td style="text-align: right;"><em>(~56.9 s linear trend)</em></td>
+<td style="text-align: right;"><strong>~91.7 ms</strong></td>
+<td style="text-align: right;"><strong>~620×</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>(See Panel 3 of <a href="chapter-17.html#fig-math_cypher_explosion">Figure 17.2</a> above, and <code>write_by_id</code> in <code>src/graph/osm_store.rs</code> <a href="chapter-26.html#sec-26-4">§26.4</a>!)</p>
+<div class="callout callout-exercise">
+<div class="eyebrow">
+Pattern-Interrupt Challenge #9
+</div>
+<div class="callout-title">
+Be the Query Planner!
+</div>
+<p>A teammate writes a batch cleanup query to mark 1,500 edges on Niseko (<code>map-1796960290-2</code>, inside <code>demo/trailgraph-20261211-1333.rl</code> with <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mtext mathvariant="normal">SKI_RUN</mtext></msub><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><mn>170</mn></mrow><annotation encoding="application/x-tex">E_{\text{SKI\_RUN}} = 2\,170</annotation></semantics></math></span> ski-run edges):</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb45-1"><a href="chapter-17.html#cb45-1" aria-hidden="true" tabindex="-1"></a>UNWIND $ids <span class="kw">AS</span> eid</span>
+<span id="cb45-2"><a href="chapter-17.html#cb45-2" aria-hidden="true" tabindex="-1"></a>MATCH ()<span class="op">-</span>[r<span class="ch">:SKI_RUN</span> {map_id: $map_id}]<span class="op">-&gt;</span>()</span>
+<span id="cb45-3"><a href="chapter-17.html#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> r.<span class="kw">id</span> <span class="op">=</span> eid</span>
+<span id="cb45-4"><a href="chapter-17.html#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> r.groomed <span class="op">=</span> <span class="kw">true</span></span></code></pre></div>
+<ol>
+<li>How many <code>:SKI_RUN</code> edges does RelateDB inspect in total?</li>
+<li>Rewrite the query in <strong>3 lines</strong> so RelateDB inspects <code>:SKI_RUN</code> edges <strong>once</strong>, and compute the exact reduction factor!</li>
+</ol>
+</div>
+<div class="callout callout-solution">
+<div class="callout-title">
+Step-by-Step Solution
+</div>
+<ol>
+<li><p>Without a relationship index on <code>r.id</code>, <code>UNWIND</code> drives <code>Expand</code> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>500</mn></mrow><annotation encoding="application/x-tex">1\,500</annotation></semantics></math> separate times over all <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mn>170</mn></mrow><annotation encoding="application/x-tex">2\,170</annotation></semantics></math> <code>:SKI_RUN</code> relationships: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>500</mn><mo>×</mo><mn>2</mn><mspace width="0.167em"></mspace><mn>170</mn><mo>=</mo><mrow><mn>𝟑</mn><mspace width="0.167em"></mspace><mn>𝟐𝟓𝟓</mn><mspace width="0.167em"></mspace><mn>𝟎𝟎𝟎</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="bold"> 𝐞𝐝𝐠𝐞 𝐢𝐧𝐬𝐩𝐞𝐜𝐭𝐢𝐨𝐧𝐬</mtext></mrow></mrow><mi>!</mi></mrow><annotation encoding="application/x-tex">1\,500 \times 2\,170 = \mathbf{3\,255\,000\text{ edge inspections}}!</annotation></semantics></math></p></li>
+<li><p>Rewrite with <code>WHERE r.id IN $ids</code>:</p>
+<div class="sourceCode" id="cb46"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb46-1"><a href="chapter-17.html#cb46-1" aria-hidden="true" tabindex="-1"></a>MATCH ()<span class="op">-</span>[r<span class="ch">:SKI_RUN</span> {map_id: $map_id}]<span class="op">-&gt;</span>()</span>
+<span id="cb46-2"><a href="chapter-17.html#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> r.<span class="kw">id</span> <span class="kw">IN</span> $ids</span>
+<span id="cb46-3"><a href="chapter-17.html#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> r.groomed <span class="op">=</span> <span class="kw">true</span></span></code></pre></div>
+<p>Now RelateDB scans the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mn>170</mn></mrow><annotation encoding="application/x-tex">2\,170</annotation></semantics></math> <code>:SKI_RUN</code> edges <strong>exactly once</strong>—a <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>500</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">1\,500\times</annotation></semantics></math> reduction</strong> in relationship scans!</p>
+<p><em>Why it matters in TrailGraph:</em> Turning an inner scan inside <code>UNWIND</code> into a single <code>WHERE ... IN $ids</code> pass is the single biggest RelateDB write optimization in the entire codebase (<code>src/graph/osm_store.rs</code>).</p></li>
+</ol>
+</div>
+<h2 class="section" id="sec-17-3"><span class="number">17.3</span> War story: the two-minute query freeze (<code>[*1..30]</code> without <code>shortestPath</code>)</h2>
+<p>Early in TrailGraph’s Cypher drawer, the <code>Shortest Path</code> preset tried to find routes between pairs of POIs using a plain variable-length pattern:</p>
+<div class="sourceCode" id="cb47"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb47-1"><a href="chapter-17.html#cb47-1" aria-hidden="true" tabindex="-1"></a>MATCH p <span class="op">=</span> (a)<span class="op">-</span>[<span class="ch">:SNAPPED_TO</span>|SKI_RUN|LIFT_TO|PATH_TO<span class="op">*</span><span class="dv">1</span><span class="op">..</span><span class="dv">30</span>]<span class="op">-</span>(b)</span></code></pre></div>
+<p>On a toy 6-node test map it answered instantly. The moment we ran it on a real scanned map with real loops (like Gyoda park’s 254 junctions or Niseko’s 1,597 junctions in <code>demo/trailgraph-20261211-1333.rl</code>), the query engine <strong>froze past two full minutes</strong>—CPU pegged at 100%, zero rows returning!</p>
+<p>The culprit was the exact <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(b^d)</annotation></semantics></math> trail explosion we just derived: even from one single entrance (<code>北入口</code> on Gyoda park), enumerating <code>[*1..9]</code> already generates <strong>3,946 trails in 825 ms</strong>, tripling with every additional hop. Wrapping the pattern in <code>shortestPath(...)</code> cut the preset from a multi-minute hang to <strong>18.9 ms</strong> for all 60 POIs.</p>
+<p>And there was a <strong>second</strong> sting hidden in the tail! As <code>README.md</code> documents on Niseko, even <em>with</em> <code>shortestPath(...)</code>, bolting a path-level difficulty filter onto the pattern (<code>WHERE none(r IN relationships(descent) WHERE r.difficulty = 'expert')</code>) forced RelateDB 1.5 to reject optimal BFS paths and backtrack through alternative trails—freezing past <strong>two minutes</strong> all over again! The permanent lesson: <strong>variable-length patterns are a convenience, not a routing algorithm.</strong> Use <code>shortestPath</code> for unconstrained hop-counts, and call <code>CALL trailgraph.route_from_gps(...)</code> (<a href="chapter-19.html#sec-19">§19</a>) whenever edge weights or difficulty filters matter.</p>
+<h2 class="section" id="sec-17-4"><span class="number">17.4</span> War story: why nested maps broke RelateDB 1.5 (<code>InvalidPropertyValueType</code>)</h2>
+<p>TrailGraph’s first graph schema stored curved path polylines inside each edge’s <code>mid</code> property as JSON-like lists of coordinate maps: <code>mid: [{lat: 35.7175, lon: 139.9747}, {lat: 35.7175, lon: 139.9746}, …]</code>. When we upgraded from Relate 1.2 to <strong>RelateDB 1.5</strong>, every map persistence call suddenly crashed at write time with:</p>
+<pre class="text"><code>InvalidPropertyValueType: relationship properties cannot hold lists of maps</code></pre>
+<p>Like Neo4j and the openCypher property specification, RelateDB 1.5 permits primitives (<code>Int</code>, <code>Float</code>, <code>String</code>, <code>Bool</code>) and <strong>flat homogeneous lists</strong> (<code>[f64]</code>, <code>[i64]</code>, <code>[String]</code>) on nodes and relationships—<em>never</em> nested maps inside lists!</p>
+<p>The fix was cleaner, smaller, and faster: pack every polyline into a <strong>flat interleaved <code>f64</code> array</strong> <code>[lat0, lon0, lat1, lon1, …]</code> (for instance, Gyoda park edge <code>map-1796959911-2-e_0</code> stores 10 intermediate bends in a 20-float array <code>[35.717516, 139.974750, 35.717534, 139.974690, …]</code>, cutting memory overhead by eliminating 10 heap-allocated hash maps per edge!). Even better, the reader (<code>decode_midpoint_list</code> in <code>src/graph/types_and_helpers.rs</code>) inspects <code>items[0]</code>: if it is a legacy <code>Value::Map</code>, it decodes <code>{lat, lon}</code>; otherwise it reads pairs via <code>.chunks_exact(2)</code>—keeping older <code>.rl</code> files 100% readable without a migration script:</p>
+<div class="sourceCode" id="cb49"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb49-1"><a href="chapter-17.html#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co">// src/graph/types_and_helpers.rs — dual-format polyline decoder</span></span>
+<span id="cb49-2"><a href="chapter-17.html#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn</span> decode_midpoint_list(value<span class="op">:</span> <span class="dt">Option</span><span class="op">&lt;&amp;</span>Value<span class="op">&gt;</span>) <span class="op">-&gt;</span> <span class="dt">Vec</span><span class="op">&lt;</span>[<span class="dt">f64</span><span class="op">;</span> <span class="dv">2</span>]<span class="op">&gt;</span> <span class="op">{</span></span>
+<span id="cb49-3"><a href="chapter-17.html#cb49-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> <span class="cn">Some</span>(<span class="pp">Value::</span>List(items)) <span class="op">=</span> value <span class="cf">else</span> <span class="op">{</span> <span class="cf">return</span> <span class="dt">Vec</span><span class="pp">::</span>new()<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb49-4"><a href="chapter-17.html#cb49-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> items<span class="op">.</span>is_empty() <span class="op">{</span> <span class="cf">return</span> <span class="dt">Vec</span><span class="pp">::</span>new()<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb49-5"><a href="chapter-17.html#cb49-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="pp">matches!</span>(items[<span class="dv">0</span>]<span class="op">,</span> <span class="pp">Value::</span>Map(_)) <span class="op">{</span></span>
+<span id="cb49-6"><a href="chapter-17.html#cb49-6" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Legacy [{lat, lon}, ...] format from pre-1.5 databases</span></span>
+<span id="cb49-7"><a href="chapter-17.html#cb49-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> items<span class="op">.</span>iter()<span class="op">.</span>filter_map(<span class="op">|</span>item<span class="op">|</span> <span class="op">{</span></span>
+<span id="cb49-8"><a href="chapter-17.html#cb49-8" aria-hidden="true" tabindex="-1"></a>            <span class="kw">let</span> <span class="pp">Value::</span>Map(entry) <span class="op">=</span> item <span class="cf">else</span> <span class="op">{</span> <span class="cf">return</span> <span class="cn">None</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb49-9"><a href="chapter-17.html#cb49-9" aria-hidden="true" tabindex="-1"></a>            <span class="kw">let</span> latitude <span class="op">=</span> <span class="cf">match</span> entry<span class="op">.</span>get(<span class="st">&quot;lat&quot;</span>) <span class="op">{</span></span>
+<span id="cb49-10"><a href="chapter-17.html#cb49-10" aria-hidden="true" tabindex="-1"></a>                <span class="cn">Some</span>(<span class="pp">Value::</span>Float(float_val)) <span class="op">=&gt;</span> <span class="op">*</span>float_val<span class="op">,</span></span>
+<span id="cb49-11"><a href="chapter-17.html#cb49-11" aria-hidden="true" tabindex="-1"></a>                <span class="cn">Some</span>(<span class="pp">Value::</span>Int(int_val)) <span class="op">=&gt;</span> <span class="op">*</span>int_val <span class="kw">as</span> <span class="dt">f64</span><span class="op">,</span></span>
+<span id="cb49-12"><a href="chapter-17.html#cb49-12" aria-hidden="true" tabindex="-1"></a>                _ <span class="op">=&gt;</span> <span class="cf">return</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb49-13"><a href="chapter-17.html#cb49-13" aria-hidden="true" tabindex="-1"></a>            <span class="op">};</span></span>
+<span id="cb49-14"><a href="chapter-17.html#cb49-14" aria-hidden="true" tabindex="-1"></a>            <span class="kw">let</span> longitude <span class="op">=</span> <span class="cf">match</span> entry<span class="op">.</span>get(<span class="st">&quot;lon&quot;</span>) <span class="op">{</span></span>
+<span id="cb49-15"><a href="chapter-17.html#cb49-15" aria-hidden="true" tabindex="-1"></a>                <span class="cn">Some</span>(<span class="pp">Value::</span>Float(float_val)) <span class="op">=&gt;</span> <span class="op">*</span>float_val<span class="op">,</span></span>
+<span id="cb49-16"><a href="chapter-17.html#cb49-16" aria-hidden="true" tabindex="-1"></a>                <span class="cn">Some</span>(<span class="pp">Value::</span>Int(int_val)) <span class="op">=&gt;</span> <span class="op">*</span>int_val <span class="kw">as</span> <span class="dt">f64</span><span class="op">,</span></span>
+<span id="cb49-17"><a href="chapter-17.html#cb49-17" aria-hidden="true" tabindex="-1"></a>                _ <span class="op">=&gt;</span> <span class="cf">return</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb49-18"><a href="chapter-17.html#cb49-18" aria-hidden="true" tabindex="-1"></a>            <span class="op">};</span></span>
+<span id="cb49-19"><a href="chapter-17.html#cb49-19" aria-hidden="true" tabindex="-1"></a>            <span class="cn">Some</span>([latitude<span class="op">,</span> longitude])</span>
+<span id="cb49-20"><a href="chapter-17.html#cb49-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span>)<span class="op">.</span>collect()<span class="op">;</span></span>
+<span id="cb49-21"><a href="chapter-17.html#cb49-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb49-22"><a href="chapter-17.html#cb49-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">let</span> floats<span class="op">:</span> <span class="dt">Vec</span><span class="op">&lt;</span><span class="dt">f64</span><span class="op">&gt;</span> <span class="op">=</span> items<span class="op">.</span>iter()<span class="op">.</span>filter_map(<span class="op">|</span>item<span class="op">|</span> <span class="cf">match</span> item <span class="op">{</span></span>
+<span id="cb49-23"><a href="chapter-17.html#cb49-23" aria-hidden="true" tabindex="-1"></a>        <span class="pp">Value::</span>Float(float_val) <span class="op">=&gt;</span> <span class="cn">Some</span>(<span class="op">*</span>float_val)<span class="op">,</span></span>
+<span id="cb49-24"><a href="chapter-17.html#cb49-24" aria-hidden="true" tabindex="-1"></a>        <span class="pp">Value::</span>Int(int_val) <span class="op">=&gt;</span> <span class="cn">Some</span>(<span class="op">*</span>int_val <span class="kw">as</span> <span class="dt">f64</span>)<span class="op">,</span></span>
+<span id="cb49-25"><a href="chapter-17.html#cb49-25" aria-hidden="true" tabindex="-1"></a>        _ <span class="op">=&gt;</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb49-26"><a href="chapter-17.html#cb49-26" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>)<span class="op">.</span>collect()<span class="op">;</span></span>
+<span id="cb49-27"><a href="chapter-17.html#cb49-27" aria-hidden="true" tabindex="-1"></a>    floats<span class="op">.</span>chunks_exact(<span class="dv">2</span>)<span class="op">.</span>map(<span class="op">|</span>pair<span class="op">|</span> [pair[<span class="dv">0</span>]<span class="op">,</span> pair[<span class="dv">1</span>]])<span class="op">.</span>collect()</span>
+<span id="cb49-28"><a href="chapter-17.html#cb49-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><em>(The exact same flat <code>[lat0, lon0, …]</code> trick also powers <code>:OsmSeed.node_ref_coords</code> in <code>src/graph/osm_store.rs</code>!)</em></p>
+<h2 class="section" id="sec-17-5"><span class="number">17.5</span> War story: the <code>UNWIND</code> full-scan cliff in OSM batch diffs</h2>
+<p>When we built the two-way OpenStreetMap merge (<a href="chapter-26.html#sec-26">§26</a>), comparing a town map produced hundreds to thousands of <code>osm_status</code> and <code>osm_review_json</code> updates across both forward and <code>-rev</code> edges. Our first persistence code in <code>src/graph/osm_store.rs</code> followed standard Cypher folklore: <code>UNWIND $rows AS row MATCH ()-[r:PATH_TO]-&gt;() WHERE r.id = row.id SET ...</code>.</p>
+<p>On a 10-edge unit test it took 3 ms. On the Gyoda town scan, saving 400 edge statuses suddenly stalled for <strong>29 seconds</strong> (and on Funabashi town’s 4,000-edge update workload in <code>demo/trailgraph-20261211-1333.rl</code>, extrapolated past <strong>56 seconds</strong>!). Profiling revealed the nested-loop cliff from the Math Room above: <code>UNWIND</code> re-scanned all 8,516 <code>:PATH_TO</code> edges once per row. Replacing it with <code>write_by_id</code>—batching <strong>2,000 IDs per query</strong> via <code>WHERE r.id IN $ids</code> and reading each row’s payload from <code>$by_id[r.id]</code>—collapsed town-map comparison writes from <strong>14–29 seconds down to 0.1–0.7 seconds</strong> (and just <strong>45.9 ms</strong> per 2,000-edge chunk on Funabashi town!).</p>
+<h2 class="section" id="sec-17-6"><span class="number">17.6</span> War story: the ghost file lock (<code>trailgraph.rl</code> &amp; <code>Database::clone</code>)</h2>
+<p>RelateDB’s single-file <code>.rl</code> bundle guarantees ACID integrity by acquiring an <strong>exclusive OS file lock</strong> on <code>trailgraph.rl</code> for its single writer process. That design is blissfully simple—no daemon to babysit on an Android phone!—until two bugs taught us how seriously RelateDB enforces that lock:</p>
+<ol>
+<li><strong>Test suites and stray servers colliding.</strong> Running two integration tests against the default <code>DATA_DIR=.</code>, or starting a second <code>cargo run</code> when one was already listening on port 3000, crashed with a database lock error—or worse, hung waiting for a ghost lock! TrailGraph now follows two ironclad rules: every test gets its own isolated temp <code>DATA_DIR</code>, and <code>src/server.rs</code> <strong>binds its TCP port first</strong> <em>before</em> opening <code>trailgraph.rl</code> (so a second server exits immediately on <code>EADDRINUSE</code> instead of touching the lock).</li>
+<li><strong>Whole-database export (<code>GET /api/database/export</code>).</strong> When we added <em>Share / Save <code>trailgraph.rl</code></em>, our first instinct was to call <code>Database::clone("trailgraph.rl", scratch_out)</code> directly. RelateDB flatly refused: <em>you cannot clone a writer-held bundle while a live server has it open, nor stream the raw file while commits are appending to its embedded WAL!</em> The clean solution in <code>src/graph/database_export.rs</code> is a 4-step choreography:
+<ol>
+<li>Call <code>database.checkpoint_if_pending()</code> to flush pending WAL commits.</li>
+<li>Copy the raw bytes of <code>trailgraph.rl</code> to a unique scratch file <code>export-copy-{pid}-{ns}-{seq}.rl</code>.</li>
+<li>Call <code>Database::clone(copied_bundle, clean_bundle, CloneOptions::default())</code> on that <strong>unlocked</strong> copy—which replays any remaining WAL entries into a clean, self-contained <code>.rl</code> bundle with an empty WAL.</li>
+<li>Attach <code>:MapImage</code> nodes, stream the bytes, and let the RAII <code>ScratchFiles</code> guard delete every temporary file in <code>Drop</code>, even if an error fires halfway through!</li>
+</ol></li>
+</ol>
+<div class="aside aside-hood">
+<div class="eyebrow">
+Under the Hood
+</div>
+<p>All Cypher execution in Rust uses relate’s <code>Connection::query</code> / <code>Connection::query_with_params</code> (never <code>.run</code>). Uploaded <code>.rl</code> imports (<code>src/graph/database_import.rs</code>) use <code>Database::open_ephemeral</code>, which loads snapshot + WAL into RAM and releases the file immediately so the scratch upload can be deleted before merging begins.</p>
+</div>
+<div class="callout callout-exercise">
+<div class="eyebrow">
+Chapter 17 Workshop
+</div>
+<div class="callout-title">
+Property Graphs, RelateDB Internals &amp; Live <code>demo/</code> Diagnostics! (3-Tier Ladder)
+</div>
+<p>Every exercise below uses the real 3-map dataset in <code>demo/trailgraph-20261211-1333.rl</code> (copied to <code>/tmp/trailgraph-demo.rl</code>):</p>
+<ul>
+<li><p><strong>Level 1 — Warm-Up (Simple):</strong></p>
+<ol>
+<li>On Niseko (<code>map-1796960290-2</code>), why does <code>MATCH (j2:Junction {id: 'map-1796960290-2-osm-j2'})-[:LIFT_TO]-&gt;(j1:Junction {id: 'map-1796960290-2-osm-j1'}) RETURN count(*)</code> return <strong><code>0</code></strong>, whereas reversing the arrow (<code>j1 -&gt; j2</code>) returns <strong><code>1</code></strong> (<code>839.2 m</code>)?</li>
+<li>Why does Gyoda park’s <code>:MapRecord</code> say <code>edge_count: 652</code> while <code>MATCH ()-[r:PATH_TO {map_id: 'map-1796959911-2'}]-&gt;() RETURN count(r)</code> returns <strong><code>774</code></strong>?</li>
+<li>Which relationship type in <code>demo/trailgraph-20261211-1333.rl</code> (<code>3,047</code> edges total) is strictly <strong>never walkable</strong> by any router?</li>
+</ol></li>
+<li><p><strong>Level 2 — Field Practice (Intermediate):</strong></p>
+<ol>
+<li><strong>Spot the Explosion!</strong> On Gyoda park (<code>254</code> junctions, effective branching factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≈</mo><mn>2.65</mn></mrow><annotation encoding="application/x-tex">b \approx 2.65</annotation></semantics></math> including <code>-rev</code> edges), our <code>[*1..9]</code> measurement from <code>北入口</code> produced <code>3,946</code> trails in <code>825 ms</code>. Estimate how many trails <code>[*1..20]</code> would generate at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>2.65</mn></mrow><annotation encoding="application/x-tex">b = 2.65</annotation></semantics></math> (hint: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mspace width="0.167em"></mspace><mn>946</mn><mo>×</mo><msup><mn>2.65</mn><mn>11</mn></msup></mrow><annotation encoding="application/x-tex">3\,946 \times 2.65^{11}</annotation></semantics></math>), and estimate the runtime if RelateDB processes roughly <code>4,800</code> trails per second!</li>
+<li><strong>Fix the Planner Cliff!</strong> Suppose you need to stamp <code>osm_status = 'matched'</code> on <code>2,000</code> <code>:PATH_TO</code> edges in Funabashi town (<code>map-1796963138-2</code>, inside the 3-map database holding <code>8,516</code> <code>:PATH_TO</code> edges). Calculate the number of edge inspections for <code>UNWIND $ids AS eid MATCH ()-[r:PATH_TO]-&gt;() WHERE r.id = eid SET ...</code> versus <code>MATCH ()-[r:PATH_TO]-&gt;() WHERE r.map_id = $scn AND r.id IN $ids SET ...</code>, and check the ratio against our measured RelateDB 1.5 timings (<code>~28.4 s</code> vs <code>45.9 ms</code>).</li>
+</ol></li>
+<li><p><strong>Level 3 — Deep Dive (Difficult): Design a Fast <code>:NEAR</code> Disconnected-Island &amp; Unsnapped-POI Diagnostic!</strong> Gyoda park (<code>map-1796959911-2</code>) has <code>254</code> junctions split into <code>5</code> connected components (<code>241</code>, <code>5</code>, <code>3</code>, <code>3</code>, <code>2</code>), plus <code>285</code> pre-materialized <code>:NEAR</code> edges (<code>102</code> <code>dead_end_to_path</code> and <code>183</code> <code>poi_to_path</code>).</p>
+<ol>
+<li>Write a <strong>fast</strong> Cypher diagnostic query using <code>:NEAR {near_kind: 'dead_end_to_path'}</code> that finds the closest unbridged dead-end gaps (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>60</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">\le 60\text{ m}</annotation></semantics></math>) that are <strong>not</strong> connected within 4 hops, and then classifies whether the top 12 tightest gaps are short detours or <strong>disconnected trail islands</strong> (<code>&gt; 30</code> hops / unreachable)—<em>without</em> triggering a multi-minute <code>OPTIONAL MATCH shortestPath</code> stall across all 102 <code>:NEAR</code> pairs!</li>
+<li>Write a second diagnostic query checking whether <strong>any</strong> <code>:POI</code> on Gyoda park lacks a <code>:SNAPPED_TO</code> link, and reporting each POI’s nearest junction distance from <code>:NEAR {near_kind: 'poi_to_path'}</code>.</li>
+</ol></li>
+</ul>
+</div>
+<div class="callout callout-solution">
+<div class="callout-title">
+Complete Step-by-Step Solutions (Verified on <code>demo/trailgraph-20261211-1333.rl</code>)
+</div>
+<ul>
+<li><p><strong>Level 1 (Warm-Up):</strong></p>
+<ol>
+<li><strong><code>:LIFT_TO</code> is stored one-way uphill only</strong> (<code>bidirectional: false</code>, no <code>-rev</code> edge), oriented from bottom station <code>osm-j1</code> to top station <code>osm-j2</code> (<code>839.2 m</code>), so querying downhill <code>j2 -&gt; j1</code> matches <strong><code>0</code></strong> edges!</li>
+<li><code>edge_count: 652</code> counts junction-to-junction path edges. Snapping Gyoda park’s <code>61</code> POIs adds <code>61 × 2 = 122</code> bidirectional <code>poi_snap</code> <code>:PATH_TO</code> connector edges (<code>POI -&gt; Junction</code> and <code>Junction -&gt; POI</code>), and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>652</mn><mo>+</mo><mn>122</mn><mo>=</mo><mn>𝟕𝟕𝟒</mn></mrow><annotation encoding="application/x-tex">652 + 122 = \mathbf{774}</annotation></semantics></math>!</li>
+<li><strong><code>:NEAR</code></strong> (<code>285</code> on Gyoda, <code>1,300</code> on Niseko, <code>1,462</code> on Funabashi = <code>3,047</code> total) is strictly spatial metadata and is excluded by every router and map reader.</li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> Prevents skiers from routing downhill on chairlifts and stops hikers from teleporting across cliffs via <code>:NEAR</code>.</p></li>
+<li><p><strong>Level 2 (Field Practice):</strong></p>
+<ol>
+<li>Scaling from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">d = 9</annotation></semantics></math> (<code>3,946</code> trails) by 11 more hops at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>2.65</mn></mrow><annotation encoding="application/x-tex">b = 2.65</annotation></semantics></math>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2.65</mn><mn>11</mn></msup><mo>≈</mo><mn>45</mn><mspace width="0.167em"></mspace><mn>259</mn><mo>⟹</mo><mn>3</mn><mspace width="0.167em"></mspace><mn>946</mn><mo>×</mo><mn>45</mn><mspace width="0.167em"></mspace><mn>259</mn><mo>≈</mo><mrow><mn mathvariant="bold">1.79</mn><mo mathvariant="bold">×</mo><msup><mn>𝟏𝟎</mn><mn>𝟖</mn></msup><mrow><mspace width="0.333em"></mspace><mtext mathvariant="bold"> 𝐭𝐫𝐚𝐢𝐥𝐬</mtext></mrow></mrow><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> (179 million!)</mtext></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">2.65^{11} \approx 45\,259 \implies 3\,946 \times 45\,259 \approx \mathbf{1.79 \times 10^8\text{ trails}} \text{ (179 million!)}.</annotation></semantics></math> At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mspace width="0.167em"></mspace><mn>800</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> trails/s</mtext></mrow></mrow><annotation encoding="application/x-tex">4\,800\text{ trails/s}</annotation></semantics></math>: <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.79</mn><mo>×</mo><msup><mn>10</mn><mn>8</mn></msup><mi>/</mi><mn>4</mn><mspace width="0.167em"></mspace><mn>800</mn><mo>≈</mo><mn>37</mn><mspace width="0.167em"></mspace><mn>300</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow><mo>≈</mo><mrow><mn mathvariant="bold">10.4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="bold"> 𝐡𝐨𝐮𝐫𝐬</mtext></mrow></mrow></mrow><annotation encoding="application/x-tex">1.79 \times 10^8 / 4\,800 \approx 37\,300\text{ s} \approx \mathbf{10.4\text{ hours}}</annotation></semantics></math></span>—for a tiny 254-junction park! (Meanwhile <code>shortestPath</code> settles all 60 POIs in <strong>18.9 ms</strong>.)</li>
+<li>Edge inspections:
+<ul>
+<li><code>UNWIND</code>: <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mspace width="0.167em"></mspace><mn>000</mn><mo>×</mo><mn>8</mn><mspace width="0.167em"></mspace><mn>516</mn><mo>=</mo><mrow><mn>𝟏𝟕</mn><mspace width="0.167em"></mspace><mn>𝟎𝟑𝟐</mn><mspace width="0.167em"></mspace><mn>𝟎𝟎𝟎</mn></mrow></mrow><annotation encoding="application/x-tex">2\,000 \times 8\,516 = \mathbf{17\,032\,000}</annotation></semantics></math></span> inspections (~28.4 s at RelateDB’s measured scan rate).</li>
+<li><code>WHERE r.id IN $ids</code>: <strong>8,516</strong> inspections + 2,000 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> hash lookups (<strong>45.9 ms</strong> measured—<strong>~620× faster</strong>!).</li>
+</ul></li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> Understanding exponential path blowup and nested-loop scans turns 10-hour freezes and 30-second writes into sub-50-millisecond queries.</p></li>
+<li><p><strong>Level 3 (Deep Dive):</strong></p>
+<ol>
+<li><p><strong>Two-stage <code>:NEAR</code> island diagnostic (runs in <code>21.83 ms</code> on <code>demo/trailgraph-20261211-1333.rl</code>!):</strong> The trick is <strong>pruning BEFORE <code>shortestPath</code></strong>: first filter <code>:NEAR</code> to tight gaps (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≤</mo><mn>60</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m</mtext></mrow></mrow><annotation encoding="application/x-tex">\le 60\text{ m}</annotation></semantics></math>), reject pairs already joined within 4 hops using <code>NOT EXISTS</code>, and cap to the top 12 candidates with <code>WITH ... ORDER BY ... LIMIT 12</code> before running <code>OPTIONAL MATCH shortestPath</code>:</p>
+<div class="sourceCode" id="cb50"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb50-1"><a href="chapter-17.html#cb50-1" aria-hidden="true" tabindex="-1"></a>MATCH (dead<span class="ch">:Junction</span> {map_id: $map_id})</span>
+<span id="cb50-2"><a href="chapter-17.html#cb50-2" aria-hidden="true" tabindex="-1"></a>      <span class="op">-</span>[near<span class="ch">:NEAR</span> {near_kind: <span class="st">&#39;dead_end_to_path&#39;</span>}]<span class="op">-&gt;</span>(target<span class="ch">:Junction</span> {map_id: $map_id})</span>
+<span id="cb50-3"><a href="chapter-17.html#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> near.distance_m <span class="op">&lt;=</span> <span class="fl">60.0</span></span>
+<span id="cb50-4"><a href="chapter-17.html#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> { MATCH (dead)<span class="op">-</span>[<span class="ch">:PATH_TO</span><span class="op">*</span><span class="dv">1</span><span class="op">..</span><span class="dv">4</span>]<span class="op">-</span>(target) }</span>
+<span id="cb50-5"><a href="chapter-17.html#cb50-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> dead, target, near <span class="kw">ORDER</span> <span class="kw">BY</span> near.distance_m <span class="kw">ASC</span> <span class="kw">LIMIT</span> <span class="dv">12</span></span>
+<span id="cb50-6"><a href="chapter-17.html#cb50-6" aria-hidden="true" tabindex="-1"></a>OPTIONAL MATCH walk <span class="op">=</span> shortestPath((dead)<span class="op">-</span>[<span class="ch">:PATH_TO</span><span class="op">*</span><span class="dv">1</span><span class="op">..</span><span class="dv">30</span>]<span class="op">-</span>(target))</span>
+<span id="cb50-7"><a href="chapter-17.html#cb50-7" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> dead.<span class="kw">id</span> <span class="kw">AS</span> dead_end, target.<span class="kw">id</span> <span class="kw">AS</span> nearby_junction,</span>
+<span id="cb50-8"><a href="chapter-17.html#cb50-8" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(near.distance_m, <span class="dv">1</span>) <span class="kw">AS</span> gap_m,</span>
+<span id="cb50-9"><a href="chapter-17.html#cb50-9" aria-hidden="true" tabindex="-1"></a>       <span class="cf">CASE</span> <span class="cf">WHEN</span> walk <span class="kw">IS</span> <span class="kw">NULL</span> <span class="cf">THEN</span> <span class="st">&#39;ISLAND (&gt;30 hops / disconnected)&#39;</span></span>
+<span id="cb50-10"><a href="chapter-17.html#cb50-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">ELSE</span> toString(<span class="fu">length</span>(walk)) <span class="op">+</span> <span class="st">&#39; hops&#39;</span> <span class="cf">END</span> <span class="kw">AS</span> reachability</span></code></pre></div>
+<p><strong>Exact live output on Gyoda park (<code>map-1796959911-2</code>, 12 rows, <code>21.83 ms</code>):</strong> immediately exposes <strong>three genuine disconnected islands</strong> sitting just 25.9–30.7 m from the main network:</p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb51-1"><a href="chapter-17.html#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;dead_end&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796959911-2-osm-j36&quot;</span><span class="fu">,</span> <span class="dt">&quot;nearby&quot;</span><span class="fu">:</span> <span class="st">&quot;osm-j13&quot;</span><span class="fu">,</span></span>
+<span id="cb51-2"><a href="chapter-17.html#cb51-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;gap_m&quot;</span><span class="fu">:</span> <span class="fl">25.9</span><span class="fu">,</span> <span class="dt">&quot;reachability&quot;</span><span class="fu">:</span> <span class="st">&quot;ISLAND (&gt;30 hops / disconnected)&quot;</span><span class="fu">}</span></span>
+<span id="cb51-3"><a href="chapter-17.html#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;dead_end&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796959911-2-osm-j68&quot;</span><span class="fu">,</span> <span class="dt">&quot;nearby&quot;</span><span class="fu">:</span> <span class="st">&quot;j_split_101_0&quot;</span><span class="fu">,</span></span>
+<span id="cb51-4"><a href="chapter-17.html#cb51-4" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;gap_m&quot;</span><span class="fu">:</span> <span class="fl">27.3</span><span class="fu">,</span> <span class="dt">&quot;reachability&quot;</span><span class="fu">:</span> <span class="st">&quot;ISLAND (&gt;30 hops / disconnected)&quot;</span><span class="fu">}</span></span>
+<span id="cb51-5"><a href="chapter-17.html#cb51-5" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;dead_end&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796959911-2-osm-j1&quot;</span><span class="fu">,</span>  <span class="dt">&quot;nearby&quot;</span><span class="fu">:</span> <span class="st">&quot;j_98&quot;</span><span class="fu">,</span></span>
+<span id="cb51-6"><a href="chapter-17.html#cb51-6" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;gap_m&quot;</span><span class="fu">:</span> <span class="fl">28.2</span><span class="fu">,</span> <span class="dt">&quot;reachability&quot;</span><span class="fu">:</span> <span class="st">&quot;16 hops&quot;</span><span class="fu">}</span></span>
+<span id="cb51-7"><a href="chapter-17.html#cb51-7" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;dead_end&quot;</span><span class="fu">:</span> <span class="st">&quot;map-1796959911-2-osm-j68&quot;</span><span class="fu">,</span> <span class="dt">&quot;nearby&quot;</span><span class="fu">:</span> <span class="st">&quot;j_15&quot;</span><span class="fu">,</span></span>
+<span id="cb51-8"><a href="chapter-17.html#cb51-8" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;gap_m&quot;</span><span class="fu">:</span> <span class="fl">30.7</span><span class="fu">,</span> <span class="dt">&quot;reachability&quot;</span><span class="fu">:</span> <span class="st">&quot;ISLAND (&gt;30 hops / disconnected)&quot;</span><span class="fu">}</span></span></code></pre></div></li>
+<li><p><strong>Unsnapped POI &amp; snap-distance audit (runs in <code>2.69 ms</code> on Gyoda park):</strong></p>
+<div class="sourceCode" id="cb52"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb52-1"><a href="chapter-17.html#cb52-1" aria-hidden="true" tabindex="-1"></a>MATCH (p<span class="ch">:POI</span> {map_id: $map_id})</span>
+<span id="cb52-2"><a href="chapter-17.html#cb52-2" aria-hidden="true" tabindex="-1"></a>OPTIONAL MATCH (p)<span class="op">-</span>[s<span class="ch">:SNAPPED_TO</span>]<span class="op">-&gt;</span>(<span class="ch">:Junction</span>)</span>
+<span id="cb52-3"><a href="chapter-17.html#cb52-3" aria-hidden="true" tabindex="-1"></a>OPTIONAL MATCH (p)<span class="op">-</span>[n<span class="ch">:NEAR</span> {near_kind: <span class="st">&#39;poi_to_path&#39;</span>}]<span class="op">-&gt;</span>(<span class="ch">:Junction</span>)</span>
+<span id="cb52-4"><a href="chapter-17.html#cb52-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> p, <span class="fu">count</span>(<span class="kw">DISTINCT</span> s) <span class="kw">AS</span> snap_count, <span class="fu">round</span>(<span class="fu">min</span>(n.distance_m), <span class="dv">1</span>) <span class="kw">AS</span> nearest_path_m</span>
+<span id="cb52-5"><a href="chapter-17.html#cb52-5" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> p.name <span class="kw">AS</span> poi, snap_count, nearest_path_m</span>
+<span id="cb52-6"><a href="chapter-17.html#cb52-6" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> snap_count <span class="kw">ASC</span>, nearest_path_m <span class="kw">DESC</span></span>
+<span id="cb52-7"><a href="chapter-17.html#cb52-7" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">5</span></span></code></pre></div>
+<p><strong>Exact live output:</strong> every one of Gyoda park’s 61 POIs has <code>snap_count: 1</code> (0 unsnapped!), and the farthest snapped POI from a path node is <code>船橋市立行田中学校</code> at <code>85.0 m</code> (followed by <code>税務大学校　東京研修所</code> at <code>74.0 m</code>).</p></li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> Pre-materialized <code>:NEAR</code> links let you audit CV gap-bridging quality and POI snap health in ~20 ms using pure Cypher—without touching a single line of Rust!</p></li>
+</ul>
+</div>
+<nav class="turn" aria-label="Pages"><a class="previous" href="part-iv.html" rel="prev"><small>Previous</small>Graphs and routing</a><a class="next" href="chapter-18.html" rel="next"><small>Next</small>Snapping places onto paths</a></nav></main>
+</body>
+</html>

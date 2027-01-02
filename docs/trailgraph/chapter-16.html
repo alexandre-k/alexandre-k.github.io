@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV, VLM, or both · TrailGraph</title>
+<meta name="description" content="Geometry, computer vision, graph algorithms and satellite positioning, derived step by step">
+<meta property="og:title" content="CV, VLM, or both · TrailGraph">
+<meta property="og:image" content="cover.jpg">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="book.css">
+<script src="search.js" defer></script>
+</head>
+<body class="chapter">
+<header class="bar">
+<a class="home" href="index.html">TrailGraph</a>
+<form role="search"><input type="search" id="search" placeholder="Search the book" aria-label="Search the book" autocomplete="off"><div id="results" hidden></div></form>
+<a class="download" href="trailgraph-guide.pdf">PDF</a>
+</header>
+<details class="menu"><summary>Contents</summary><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html" aria-current="page"><span class="number">16</span> CV, VLM, or both</a><ol><li><a href="chapter-16.html#sec-16-1">16.1 What each is good at</a></li><li><a href="chapter-16.html#sec-16-2">16.2 Label strips (<code>src/map_labels.rs</code>)</a></li><li><a href="chapter-16.html#sec-16-3">16.3 One coordinate space per reply</a></li><li><a href="chapter-16.html#sec-16-4">16.4 Sanitizing what comes back</a></li><li><a href="chapter-16.html#sec-16-5">16.5 War story: <code>&lt;think&gt;</code> blocks inside JSON</a></li></ol></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></details><nav class="side" aria-label="Contents"><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html" aria-current="page"><span class="number">16</span> CV, VLM, or both</a><ol><li><a href="chapter-16.html#sec-16-1">16.1 What each is good at</a></li><li><a href="chapter-16.html#sec-16-2">16.2 Label strips (<code>src/map_labels.rs</code>)</a></li><li><a href="chapter-16.html#sec-16-3">16.3 One coordinate space per reply</a></li><li><a href="chapter-16.html#sec-16-4">16.4 Sanitizing what comes back</a></li><li><a href="chapter-16.html#sec-16-5">16.5 War story: <code>&lt;think&gt;</code> blocks inside JSON</a></li></ol></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></nav>
+<main><svg class="trail" viewBox="0 0 982 90" aria-hidden="true"><polyline class="ahead" points="565,25.3 602,33.4 639,28.0 676,18.6 713,10.5 750,15.9 787,26.7 824,37.5 861,33.4 898,45.6 935,57.8 972,67.2"/><polyline class="walked" points="10,72.6 47,68.5 84,61.8 121,65.8 158,59.1 195,52.3 232,45.6 269,49.6 306,57.8 343,53.7 380,44.2 417,36.1 454,40.2 491,29.4 528,21.3 565,25.3"/><circle class="walked" cx="10" cy="72.6" r="2.6"/><circle class="walked" cx="47" cy="68.5" r="2.6"/><circle class="walked" cx="84" cy="61.8" r="2.6"/><circle class="walked" cx="121" cy="65.8" r="2.6"/><circle class="walked" cx="158" cy="59.1" r="2.6"/><circle class="walked" cx="195" cy="52.3" r="2.6"/><circle class="walked" cx="232" cy="45.6" r="2.6"/><circle class="walked" cx="269" cy="49.6" r="2.6"/><circle class="walked" cx="306" cy="57.8" r="2.6"/><circle class="walked" cx="343" cy="53.7" r="2.6"/><circle class="walked" cx="380" cy="44.2" r="2.6"/><circle class="walked" cx="417" cy="36.1" r="2.6"/><circle class="walked" cx="454" cy="40.2" r="2.6"/><circle class="walked" cx="491" cy="29.4" r="2.6"/><circle class="walked" cx="528" cy="21.3" r="2.6"/><circle class="ahead" cx="602" cy="33.4" r="2.6"/><circle class="ahead" cx="639" cy="28.0" r="2.6"/><circle class="ahead" cx="676" cy="18.6" r="2.6"/><circle class="ahead" cx="713" cy="10.5" r="2.6"/><circle class="ahead" cx="750" cy="15.9" r="2.6"/><circle class="ahead" cx="787" cy="26.7" r="2.6"/><circle class="ahead" cx="824" cy="37.5" r="2.6"/><circle class="ahead" cx="861" cy="33.4" r="2.6"/><circle class="ahead" cx="898" cy="45.6" r="2.6"/><circle class="ahead" cx="935" cy="57.8" r="2.6"/><circle class="ahead" cx="972" cy="67.2" r="2.6"/><circle class="here" cx="565" cy="25.3" r="6.5"/><circle class="walked" cx="565" cy="25.3" r="2.8"/></svg><h1 class="chapter" id="sec-16"><span class="number">16</span> CV, VLM, or both</h1>
+<h2 class="section" id="sec-16-1"><span class="number">16.1</span> What each is good at</h2>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 33%" />
+<col style="width: 51%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">classical CV</th>
+<th style="text-align: left;">vision-language model (VLM)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">finds paths</td>
+<td style="text-align: left;">yes, pixel-accurate</td>
+<td style="text-align: left;">badly: coarse polylines, invented shortcuts</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">finds places</td>
+<td style="text-align: left;">as <em>boxes</em>: labels, badges, pictograms</td>
+<td style="text-align: left;">yes, but positions tens to hundreds of px off, often on a guessed grid</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">reads text</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes, Japanese included, when the text is large</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">runs offline</td>
+<td style="text-align: left;">always</td>
+<td style="text-align: left;">only with a reachable model server</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">cost</td>
+<td style="text-align: left;">milliseconds to seconds</td>
+<td style="text-align: left;">20–60 s per request on a local GPU</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>TrailGraph’s answer is a <strong>hybrid</strong>: positions from the image, reading from the VLM. A small local model (the default is <code>gemma-3-12b-it-Q4_K_M</code>, served by llama-server at the address in <code>DEFAULT_VLM_URL</code>, <code>src/plan.rs</code>) reads Japanese labels well when it sees them large, but cannot localize them: asked for <code>[x, y]</code> over a whole signboard, it returns coarse, often grid-shaped guesses and invents labels it cannot read.</p>
+<h2 class="section" id="sec-16-2"><span class="number">16.2</span> Label strips (<code>src/map_labels.rs</code>)</h2>
+<ol>
+<li><strong>Label boxes.</strong> Inside the map’s label area, label ink is dark and near-neutral relative to its surroundings. Glyph-sized ink components are grouped into words by a dilation of about one glyph gap; each word’s bounding box is a candidate label. Sizes scale with the image (reference: 1024 px longer side).</li>
+<li><strong>Strips.</strong> Candidates are cropped with context, enlarged, and stacked into strips of six numbered rows, 896 px wide: one VLM image tile. One row per crop keeps the answers aligned with the rows; a free-form contact sheet did not (Gemma renumbered and skipped cells).</li>
+<li><strong>Reading.</strong> Each strip is one request returning <code>{"rows": [{"row", "text", "name_en", "category"}]}</code>; rows without legible text come back empty and are dropped. Each POI is placed at the centre of its label box: exactly where the text is.</li>
+</ol>
+<p>Ski maps add two more strip passes: <strong>pictograms</strong> (<code>read_pictograms</code>, one word from a fixed list per row: toilet, restaurant, first aid, parking, lift station…) and <strong>run badges</strong> (<code>read_ski_badges</code>, the number on each badge). On a park board the label-first approach gave 25 routable POIs where the whole-image prompt gave 8–10. Every strip is one request, which is why a ski board on a phone takes minutes, and why scans run as background jobs (<a href="chapter-22.html#sec-22-4">§22.4</a>).</p>
+<h2 class="section" id="sec-16-3"><span class="number">16.3</span> One coordinate space per reply</h2>
+<p>When the VLM <em>is</em> asked for positions (the whole-image plan, Refresh VLM), <code>detect_coord_space</code> picks one space for all points of the reply (<a href="chapter-4.html#sec-4">§4</a>), never mixing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math> floats and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1000</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1000]</annotation></semantics></math> integers point by point; ambiguous single values are the classic way to get half the places in the top-left corner.</p>
+<div>
+<figure id="fig-vlm_sanitize"><a href="figures/vlm_sanitize.svg">
+<img src="figures/vlm_sanitize.svg" alt="VLM sanitizing. Left: sanitize_plan_pois drops POIs on a regular lattice of guessed positions, POIs outside the map artwork and duplicate labels. Right: detect_coord_space decides one coordinate space per reply." />
+</a><figcaption>
+<span class="number">Figure 16.1</span> VLM sanitizing. Left: <code>sanitize_plan_pois</code> drops POIs on a regular lattice of guessed positions, POIs outside the map artwork and duplicate labels. Right: <code>detect_coord_space</code> decides one coordinate space per reply.
+</figcaption></figure>
+</div>
+<h2 class="section" id="sec-16-4"><span class="number">16.4</span> Sanitizing what comes back</h2>
+<p><code>sanitize_plan_pois</code> (<code>src/plan.rs</code>) removes three kinds of fabrication from POIs in UV space:</p>
+<ul>
+<li><strong>Lattices.</strong> A model that cannot localize often places POIs on a regular grid. POIs whose coordinates fall on a few shared lattice lines (within 0.002 UV), with a regular step that may skip up to 4 steps between occupied columns or rows, are dropped (<code>grid_pattern</code>). The skip tolerance came from Niseko, where Refresh VLM read the stretched rectified PNG and produced a grid of park words with one column missing, which escaped the first detector.</li>
+<li><strong>Outside the map.</strong> POIs outside the detected artwork (title banner, tables, margins) are dropped when a map region was found (<code>outside_map</code>).</li>
+<li><strong>Duplicates.</strong> Same-name POIs closer than 0.03 UV are one place; fragmentary labels are merged (<code>duplicates</code>).</li>
+</ul>
+<p>The counts come back in the scan reply, and the scan sheet shows them (“10 VLM POIs dropped (1 outside the map, 8 on a guessed grid, 1 duplicates)”).</p>
+<h2 class="section" id="sec-16-5"><span class="number">16.5</span> War story: <code>&lt;think&gt;</code> blocks inside JSON</h2>
+<p>Modern open-weight models often “think out loud” before answering: a <code>&lt;think&gt; … &lt;/think&gt;</code> section, then the JSON. Worse, the thinking frequently <em>drafts</em> the answer, braces and all: <code>&lt;think&gt;The first label might be {"name": "Lodge"... no, that is the toilet&lt;/think&gt;{"pois": [...]}</code>. Any parser that takes “the first <code>{</code>” now parses the draft.</p>
+<p>TrailGraph’s defence is layered, and honest about its limits:</p>
+<ol>
+<li><strong>Don’t let it think.</strong> Every request carries <code>"reasoning": {"effort": "none"}</code> (<code>VLM_REASONING_EFFORT</code> in <code>src/plan.rs</code>), and the temperature is 0.1. With llama-server and Gemma 3 this produces bare JSON.</li>
+<li><strong>Take the first <em>balanced</em> object.</strong> <code>parse_json_payload</code> strips Markdown code fences, then <code>extract_first_json_object</code> scans from the first <code>{</code> counting brace depth while respecting strings and escapes, and parses the first complete object. Prose before or after the JSON is ignored.</li>
+<li><strong>Repair truncation.</strong> Replies are capped at 2048 tokens; a long POI list can stop mid-object. <code>repair_truncated_json</code> walks the text with an explicit <strong>LIFO stack</strong> of open delimiters and string state, remembers the last safe checkpoint after a complete value, cuts there, and closes the open delimiters in reverse order.</li>
+<li><strong>Salvage complete objects.</strong> If that still fails, <code>recover_complete_poi_objects</code> collects every complete <code>{…}</code> POI object it can find and returns <code>{"pois": [...]}</code>.</li>
+</ol>
+<p>What is <em>not</em> there is a <code>&lt;think&gt;</code> stripper: if a model ignores <code>effort: none</code> and drafts braces in its thinking, step 2 parses the draft (and it usually fails validation, after which steps 3–4 salvage what they can). Stripping <code>&lt;think&gt;…&lt;/think&gt;</code> before step 2 is the obvious hardening if a reasoning model becomes the default.</p>
+<div class="aside aside-hood">
+<div class="eyebrow">
+Under the Hood
+</div>
+<p>Coordinate parsing accepts <code>x</code>/<code>y</code> keys or <code>coords</code> / <code>xy</code> / <code>position</code> arrays (<code>extract_raw_xy_from_entry</code>). A VLM failure never passes silently: a reply whose stages were on but whose <code>vlm_status</code> is not <code>live</code> or <code>fixture</code> (for example <code>offline_cv_only</code>) is reported in the scan sheet and status line as “saved CV-only · … VLM failed on the backend” and logged with <code>console.error</code>; History cards mark it “VLM failed · CV only”. The standalone scan names the endpoint in its errors (“VLM endpoint unreachable at …”, “returned HTTP 500”, “replied without usable JSON”).</p>
+</div>
+<div class="callout callout-exercise">
+<div class="eyebrow">
+Chapter 16 Workshop
+</div>
+<div class="callout-title">
+Hybrid CV+VLM &amp; Defensive JSON Parsing! (3-Tier Ladder)
+</div>
+<ul>
+<li><p><strong>Level 1 — Warm-Up (Simple):</strong> Why does TrailGraph crop candidate labels with classical CV and pack 6 numbered crops into a strip (<code>src/map_labels.rs</code>) instead of sending the whole signboard to the VLM and asking <em>“where are all the trails and places?”</em></p></li>
+<li><p><strong>Level 2 — Field Practice (Intermediate):</strong> A VLM hits its 2048-token cap mid-word and outputs:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb29-1"><a href="chapter-16.html#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;pois&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Lodge&quot;</span><span class="fu">,</span> <span class="dt">&quot;x&quot;</span><span class="fu">:</span> <span class="dv">240</span><span class="fu">,</span> <span class="dt">&quot;y&quot;</span><span class="fu">:</span> <span class="dv">430</span><span class="fu">}</span><span class="ot">,</span> <span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Toil</span></span></code></pre></div>
+<p>Trace <code>repair_truncated_json</code>’s LIFO delimiter stack at the last complete POI object (<code>"Lodge"</code>), and write out the exact repaired JSON!</p></li>
+<li><p><strong>Level 3 — Deep Dive (Difficult):</strong> Suppose a reasoning VLM ignores <code>"effort": "none"</code> and emits: <code>&lt;think&gt;Maybe {"name": "Fake"}? No, wait.&lt;/think&gt;{"pois": [{"name": "Lodge"}]}</code> What does <code>extract_first_json_object</code> currently grab, why did the Niseko lattice detector need a 4-step skip tolerance, and what single pre-processing step would harden the parser against <code>&lt;think&gt;</code> blocks?</p></li>
+</ul>
+</div>
+<div class="callout callout-solution">
+<div class="callout-title">
+Complete Step-by-Step Solutions
+</div>
+<ul>
+<li><p><strong>Level 1 (Warm-Up):</strong> Classical CV gives <strong>pixel-exact positions</strong> (and runs offline in seconds), while a local 12B VLM excels at <strong>reading enlarged text</strong> (including Japanese kanji) but guesses noisy, grid-like coordinates over a full image. Combining CV boxes + VLM strip reading plays to each tool’s strength (jumping from 8–10 POIs to 25 routable POIs on park boards!).</p>
+<p><em>Why it matters in TrailGraph:</em> Best of both worlds without hallucinated coordinates.</p></li>
+<li><p><strong>Level 2 (Field Practice):</strong> Up to the end of <code>{"name": "Lodge", "x": 240, "y": 430}</code>, the open delimiters on the LIFO stack are <code>['{', '[']</code> (top = <code>'['</code>). Truncating there and popping in reverse appends <code>]</code> then <code>}</code>, producing valid JSON:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb30-1"><a href="chapter-16.html#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;pois&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Lodge&quot;</span><span class="fu">,</span> <span class="dt">&quot;x&quot;</span><span class="fu">:</span> <span class="dv">240</span><span class="fu">,</span> <span class="dt">&quot;y&quot;</span><span class="fu">:</span> <span class="dv">430</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span></code></pre></div>
+<p><em>Why it matters in TrailGraph:</em> Salvages dozens of valid POIs instead of throwing away a 2-minute VLM inference!</p></li>
+<li><p><strong>Level 3 (Deep Dive):</strong></p>
+<ol>
+<li>Because <code>extract_first_json_object</code> scans from the first <code>{</code>, it grabs the draft <code>{"name": "Fake"}</code> inside <code>&lt;think&gt;</code> (which fails schema validation, falling back to <code>recover_complete_poi_objects</code>).</li>
+<li>On Niseko’s stretched rectified PNG, the VLM hallucinated a fake grid of park words with one empty column in the middle; allowing up to 4 skipped lattice steps catches incomplete hallucinated grids too.</li>
+<li>Stripping everything between <code>&lt;think&gt;</code> and <code>&lt;/think&gt;</code> <em>before</em> brace scanning completely immunizes the parser against reasoning traces.</li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> Real-world LLM integration is 90% defensive engineering!</p></li>
+</ul>
+</div>
+<div class="callout callout-concept">
+<div class="callout-title">
+Try It Live in Julia — <code>notebooks/02_computer_vision_pipeline.jl</code> (Part <a href="part-iii.html#sec-iii">III</a> Lab)
+</div>
+<p>Run TrailGraph’s vision stages interactively on real map crops (<code>maps/tokyo.jpg</code>, <code>maps/park.jpg</code>, <code>maps/ski.jpg</code>): test sRGB vs. CIE <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mo>*</mo></msup><msup><mi>a</mi><mo>*</mo></msup><msup><mi>b</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">L^*a^*b^*</annotation></semantics></math> shadow invariance and the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mi>/</mi><mn>29</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">t_0 = (6/29)^3</annotation></semantics></math> transfer ramp, sweep Otsu’s between-class variance on local <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\Delta E</annotation></semantics></math>, slide <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> in the Tokyo White-Road Rule (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msup><mi>L</mi><mo>*</mo></msup><mo>−</mo><mi>k</mi><msup><mi>C</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">W = L^* - k C^*</annotation></semantics></math>), step through the 6-scale Hessian ridge pyramid (<span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1.2</mn><mo>,</mo><mn>2.0</mn><mo>,</mo><mn>3.2</mn><mo>,</mo><mn>5.0</mn><mo>,</mo><mn>8.0</mn><mo>,</mo><mn>12.0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\sigma \in \{1.2, 2.0, 3.2, 5.0, 8.0, 12.0\}</annotation></semantics></math></span>) with 3-pass box blurs, CFAR, and orientation coherence, and compare Chamfer 3-4 vs. exact Euclidean EDT, Zhang–Suen vs. priority thinning, RDP (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϵ</mi><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math>), and Dijkstra + Kruskal gap bridging!</p>
+</div>
+<nav class="turn" aria-label="Pages"><a class="previous" href="chapter-15.html" rel="prev"><small>Previous</small>Bridging the gaps</a><a class="next" href="part-iv.html" rel="next"><small>Next</small>Graphs and routing</a></nav></main>
+</body>
+</html>

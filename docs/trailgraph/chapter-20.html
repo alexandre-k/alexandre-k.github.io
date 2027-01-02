@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Search and the results table · TrailGraph</title>
+<meta name="description" content="Geometry, computer vision, graph algorithms and satellite positioning, derived step by step">
+<meta property="og:title" content="Smart Search and the results table · TrailGraph">
+<meta property="og:image" content="cover.jpg">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="book.css">
+<script src="search.js" defer></script>
+</head>
+<body class="chapter">
+<header class="bar">
+<a class="home" href="index.html">TrailGraph</a>
+<form role="search"><input type="search" id="search" placeholder="Search the book" aria-label="Search the book" autocomplete="off"><div id="results" hidden></div></form>
+<a class="download" href="trailgraph-guide.pdf">PDF</a>
+</header>
+<details class="menu"><summary>Contents</summary><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html" aria-current="page"><span class="number">20</span> Smart Search and the results table</a><ol><li><a href="chapter-20.html#sec-20-1">20.1 Keywords from the map’s own places</a></li><li><a href="chapter-20.html#sec-20-three-valued-kleene-logic-null-propagation-set-semantics-in-cypher">Math Room: Three-Valued Kleene Logic (<code>NULL</code> Propagation) &amp; Set Semantics in Cypher</a></li><li><a href="chapter-20.html#sec-20-2">20.2 Rows that point at the map</a></li><li><a href="chapter-20.html#sec-20-3">20.3 What is drawn on top of what</a></li></ol></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></details><nav class="side" aria-label="Contents"><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html" aria-current="page"><span class="number">20</span> Smart Search and the results table</a><ol><li><a href="chapter-20.html#sec-20-1">20.1 Keywords from the map’s own places</a></li><li><a href="chapter-20.html#sec-20-three-valued-kleene-logic-null-propagation-set-semantics-in-cypher">Math Room: Three-Valued Kleene Logic (<code>NULL</code> Propagation) &amp; Set Semantics in Cypher</a></li><li><a href="chapter-20.html#sec-20-2">20.2 Rows that point at the map</a></li><li><a href="chapter-20.html#sec-20-3">20.3 What is drawn on top of what</a></li></ol></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html"><span class="number">A</span> Regenerating figures and building a PDF</a></li></ol></nav>
+<main><svg class="trail" viewBox="0 0 982 90" aria-hidden="true"><polyline class="ahead" points="713,10.5 750,15.9 787,26.7 824,37.5 861,33.4 898,45.6 935,57.8 972,67.2"/><polyline class="walked" points="10,72.6 47,68.5 84,61.8 121,65.8 158,59.1 195,52.3 232,45.6 269,49.6 306,57.8 343,53.7 380,44.2 417,36.1 454,40.2 491,29.4 528,21.3 565,25.3 602,33.4 639,28.0 676,18.6 713,10.5"/><circle class="walked" cx="10" cy="72.6" r="2.6"/><circle class="walked" cx="47" cy="68.5" r="2.6"/><circle class="walked" cx="84" cy="61.8" r="2.6"/><circle class="walked" cx="121" cy="65.8" r="2.6"/><circle class="walked" cx="158" cy="59.1" r="2.6"/><circle class="walked" cx="195" cy="52.3" r="2.6"/><circle class="walked" cx="232" cy="45.6" r="2.6"/><circle class="walked" cx="269" cy="49.6" r="2.6"/><circle class="walked" cx="306" cy="57.8" r="2.6"/><circle class="walked" cx="343" cy="53.7" r="2.6"/><circle class="walked" cx="380" cy="44.2" r="2.6"/><circle class="walked" cx="417" cy="36.1" r="2.6"/><circle class="walked" cx="454" cy="40.2" r="2.6"/><circle class="walked" cx="491" cy="29.4" r="2.6"/><circle class="walked" cx="528" cy="21.3" r="2.6"/><circle class="walked" cx="565" cy="25.3" r="2.6"/><circle class="walked" cx="602" cy="33.4" r="2.6"/><circle class="walked" cx="639" cy="28.0" r="2.6"/><circle class="walked" cx="676" cy="18.6" r="2.6"/><circle class="ahead" cx="750" cy="15.9" r="2.6"/><circle class="ahead" cx="787" cy="26.7" r="2.6"/><circle class="ahead" cx="824" cy="37.5" r="2.6"/><circle class="ahead" cx="861" cy="33.4" r="2.6"/><circle class="ahead" cx="898" cy="45.6" r="2.6"/><circle class="ahead" cx="935" cy="57.8" r="2.6"/><circle class="ahead" cx="972" cy="67.2" r="2.6"/><circle class="here" cx="713" cy="10.5" r="6.5"/><circle class="walked" cx="713" cy="10.5" r="2.8"/></svg><h1 class="chapter" id="sec-20"><span class="number">20</span> Smart Search and the results table</h1>
+<h2 class="section" id="sec-20-1"><span class="number">20.1</span> Keywords from the map’s own places</h2>
+<p>The Cypher drawer opens with a search bar and keyword chips. The chips are <strong>the places of the map on screen</strong>: the categories of its <em>snapped</em> POIs with counts, most places first, then their names. On <code>demo/trailgraph-20261211-1333.rl</code>, Gyoda park (<code>map-1796959911-2</code>) offers <code>landmark 28, park 9, bus stop 5, school 5, information 4, parking 3, toilet 2, shop 2, …</code>; Niseko ski (<code>map-1796960290-2</code>) offers <code>station 60, parking 44, landmark 41, toilet 20, restaurant 4, first aid 3, …</code>. Each map keeps its own set, and nothing of one map is ever shown on another.</p>
+<p>The set comes from RelateDB (<code>POI_KEYWORDS_CYPHER</code> in <code>web/js/poi-keywords.js</code>):</p>
+<div class="sourceCode" id="cb56"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb56-1"><a href="chapter-20.html#cb56-1" aria-hidden="true" tabindex="-1"></a>MATCH (p<span class="ch">:POI</span> {map_id: $map_id})<span class="op">-</span>[<span class="ch">:SNAPPED_TO</span>]<span class="op">-&gt;</span>()</span>
+<span id="cb56-2"><a href="chapter-20.html#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> <span class="kw">DISTINCT</span> p.<span class="kw">id</span> <span class="kw">AS</span> poi_id, p.name <span class="kw">AS</span> name, p.name_en <span class="kw">AS</span> name_en,</span>
+<span id="cb56-3"><a href="chapter-20.html#cb56-3" aria-hidden="true" tabindex="-1"></a>       p.<span class="kw">category</span> <span class="kw">AS</span> <span class="kw">category</span>, p.lat <span class="kw">AS</span> lat, p.lon <span class="kw">AS</span> lon</span>
+<span id="cb56-4"><a href="chapter-20.html#cb56-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> name</span></code></pre></div>
+<p>or, on standalone and offline maps, from the graph drawn on the device (POI nodes marked <code>snapped</code> or joined by a <code>SNAPPED_TO</code> edge). Categories that say nothing about a place (<code>pin</code>, <code>you_are_here</code>) give no chip; such places are found by name.</p>
+<p>A chip or a typed query becomes search terms that must all hold. A term matches a place whose category it names, synonyms included (<code>food</code> → <code>restaurant</code>, <code>train</code> → <code>station</code>, <code>wc</code> → <code>toilet</code>, <code>公園</code> → <code>park</code>), or whose name or English name contains it, Japanese included. The whole query is one term when something matches it, otherwise each word is a term. The same criteria run on the device (<code>findMatchingPois</code>) and in RelateDB (<code>buildPoiSearchCypher</code>, with quotes escaped), so the results table and the route always agree. Here is the exact Cypher <code>buildPoiSearchCypher</code> generates when a user searches <code>公園</code> on Gyoda park (<code>map-1796959911-2</code>):</p>
+<div class="sourceCode" id="cb57"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb57-1"><a href="chapter-20.html#cb57-1" aria-hidden="true" tabindex="-1"></a>MATCH (p<span class="ch">:POI</span> {map_id: $map_id})<span class="op">-</span>[<span class="ch">:SNAPPED_TO</span>]<span class="op">-&gt;</span>()</span>
+<span id="cb57-2"><a href="chapter-20.html#cb57-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> (toLower(<span class="fu">coalesce</span>(p.<span class="kw">category</span>, <span class="st">&#39;&#39;</span>)) <span class="kw">IN</span> [<span class="st">&#39;park&#39;</span>]</span>
+<span id="cb57-3"><a href="chapter-20.html#cb57-3" aria-hidden="true" tabindex="-1"></a>       <span class="kw">OR</span> toLower(p.name) <span class="kw">CONTAINS</span> <span class="st">&#39;公園&#39;</span></span>
+<span id="cb57-4"><a href="chapter-20.html#cb57-4" aria-hidden="true" tabindex="-1"></a>       <span class="kw">OR</span> toLower(<span class="fu">coalesce</span>(p.name_en, <span class="st">&#39;&#39;</span>)) <span class="kw">CONTAINS</span> <span class="st">&#39;公園&#39;</span>)</span>
+<span id="cb57-5"><a href="chapter-20.html#cb57-5" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> <span class="kw">DISTINCT</span> p.<span class="kw">id</span> <span class="kw">AS</span> poi_id, p.name <span class="kw">AS</span> name,</span>
+<span id="cb57-6"><a href="chapter-20.html#cb57-6" aria-hidden="true" tabindex="-1"></a>       p.<span class="kw">category</span> <span class="kw">AS</span> <span class="kw">category</span>, p.lat <span class="kw">AS</span> lat, p.lon <span class="kw">AS</span> lon</span>
+<span id="cb57-7"><a href="chapter-20.html#cb57-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> name</span></code></pre></div>
+<p>On <code>demo/trailgraph-20261211-1333.rl</code>, RelateDB executes that query in <strong>2.24 ms</strong> and returns all <strong>14</strong> matching places (<code>バク広場</code>, <code>催物広場</code>, <code>日本庭園</code>, <code>東メイン広場</code>, <code>芝生広場</code>, <code>行田3丁目公園</code>, <code>行田公園(1)</code>, <code>行田公園(2)</code>, <code>行田子供の広場</code>, <code>西メイン広場</code>, <code>送生広場</code>, plus three <code>県立行田公園　案内図</code> signboards).</p>
+<h3 class="subsection" id="sec-20-war-story-the-missing-japanese-pois">War story: the missing Japanese POIs</h3>
+<p>Look closely at the <code>coalesce(p.name_en, '')</code> wrapper in the query above—it looks like minor boilerplate until you see what happens in <code>demo/trailgraph-20261211-1333.rl</code> without it! Across the three maps in our demo bundle, <strong>325 of 424 POIs (76.7%) have <code>name_en: null</code></strong> (37 of 61 on Gyoda park, 127 of 182 on Niseko, and <strong>161 of 181</strong>—nearly 90%—on Funabashi town, where neighbourhood shrines like <code>夏見日枝神社</code>, bus stops like <code>行田団地</code>, and plazas like <code>西メイン広場</code> carry only Japanese names!).</p>
+<p>Early Smart Search prototypes concatenated or negated fields without <code>coalesce(...)</code>—for example <code>WHERE toLower(p.name + ' ' + p.name_en) CONTAINS '行田'</code> or <code>WHERE toLower(p.name_en) &lt;&gt; 'wc'</code>. In JavaScript, you might half-expect missing text to turn into <code>""</code>. In Cypher, <code>NULL</code> is <strong>contagious</strong>: <code>'行田天満宮' + ' ' + NULL</code> collapses to <strong><code>NULL</code></strong>, <code>NULL CONTAINS '行田'</code> evaluates to <strong><code>NULL</code></strong>, and <code>WHERE NULL</code> <strong>silently drops the row with zero errors or warnings!</strong> On Gyoda park, searching <code>行田</code> with unguarded concatenation silently dropped <strong>14 of 20</strong> Japanese POIs (<code>行田天満宮</code>, <code>行田団地</code>, <code>行田3丁目公園</code>, …), returning only the 6 bilingual ones! Wrapping every optional property in <code>coalesce(..., '')</code> inside <code>buildPoiSearchCypher</code> (<code>web/js/poi-keywords.js</code>) ended the ghost disappearances forever.</p>
+<h2 class="mathroom" id="sec-20-three-valued-kleene-logic-null-propagation-set-semantics-in-cypher"><span class="eyebrow">Math Room</span> Three-Valued Kleene Logic (<code>NULL</code> Propagation) &amp; Set Semantics in Cypher</h2>
+<p>Why does <code>NULL &lt;&gt; 'wc'</code> fail to match a Japanese shrine whose English name is <code>NULL</code>? Because Cypher (like SQL before it, going back to E. F. Codd and logician Stephen Cole Kleene’s 1938 <strong>strong three-valued logic</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mn>3</mn></msub><annotation encoding="application/x-tex">K_3</annotation></semantics></math>) adds a third truth value: <strong><code>NULL</code> (“UNKNOWN”)</strong>.</p>
+<div class="callout callout-concept">
+<div class="eyebrow">
+Mental Model
+</div>
+<div class="callout-title">
+The “Mystery Envelope” (<code>NULL</code>)
+</div>
+<p>Think of <code>NULL</code> not as <em>blank paper</em>, but as a <strong>sealed mystery envelope</strong> whose contents nobody opened!</p>
+<ul>
+<li>Ask <em>“is what’s inside the envelope equal to <code>'wc'</code>?”</em> → <strong>“I don’t know!” (<code>NULL</code>)</strong></li>
+<li>Ask <em>“is what’s inside the envelope NOT equal to <code>'wc'</code>?”</em> → <strong>Still “I don’t know!” (<code>NULL</code>)</strong></li>
+<li>Ask <em>“is <code>NOT (I don't know)</code> true?”</em> → <strong>Still “I don’t know!” (<code>NULL</code>)</strong></li>
+<li>Only <strong>short-circuit absorption</strong> can overpower an unknown envelope: <code>TRUE OR NULL</code> is guaranteed <strong><code>TRUE</code></strong> (no matter what’s inside the envelope!), and <code>FALSE AND NULL</code> is guaranteed <strong><code>FALSE</code></strong>!</li>
+</ul>
+</div>
+<div class="run-in">
+<p><strong>Kleene’s Three-Valued Truth Tables (<code>T</code> = <code>TRUE</code>, <code>F</code> = <code>FALSE</code>, <code>U</code> = <code>NULL</code> / UNKNOWN):</strong></p>
+</div>
+<div class="table-scroll">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><code>A</code></th>
+<th style="text-align: center;"><code>B</code></th>
+<th style="text-align: center;"><code>A AND B</code></th>
+<th style="text-align: center;"><code>A OR B</code></th>
+<th style="text-align: center;"><code>NOT A</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>T</code></td>
+<td style="text-align: center;"><code>T</code></td>
+<td style="text-align: center;"><code>T</code></td>
+<td style="text-align: center;"><code>T</code></td>
+<td style="text-align: center;"><code>F</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>T</code></td>
+<td style="text-align: center;"><code>F</code></td>
+<td style="text-align: center;"><code>F</code></td>
+<td style="text-align: center;"><code>T</code></td>
+<td style="text-align: center;"><code>F</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>T</code></td>
+<td style="text-align: center;"><code>U</code></td>
+<td style="text-align: center;"><strong><code>U</code></strong></td>
+<td style="text-align: center;"><strong><code>T</code></strong> <em>(rescued!)</em></td>
+<td style="text-align: center;"><code>F</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>F</code></td>
+<td style="text-align: center;"><code>F</code></td>
+<td style="text-align: center;"><code>F</code></td>
+<td style="text-align: center;"><code>F</code></td>
+<td style="text-align: center;"><code>T</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>F</code></td>
+<td style="text-align: center;"><code>U</code></td>
+<td style="text-align: center;"><strong><code>F</code></strong></td>
+<td style="text-align: center;"><strong><code>U</code></strong> <em>(dropped in <code>WHERE</code>!)</em></td>
+<td style="text-align: center;"><code>T</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>U</code></td>
+<td style="text-align: center;"><code>U</code></td>
+<td style="text-align: center;"><strong><code>U</code></strong></td>
+<td style="text-align: center;"><strong><code>U</code></strong></td>
+<td style="text-align: center;"><strong><code>U</code></strong> <em>(still unknown!)</em></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>And Cypher’s <code>WHERE</code> filter follows one strict rule: <strong>keep a row if and only if the predicate evaluates to <code>TRUE</code></strong>—both <code>FALSE</code> <strong>and</strong> <code>NULL</code> are discarded! Meanwhile, string and comparison operators propagate <code>NULL</code>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">str</mtext><mo>+</mo><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mo>=</mo><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mspace width="0.222em"></mspace><mtext mathvariant="monospace">𝙲𝙾𝙽𝚃𝙰𝙸𝙽𝚂</mtext><mspace width="0.222em"></mspace><mi>s</mi><mo>=</mo><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mo>≠</mo><mi>s</mi><mo>=</mo><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="monospace">𝚝𝚘𝙻𝚘𝚠𝚎𝚛</mtext><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{str} + \texttt{NULL} = \texttt{NULL}, \qquad \texttt{NULL}\ \texttt{CONTAINS}\ s = \texttt{NULL}, \qquad \texttt{NULL} \ne s = \texttt{NULL}, \qquad \texttt{toLower}(\texttt{NULL}) = \texttt{NULL}.</annotation></semantics></math></p>
+<div class="run-in">
+<p><strong>Measured proof on Gyoda park (<code>map-1796959911-2</code>, 61 snapped POIs: 24 with <code>name_en</code>, 37 with <code>name_en IS NULL</code>):</strong></p>
+</div>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 38%" />
+<col style="width: 22%" />
+<col style="width: 20%" />
+<col style="width: 19%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cypher <code>WHERE</code> Predicate (Gyoda park, 61 POIs)</th>
+<th style="text-align: right;">Without <code>coalesce(p.name_en, '')</code></th>
+<th style="text-align: right;">With <code>coalesce(p.name_en, '')</code></th>
+<th style="text-align: right;">Japanese POIs Silently Lost!</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>toLower(p.name + ' ' + p.name_en) CONTAINS '行田'</code></td>
+<td style="text-align: right;"><strong>6</strong> rows</td>
+<td style="text-align: right;"><strong>20</strong> rows</td>
+<td style="text-align: right;"><strong>14 lost (70%!)</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>toLower(p.name_en) &lt;&gt; 'wc'</code></td>
+<td style="text-align: right;"><strong>23</strong> rows</td>
+<td style="text-align: right;"><strong>60</strong> rows</td>
+<td style="text-align: right;"><strong>37 lost (62%!)</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>NOT (toLower(p.name_en) CONTAINS 'toilet')</code></td>
+<td style="text-align: right;"><strong>24</strong> rows</td>
+<td style="text-align: right;"><strong>61</strong> rows</td>
+<td style="text-align: right;"><strong>37 lost (61%!)</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Notice how <code>coalesce(x, '')</code> acts as a mathematical <strong>projection</strong> mapping the 3-valued domain <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">String</mtext><mo>∪</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="monospace">𝙽𝚄𝙻𝙻</mtext><mo stretchy="false" form="postfix">}</mo><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{\text{String} \cup \{\texttt{NULL}\}\}</annotation></semantics></math></span> cleanly back onto the 2-valued Boolean domain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>T</mi><mo>,</mo><mi>F</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{T, F\}</annotation></semantics></math> before <code>toLower</code>, <code>CONTAINS</code>, <code>&lt;&gt;</code>, or <code>NOT</code> ever sees it!</p>
+<div class="run-in">
+<p><strong>Set Semantics vs. Bag Semantics: Why <code>RETURN DISTINCT</code> Is Non-Negotiable.</strong> A Cypher <code>MATCH</code> clause operates under <strong>bag (multiset) semantics</strong>, <em>not</em> set semantics: it emits <strong>one output row per matching subgraph homomorphism</strong>! Consider:</p>
+</div>
+<div class="sourceCode" id="cb58"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb58-1"><a href="chapter-20.html#cb58-1" aria-hidden="true" tabindex="-1"></a>MATCH (p<span class="ch">:POI</span> {map_id: $map_id})<span class="op">-</span>[<span class="ch">:SNAPPED_TO</span>]<span class="op">-&gt;</span>()</span></code></pre></div>
+<p>If a POI sits at a four-way corner and ever acquires <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> <code>:SNAPPED_TO</code> links (or if a diagnostic query matches <code>(p:POI)-[:SNAPPED_TO]-&gt;(:Junction)-[r:PATH_TO]-&gt;()</code> where a junction has degree <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>), Cypher emits that single POI <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> times</strong> (or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> times)—inflating chip counts (<code>restaurant 6</code> instead of <code>restaurant 3</code>!) and flooding the results table with duplicate rows. Adding <code>RETURN DISTINCT p.id AS poi_id, …</code> applies a hash-set deduplication operator before <code>ORDER BY name</code>, restoring clean <strong>set semantics</strong> regardless of node degree.</p>
+<div>
+<figure id="fig-cypher_execution_pipeline"><a href="figures/cypher_execution_pipeline.svg">
+<img src="figures/cypher_execution_pipeline.svg" alt="Inside TrailGraph’s Dual Query Engine, calibrated to demo/trailgraph-20261211-1333.rl. Top lane: buildPoiSearchCypher on Gyoda park (2.24 ms)—ASCII pattern + $map_id parameter binding, MorselPipeline Expand, Kleene 3-valued coalesce gate rescuing 37 Japanese-only POIs, and RETURN DISTINCT. Bottom lane: CALL trailgraph.route_from_gps on Funabashi town—procedure intercept (strictly read-only on trailgraph.rl), edge-predicate pruning, Rust BinaryHeap Dijkstra with \times 2 GPS connectors, saving 515.5 m over hop-count shortestPath." />
+</a><figcaption>
+<span class="number">Figure 20.1</span> Inside TrailGraph’s Dual Query Engine, calibrated to <code>demo/trailgraph-20261211-1333.rl</code>. Top lane: <code>buildPoiSearchCypher</code> on Gyoda park (<code>2.24 ms</code>)—ASCII pattern + <code>$map_id</code> parameter binding, <code>MorselPipeline Expand</code>, Kleene 3-valued <code>coalesce</code> gate rescuing 37 Japanese-only POIs, and <code>RETURN DISTINCT</code>. Bottom lane: <code>CALL trailgraph.route_from_gps</code> on Funabashi town—procedure intercept (strictly read-only on <code>trailgraph.rl</code>), edge-predicate pruning, Rust <code>BinaryHeap</code> Dijkstra with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\times 2</annotation></semantics></math> GPS connectors, saving <code>515.5 m</code> over hop-count <code>shortestPath</code>.
+</figcaption></figure>
+</div>
+<div class="run-in">
+<p><strong>In the codebase (JavaScript).</strong> <a href="https://github.com/alexandre-k/trailgraph/blob/master/web/js/poi-keywords.js"><code>buildPoiSearchCypher</code></a> in <code>web/js/poi-keywords.js</code> wraps both <code>p.category</code> and <code>p.name_en</code> in <code>coalesce(..., '')</code>, escapes single quotes (<code>O'Neill</code> → <code>'o\'neill'</code>), and ends with <code>RETURN DISTINCT</code>:</p>
+</div>
+<div class="sourceCode" id="cb59"><pre class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb59-1"><a href="chapter-20.html#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="co">// web/js/poi-keywords.js — Kleene-safe, quote-escaped Cypher builder</span></span>
+<span id="cb59-2"><a href="chapter-20.html#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">buildPoiSearchCypher</span>(criteria) {</span>
+<span id="cb59-3"><a href="chapter-20.html#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> termConditions <span class="op">=</span> (<span class="bu">Array</span><span class="op">.</span><span class="fu">isArray</span>(criteria) <span class="op">?</span> criteria <span class="op">:</span> [])<span class="op">.</span><span class="fu">map</span>((term) <span class="kw">=&gt;</span> {</span>
+<span id="cb59-4"><a href="chapter-20.html#cb59-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> alternatives <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb59-5"><a href="chapter-20.html#cb59-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (term<span class="op">.</span><span class="at">categories</span><span class="op">.</span><span class="at">length</span>) {</span>
+<span id="cb59-6"><a href="chapter-20.html#cb59-6" aria-hidden="true" tabindex="-1"></a>      alternatives<span class="op">.</span><span class="fu">push</span>(</span>
+<span id="cb59-7"><a href="chapter-20.html#cb59-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;toLower(coalesce(p.category, &#39;&#39;)) IN [&quot;</span> <span class="op">+</span></span>
+<span id="cb59-8"><a href="chapter-20.html#cb59-8" aria-hidden="true" tabindex="-1"></a>          term<span class="op">.</span><span class="at">categories</span><span class="op">.</span><span class="fu">map</span>(cypherString)<span class="op">.</span><span class="fu">join</span>(<span class="st">&quot;, &quot;</span>) <span class="op">+</span> <span class="st">&quot;]&quot;</span></span>
+<span id="cb59-9"><a href="chapter-20.html#cb59-9" aria-hidden="true" tabindex="-1"></a>      )<span class="op">;</span></span>
+<span id="cb59-10"><a href="chapter-20.html#cb59-10" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb59-11"><a href="chapter-20.html#cb59-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (term<span class="op">.</span><span class="at">text</span>) {</span>
+<span id="cb59-12"><a href="chapter-20.html#cb59-12" aria-hidden="true" tabindex="-1"></a>      alternatives<span class="op">.</span><span class="fu">push</span>(<span class="st">&quot;toLower(p.name) CONTAINS &quot;</span> <span class="op">+</span> <span class="fu">cypherString</span>(term<span class="op">.</span><span class="at">text</span>))<span class="op">;</span></span>
+<span id="cb59-13"><a href="chapter-20.html#cb59-13" aria-hidden="true" tabindex="-1"></a>      alternatives<span class="op">.</span><span class="fu">push</span>(</span>
+<span id="cb59-14"><a href="chapter-20.html#cb59-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;toLower(coalesce(p.name_en, &#39;&#39;)) CONTAINS &quot;</span> <span class="op">+</span> <span class="fu">cypherString</span>(term<span class="op">.</span><span class="at">text</span>)</span>
+<span id="cb59-15"><a href="chapter-20.html#cb59-15" aria-hidden="true" tabindex="-1"></a>      )<span class="op">;</span></span>
+<span id="cb59-16"><a href="chapter-20.html#cb59-16" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb59-17"><a href="chapter-20.html#cb59-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;(&quot;</span> <span class="op">+</span> alternatives<span class="op">.</span><span class="fu">join</span>(<span class="st">&quot; OR &quot;</span>) <span class="op">+</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
+<span id="cb59-18"><a href="chapter-20.html#cb59-18" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb59-19"><a href="chapter-20.html#cb59-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> (</span>
+<span id="cb59-20"><a href="chapter-20.html#cb59-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;MATCH (p:POI {map_id: $map_id})-[:SNAPPED_TO]-&gt;()&quot;</span> <span class="op">+</span></span>
+<span id="cb59-21"><a href="chapter-20.html#cb59-21" aria-hidden="true" tabindex="-1"></a>    (termConditions<span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="st">&quot; WHERE &quot;</span> <span class="op">+</span> termConditions<span class="op">.</span><span class="fu">join</span>(<span class="st">&quot; AND &quot;</span>) <span class="op">:</span> <span class="st">&quot;&quot;</span>) <span class="op">+</span></span>
+<span id="cb59-22"><a href="chapter-20.html#cb59-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot; RETURN DISTINCT p.id AS poi_id, p.name AS name, p.category AS category, &quot;</span> <span class="op">+</span></span>
+<span id="cb59-23"><a href="chapter-20.html#cb59-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;p.lat AS lat, p.lon AS lon ORDER BY name&quot;</span></span>
+<span id="cb59-24"><a href="chapter-20.html#cb59-24" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb59-25"><a href="chapter-20.html#cb59-25" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="callout callout-exercise">
+<div class="eyebrow">
+Pattern-Interrupt Challenge #11
+</div>
+<div class="callout-title">
+Be Kleene’s Truth Evaluator!
+</div>
+<p>Evaluate these four Cypher predicates on Gyoda park’s <code>行田天満宮</code> (<code>{name: '行田天満宮', name_en: NULL, category: 'landmark'}</code>), stating whether each produces <code>TRUE</code>, <code>FALSE</code>, or <code>NULL</code>—and whether <code>WHERE</code> keeps or drops the shrine:</p>
+<ol>
+<li><code>toLower(p.name) CONTAINS '行田' OR toLower(p.name_en) CONTAINS '行田'</code></li>
+<li><code>toLower(p.name) CONTAINS 'shrine' OR toLower(p.name_en) CONTAINS 'shrine'</code></li>
+<li><code>NOT (toLower(p.name_en) CONTAINS 'toilet')</code></li>
+<li><code>NOT (toLower(coalesce(p.name_en, '')) CONTAINS 'toilet')</code></li>
+</ol>
+</div>
+<div class="callout callout-solution">
+<div class="callout-title">
+Step-by-Step Solution
+</div>
+<ol>
+<li><code>TRUE OR NULL</code> = <strong><code>TRUE</code></strong> → <strong>KEPT!</strong> (Short-circuit <code>TRUE</code> rescues the <code>OR</code>!)</li>
+<li><code>FALSE OR NULL</code> = <strong><code>NULL</code></strong> → <strong>DROPPED!</strong> (Correct here since neither matches, <em>but</em> notice it evaluated to <code>NULL</code>, not <code>FALSE</code>—so wrapping it in <code>NOT (...)</code> would fail!)</li>
+<li><code>NOT (NULL)</code> = <strong><code>NULL</code></strong> → <strong>DROPPED!</strong> (Bug: a shrine that is obviously <em>not</em> a toilet vanished!)</li>
+<li><code>coalesce(NULL, '')</code> = <code>''</code> → <code>'' CONTAINS 'toilet'</code> = <code>FALSE</code> → <code>NOT (FALSE)</code> = <strong><code>TRUE</code></strong> → <strong>KEPT!</strong></li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> Never trust bare <code>NULL</code> inside <code>WHERE</code>—always project optional properties with <code>coalesce(prop, '')</code>!</p>
+</div>
+<p>The matches fill the results table, and the app routes to the nearest one from your position: <em>“14 places match “公園” · route to the nearest: …“</em>. A word that matches nothing says what the map has instead. A typed <strong>grade or path type of this map’s own paths</strong> (<code>beginner</code> on Niseko, <code>walkway</code> on Gyoda park) still works as a path filter (<a href="chapter-19.html#sec-19-2">§19.2</a>): only matching paths are drawn and routed until <em>Clear</em>. Those grade words are checked against the map’s own edges (<code>RECURRING_KEYWORDS_CYPHER</code>) but are not shown as chips: “easy”, “trail” and “step-free” made no sense as suggestions on a city map.</p>
+<div class="aside aside-hood">
+<div class="eyebrow">
+Under the Hood
+</div>
+<p><code>web/js/poi-keywords.js</code> is pure (keyword building, search criteria, Cypher, nearest place) and unit-tested; <code>web/js/smart-search.js</code> wires it to the drawer. Keyword sets live per map in <code>keywordSetsByMap</code>, keyed by map id or <code>standalone:&lt;serial&gt;</code>; a map opened again shows its stored set at once while it is refreshed, and a reply for a map that is no longer on screen only fills that map’s own set. Opening another map clears the chips, the filter and the results table <em>before</em> the new map is drawn (<code>MAP_CHANGING_EVENT</code>), because a stale row could otherwise select a place of the previous map.</p>
+</div>
+<h2 class="section" id="sec-20-2"><span class="number">20.2</span> Rows that point at the map</h2>
+<p>Every results row that names something on the map can be touched (<code>resolveCypherRowTarget</code> in <code>web/js/cypher-row-targets.js</code>): a row naming an edge selects that path as a tap on it would (amber core, cyan glow, the edge information pill), a POI row selects the place, a junction row marks the node, and a row with only coordinates or a polyline marks that point or line. Smart Search selects the row of the place it routes to.</p>
+<h2 class="section" id="sec-20-3"><span class="number">20.3</span> What is drawn on top of what</h2>
+<p>Vector layers sit in their own panes inside the rotating pane, bottom to top: the trail network (z 400) &lt; the selected path (410) &lt; the route to the destination (420) &lt; POI dots and their tap targets (430) &lt; Cypher result points (450) &lt; markers (600: A / B badges, the dropped pin, the puck). A route to a dropped pin ends in a dashed fuchsia leg from the path to the pin, and the pin itself (a dashed, slowly turning fuchsia ring around a B) stands in for the orange B badge. The route therefore always lies <em>on</em> the paths it follows, even after they are redrawn, and never hides a place.</p>
+<div class="callout callout-exercise">
+<div class="eyebrow">
+Chapter 20 Workshop
+</div>
+<div class="callout-title">
+Smart Search, Kleene <code>NULL</code> Traps &amp; Set Semantics! (3-Tier Ladder)
+</div>
+<ul>
+<li><p><strong>Level 1 — Warm-Up (Simple):</strong> Funabashi town (<code>map-1796963138-2</code> in <code>demo/trailgraph-20261211-1333.rl</code>) has <code>181</code> snapped POIs, of which <code>161</code> have <code>name_en: null</code> and <code>20</code> have an English <code>name_en</code> (none of which equals <code>'dummy'</code>). How many rows does <code>MATCH (p:POI {map_id: 'map-1796963138-2'}) WHERE p.name_en &lt;&gt; 'dummy' RETURN count(p)</code> return—and how many does it return when fixed with <code>coalesce(p.name_en, '') &lt;&gt; 'dummy'</code>?</p></li>
+<li><p><strong>Level 2 — Field Practice (Intermediate):</strong> Suppose a contributor runs the following Cypher query on Niseko (<code>map-1796960290-2</code>) to list every ski-in/ski-out lodge or hot spring directly touching a ski run:</p>
+<div class="sourceCode" id="cb60"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb60-1"><a href="chapter-20.html#cb60-1" aria-hidden="true" tabindex="-1"></a>MATCH (stay<span class="ch">:POI</span> {map_id: <span class="st">&#39;map-1796960290-2&#39;</span>})<span class="op">-</span>[<span class="ch">:SNAPPED_TO</span>]<span class="op">-&gt;</span>(<span class="ch">:Junction</span>)<span class="op">-</span>[<span class="ch">:SKI_RUN</span>]<span class="op">-&gt;</span>()</span>
+<span id="cb60-2"><a href="chapter-20.html#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> stay.<span class="kw">category</span> <span class="kw">IN</span> [<span class="st">&#39;landmark&#39;</span>, <span class="st">&#39;bath&#39;</span>]</span>
+<span id="cb60-3"><a href="chapter-20.html#cb60-3" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURN</span> stay.name <span class="kw">AS</span> ski_in_ski_out</span></code></pre></div>
+<p>If <code>いこいの湯宿　いろは</code> is snapped to a junction with <code>3</code> outgoing <code>:SKI_RUN</code> edges, how many times will it appear in the output? What single keyword fixes the query, and why might the inn <em>still</em> appear twice with slightly different spelling?</p></li>
+<li><p><strong>Level 3 — Deep Dive (Difficult):</strong> Explain what happens in <code>buildPoiSearchCypher</code> (<code>web/js/poi-keywords.js</code>) when a user types a <strong>two-word query</strong> like <code>"park 案内図"</code> (neither matching a single POI name verbatim) versus a single-word query containing an apostrophe like <code>"Mo'orea"</code> (a real lodge on Niseko, <code>map-1796960290-2-osm-node-2039460434</code>). Write the exact Cypher <code>WHERE</code> clause generated for <code>"Mo'orea"</code> and explain how <code>cypherString</code> prevents Cypher syntax errors and injection!</p></li>
+</ul>
+</div>
+<div class="callout callout-solution">
+<div class="callout-title">
+Complete Step-by-Step Solutions (Verified on <code>demo/trailgraph-20261211-1333.rl</code>)
+</div>
+<ul>
+<li><p><strong>Level 1 (Warm-Up):</strong></p>
+<ul>
+<li>Without <code>coalesce</code>: <code>NULL &lt;&gt; 'dummy'</code> evaluates to <code>NULL</code> (dropped!) for all <code>161</code> Japanese-only POIs, so the query returns only <strong><code>20</code></strong> rows—losing <strong>89%</strong> of Funabashi’s POIs!</li>
+<li>With <code>coalesce(p.name_en, '') &lt;&gt; 'dummy'</code>: <code>'' &lt;&gt; 'dummy'</code> is <code>TRUE</code>, returning all <strong><code>181</code></strong> POIs!</li>
+</ul>
+<p><em>Why it matters in TrailGraph:</em> Most Japanese signboard POIs have <code>name_en: null</code>; forgetting <code>coalesce</code> silently hides them.</p></li>
+<li><p><strong>Level 2 (Field Practice):</strong></p>
+<ol>
+<li>Under Cypher’s <strong>bag semantics</strong>, matching <code>3</code> outgoing <code>:SKI_RUN</code> edges emits <code>3</code> separate match bindings, so <code>いこいの湯宿　いろは</code> appears <strong><code>3</code> times</strong>!</li>
+<li>Adding <strong><code>DISTINCT</code></strong> (<code>RETURN DISTINCT stay.name AS ski_in_ski_out</code>) collapses duplicate bindings back to set semantics.</li>
+<li>Even with <code>DISTINCT</code>, the inn still appears <strong>twice</strong> on Niseko (<code>いこいの湯宿　いろは</code> with a full-width space as <code>category: 'bath'</code>, and <code>いこいの湯宿いろは</code> without a space as <code>category: 'landmark'</code>) because OpenStreetMap models the bath and the lodging as two separate nodes with slightly different Unicode strings!</li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> <code>RETURN DISTINCT</code> fixes graph-multiplicity duplicates, while Unicode normalization (<code>NFKC</code>) in <code>poi-keywords.js</code> bridges full-width/half-width spacing on the client.</p></li>
+<li><p><strong>Level 3 (Deep Dive):</strong></p>
+<ol>
+<li><p>For <code>"park 案内図"</code>, <code>buildPoiSearchCriteria</code> first checks if any single POI matches the whole string <code>"park 案内図"</code>; when none does, it splits on spaces into <strong>two terms</strong> joined with <code>AND</code> in the <code>WHERE</code> clause (so a POI must satisfy <em>both</em> the <code>park</code> term—matching <code>category: 'park'</code> or text <code>'park'</code>—<em>and</em> the <code>案内図</code> term!).</p></li>
+<li><p>For <code>"Mo'orea"</code>, <code>cypherString</code> escapes backslashes (<code>\ → \\</code>) and single quotes (<code>' → \'</code>), generating:</p>
+<div class="sourceCode" id="cb61"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb61-1"><a href="chapter-20.html#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> (toLower(p.name) <span class="kw">CONTAINS</span> <span class="st">&#39;mo\&#39;</span>orea<span class="st">&#39;</span></span>
+<span id="cb61-2"><a href="chapter-20.html#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="st">       OR toLower(coalesce(p.name_en, </span><span class="ch">&#39;&#39;</span><span class="st">)) CONTAINS &#39;</span>mo\<span class="st">&#39;orea&#39;</span>)</span></code></pre></div>
+<p>Because the single quote is escaped before wrapping in <code>'...'</code>, an apostrophe in <code>"Mo'orea"</code> or <code>"O'Neill's Pub"</code> never terminates the Cypher string literal early—blocking both accidental syntax crashes and crafted injection strings!</p></li>
+</ol>
+<p><em>Why it matters in TrailGraph:</em> Real-world place names are full of apostrophes, full-width Japanese spaces, and missing translations; defensive Cypher generation keeps Smart Search rock-solid on every map.</p></li>
+</ul>
+</div>
+<div class="callout callout-concept">
+<div class="callout-title">
+Try It Live in Julia — <code>notebooks/03_graphs_cypher_and_routing.jl</code> (Part <a href="part-iv.html#sec-iv">IV</a> &amp; VI Lab)
+</div>
+<p>Experiment directly against a safe <code>/tmp/</code> copy of <code>demo/trailgraph-20261211-1333.rl</code> (never locking or modifying the original <code>.rl</code> file): execute live Cypher queries via <code>relate</code> (or a local TrailGraph HTTP server), watch <code>[*1..d]</code> explode vs. <code>shortestPath</code> and weighted Dijkstra (reproducing the <strong>515.5 m</strong> Funabashi counterexample live!), benchmark <code>UNWIND</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>⋅</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(R\cdot E)</annotation></semantics></math>) vs. chunked <code>WHERE r.id IN $ids</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>E</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(E + R)</annotation></semantics></math>), drag perpendicular POI snaps with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\times 2</annotation></semantics></math> connectors, toggle <code>coalesce(p.name_en, '')</code> live on Kleene 3-valued <code>NULL</code> queries, and test Chapter <a href="chapter-26.html#sec-26">26</a>’s OSM coverage vs. Hausdorff distance, <code>SegmentIndex</code> grid probes, and Bayes’ rule <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">gone</mtext><mo>∣</mo><mtext mathvariant="normal">missed</mtext><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(\text{gone} \mid \text{missed})</annotation></semantics></math></span>!</p>
+</div>
+<nav class="turn" aria-label="Pages"><a class="previous" href="chapter-19.html" rel="prev"><small>Previous</small>Shortest paths with rules</a><a class="next" href="part-v.html" rel="next"><small>Next</small>GNSS: knowing where you are</a></nav></main>
+</body>
+</html>

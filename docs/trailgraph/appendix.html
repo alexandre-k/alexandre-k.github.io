@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regenerating figures and building a PDF · TrailGraph</title>
+<meta name="description" content="Geometry, computer vision, graph algorithms and satellite positioning, derived step by step">
+<meta property="og:title" content="Regenerating figures and building a PDF · TrailGraph">
+<meta property="og:image" content="cover.jpg">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="book.css">
+<script src="search.js" defer></script>
+</head>
+<body class="chapter">
+<header class="bar">
+<a class="home" href="index.html">TrailGraph</a>
+<form role="search"><input type="search" id="search" placeholder="Search the book" aria-label="Search the book" autocomplete="off"><div id="results" hidden></div></form>
+<a class="download" href="trailgraph-guide.pdf">PDF</a>
+</header>
+<details class="menu"><summary>Contents</summary><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html" aria-current="page"><span class="number">A</span> Regenerating figures and building a PDF</a><ol><li><a href="appendix.html#sec-a-1">A.1 Regenerating the figures and portraits</a></li><li><a href="appendix.html#sec-a-2">A.2 Building the book</a></li><li><a href="appendix.html#sec-a-3">A.3 Symbol &amp; Notation Decoder</a></li><li><a href="appendix.html#sec-a-4">A.4 Glossary</a></li><li><a href="appendix.html#sec-a-5">A.5 Hall of Pioneers: Chronological Portrait &amp; Concept Index</a></li><li><a href="appendix.html#sec-a-6">A.6 Interactive Julia Notebooks (<code>notebooks/</code>)</a></li></ol></li></ol></details><nav class="side" aria-label="Contents"><ol class="contents"><li class="opening"><a href="preface.html">Preface</a></li><li class="part"><a href="part-i.html"><span class="number">Part I</span> The Big Picture</a></li><li class="chapter"><a href="chapter-1.html"><span class="number">1</span> What TrailGraph does</a></li><li class="chapter"><a href="chapter-2.html"><span class="number">2</span> Six tricks, explained with stickers and LEGO</a></li><li class="chapter"><a href="chapter-3.html"><span class="number">3</span> A day on the mountain: one scan, end to end</a></li><li class="part"><a href="part-ii.html"><span class="number">Part II</span> Geometry: from pixels to the planet</a></li><li class="chapter"><a href="chapter-4.html"><span class="number">4</span> Seven coordinate systems and the journey between them</a></li><li class="chapter"><a href="chapter-5.html"><span class="number">5</span> The similarity transform</a></li><li class="chapter"><a href="chapter-6.html"><span class="number">6</span> Conditioning: where to put your pins</a></li><li class="chapter"><a href="chapter-7.html"><span class="number">7</span> Beyond similarity: affine, homography and the thin-plate spline</a></li><li class="chapter"><a href="chapter-8.html"><span class="number">8</span> The Earth is not flat (but nearly)</a></li><li class="chapter"><a href="chapter-9.html"><span class="number">9</span> Screens, pinches and North</a></li><li class="part"><a href="part-iii.html"><span class="number">Part III</span> Seeing: computer vision</a></li><li class="chapter"><a href="chapter-10.html"><span class="number">10</span> Colour that matches the eye</a></li><li class="chapter"><a href="chapter-11.html"><span class="number">11</span> Where is the map? Finding the artwork</a></li><li class="chapter"><a href="chapter-12.html"><span class="number">12</span> Bands: roads, walkways and ski runs as ink</a></li><li class="chapter"><a href="chapter-13.html"><span class="number">13</span> Ridges: the Hessian at six scales</a></li><li class="chapter"><a href="chapter-14.html"><span class="number">14</span> Morphology: distance, thinning and simplification</a></li><li class="chapter"><a href="chapter-15.html"><span class="number">15</span> Bridging the gaps</a></li><li class="chapter"><a href="chapter-16.html"><span class="number">16</span> CV, VLM, or both</a></li><li class="part"><a href="part-iv.html"><span class="number">Part IV</span> Graphs and routing</a></li><li class="chapter"><a href="chapter-17.html"><span class="number">17</span> A property graph in RelateDB</a></li><li class="chapter"><a href="chapter-18.html"><span class="number">18</span> Snapping places onto paths</a></li><li class="chapter"><a href="chapter-19.html"><span class="number">19</span> Shortest paths with rules</a></li><li class="chapter"><a href="chapter-20.html"><span class="number">20</span> Smart Search and the results table</a></li><li class="part"><a href="part-v.html"><span class="number">Part V</span> GNSS: knowing where you are</a></li><li class="chapter"><a href="chapter-21.html"><span class="number">21</span> Accuracy circles, satellites and the arrow</a></li><li class="part"><a href="part-vi.html"><span class="number">Part VI</span> Engineering</a></li><li class="chapter"><a href="chapter-22.html"><span class="number">22</span> One server, everywhere</a></li><li class="chapter"><a href="chapter-23.html"><span class="number">23</span> Data structures, complexity and numerical guards</a></li><li class="chapter"><a href="chapter-24.html"><span class="number">24</span> The HTTP and Cypher API</a></li><li class="chapter"><a href="chapter-25.html"><span class="number">25</span> Sharing maps offline</a></li><li class="chapter"><a href="chapter-26.html"><span class="number">26</span> Giving back: the two-way OpenStreetMap merge</a></li><li class="chapter"><a href="chapter-27.html"><span class="number">27</span> How the claims in this guide are tested</a></li><li class="opening"><a href="history.html">History: the roads not taken</a></li><li class="opening"><a href="annotated.html">Annotated bibliography</a></li><li class="chapter"><a href="appendix.html" aria-current="page"><span class="number">A</span> Regenerating figures and building a PDF</a><ol><li><a href="appendix.html#sec-a-1">A.1 Regenerating the figures and portraits</a></li><li><a href="appendix.html#sec-a-2">A.2 Building the book</a></li><li><a href="appendix.html#sec-a-3">A.3 Symbol &amp; Notation Decoder</a></li><li><a href="appendix.html#sec-a-4">A.4 Glossary</a></li><li><a href="appendix.html#sec-a-5">A.5 Hall of Pioneers: Chronological Portrait &amp; Concept Index</a></li><li><a href="appendix.html#sec-a-6">A.6 Interactive Julia Notebooks (<code>notebooks/</code>)</a></li></ol></li></ol></nav>
+<main><svg class="trail" viewBox="0 0 982 90" aria-hidden="true"><polyline class="ahead" points="10,72.6 47,68.5 84,61.8 121,65.8 158,59.1 195,52.3 232,45.6 269,49.6 306,57.8 343,53.7 380,44.2 417,36.1 454,40.2 491,29.4 528,21.3 565,25.3 602,33.4 639,28.0 676,18.6 713,10.5 750,15.9 787,26.7 824,37.5 861,33.4 898,45.6 935,57.8 972,67.2"/><circle class="ahead" cx="10" cy="72.6" r="2.6"/><circle class="ahead" cx="47" cy="68.5" r="2.6"/><circle class="ahead" cx="84" cy="61.8" r="2.6"/><circle class="ahead" cx="121" cy="65.8" r="2.6"/><circle class="ahead" cx="158" cy="59.1" r="2.6"/><circle class="ahead" cx="195" cy="52.3" r="2.6"/><circle class="ahead" cx="232" cy="45.6" r="2.6"/><circle class="ahead" cx="269" cy="49.6" r="2.6"/><circle class="ahead" cx="306" cy="57.8" r="2.6"/><circle class="ahead" cx="343" cy="53.7" r="2.6"/><circle class="ahead" cx="380" cy="44.2" r="2.6"/><circle class="ahead" cx="417" cy="36.1" r="2.6"/><circle class="ahead" cx="454" cy="40.2" r="2.6"/><circle class="ahead" cx="491" cy="29.4" r="2.6"/><circle class="ahead" cx="528" cy="21.3" r="2.6"/><circle class="ahead" cx="565" cy="25.3" r="2.6"/><circle class="ahead" cx="602" cy="33.4" r="2.6"/><circle class="ahead" cx="639" cy="28.0" r="2.6"/><circle class="ahead" cx="676" cy="18.6" r="2.6"/><circle class="ahead" cx="713" cy="10.5" r="2.6"/><circle class="ahead" cx="750" cy="15.9" r="2.6"/><circle class="ahead" cx="787" cy="26.7" r="2.6"/><circle class="ahead" cx="824" cy="37.5" r="2.6"/><circle class="ahead" cx="861" cy="33.4" r="2.6"/><circle class="ahead" cx="898" cy="45.6" r="2.6"/><circle class="ahead" cx="935" cy="57.8" r="2.6"/><circle class="ahead" cx="972" cy="67.2" r="2.6"/></svg><h1 class="chapter" id="sec-a"><span class="number">A</span> Regenerating figures and building a PDF</h1>
+<h2 class="section" id="sec-a-1"><span class="number">A.1</span> Regenerating the figures and portraits</h2>
+<p>Every mathematical diagram and visual concept plate in this guide (35 figures in <code>docs/assets/</code>, plus Caspar Wessel’s engraved cameo in <code>docs/assets/portraits/wessel.png</code>) is drawn reproducibly by one Python script. The other 15 portrait plates in <code>docs/assets/portraits/</code> were made with AI and are kept as files; <code>fetch_portraits.py</code> checks that all 16 are there:</p>
+<div class="sourceCode" id="cb67"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb67-1"><a href="appendix.html#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> docs/assets/fetch_portraits.py</span>
+<span id="cb67-2"><a href="appendix.html#cb67-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> docs/assets/generate_figures.py</span></code></pre></div>
+<p><code>generate_figures.py</code> needs Python 3 with NumPy and Matplotlib, writes the PNGs next to itself in <code>docs/assets/</code>, and produces identical images on every run (every random draw is seeded).</p>
+<h2 class="section" id="sec-a-2"><span class="number">A.2</span> Building the book</h2>
+<p>This file is the only source of the book. <code>book/build.py</code> typesets it twice: as a printed book (PDF, set with LuaLaTeX) and as a website with the same chapters, figures and colours.</p>
+<div class="sourceCode" id="cb68"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb68-1"><a href="appendix.html#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> book/build.py        <span class="co"># the PDF and the website</span></span>
+<span id="cb68-2"><a href="appendix.html#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> book/build.py pdf    <span class="co"># book/build/trailgraph-guide.pdf</span></span>
+<span id="cb68-3"><a href="appendix.html#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> book/build.py web    <span class="co"># book/build/site/index.html</span></span></code></pre></div>
+<p><code>book/README.md</code> lists the fonts and packages it needs, and where the author’s name, a publisher and an ISBN go. The figures are redrawn as vector art at page size from the same <code>generate_figures.py</code>, so the numbers in print and on screen cannot drift apart.</p>
+<h2 class="section" id="sec-a-3"><span class="number">A.3</span> Symbol &amp; Notation Decoder</h2>
+<div class="callout callout-symbols">
+<div class="callout-title">
+Visual Typographic Marks (bars, hats, waves, and brackets)
+</div>
+<p>This quick-reference table decodes every decoration (tilde, bar, hat, single/double vertical bars) and calculus/set symbol used in the guide so you never have to guess what a mark means.</p>
+</div>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 17%" />
+<col style="width: 67%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mark</th>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">Plain-English Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐱</mi><mo accent="true">̃</mo></mover><mo>,</mo><mspace width="0.222em"></mspace><mover><mi>𝐰</mi><mo accent="true">̃</mo></mover></mrow><annotation encoding="application/x-tex">\tilde{\mathbf{x}},\ \tilde{\mathbf{w}}</annotation></semantics></math></span></td>
+<td style="text-align: left;">Wave / tilde hat</td>
+<td style="text-align: left;"><strong>Homogeneous coordinates</strong>: tack an extra <code>1</code> onto <code>(x, y)</code> to make <code>(x, y, 1)</code> so sliding and perspective fit in one <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times 3</annotation></semantics></math> matrix.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ϕ</mi><mo accent="true">‾</mo></mover><mo>,</mo><mspace width="0.222em"></mspace><mover><mi>z</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\bar\phi,\ \bar z</annotation></semantics></math></td>
+<td style="text-align: left;">Bar on top</td>
+<td style="text-align: left;">Two meanings by context: (1) <strong>average/mean</strong> (e.g. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>ϕ</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar\phi</annotation></semantics></math> = midpoint latitude), or (2) <strong>complex conjugate</strong> (<span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mrow><mi>x</mi><mo>+</mo><mi>i</mi><mi>y</mi></mrow><mo accent="true">¯</mo></mover><mo>=</mo><mi>x</mi><mo>−</mo><mi>i</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">\overline{x + iy} = x - iy</annotation></semantics></math></span>, flipping the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> sign).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐮</mi><mo accent="true">̂</mo></mover><mo>,</mo><mspace width="0.222em"></mspace><mover><mi>H</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\hat{\mathbf{u}},\ \hat H</annotation></semantics></math></span></td>
+<td style="text-align: left;">Pointy hat</td>
+<td style="text-align: left;"><strong>Unit / normalized</strong>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>𝐮</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{\mathbf{u}}</annotation></semantics></math> is a direction arrow shrunk to length <code>1</code>; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>H</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat H</annotation></semantics></math> is a temporary Hartley-normalized matrix.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">|</mo><mo>,</mo><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">|</mo><mi>c</mi><mo stretchy="false" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">\lvert x\rvert,\ \lvert c\rvert</annotation></semantics></math></span></td>
+<td style="text-align: left;">Single vertical bars</td>
+<td style="text-align: left;"><strong>Plain size</strong>: magnitude of one number (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="false" form="prefix">|</mo><mo>−</mo><mn>5</mn><mo stretchy="false" form="postfix">|</mo></mrow><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">|-5| = 5</annotation></semantics></math>), or zoom factor of complex number <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mi>s</mi><msup><mi>e</mi><mrow><mi>i</mi><mi>α</mi></mrow></msup></mrow><annotation encoding="application/x-tex">c = s e^{i\alpha}</annotation></semantics></math>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">∥</mo><mi>𝐯</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>,</mo><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">∥</mo><mi>𝐪</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub></mrow><annotation encoding="application/x-tex">\lVert \mathbf{v}\rVert_2,\ \lVert \mathbf{q}\rVert_\infty</annotation></semantics></math></span></td>
+<td style="text-align: left;">Double vertical bars</td>
+<td style="text-align: left;"><strong>Vector ruler</strong>: <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">∥</mo><mi>𝐯</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\lVert \mathbf{v}\rVert_2</annotation></semantics></math></span> is ordinary crow-flies Pythagorean length; <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">∥</mo><mi>𝐪</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="false" form="prefix">(</mo><mrow><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="false" form="prefix">|</mo><mi>y</mi><mo stretchy="false" form="postfix">|</mo></mrow><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\lVert \mathbf{q}\rVert_\infty = \max(|x|, |y|)</annotation></semantics></math></span> is chessboard king’s-move distance.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∼</mo><annotation encoding="application/x-tex">\sim</annotation></semantics></math></td>
+<td style="text-align: left;">Tilde</td>
+<td style="text-align: left;">“Equal up to an overall scale factor” (used in homogeneous coordinates <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>𝐰</mi><mo accent="true">̃</mo></mover><mo>∼</mo><mi>H</mi><mover><mi>𝐱</mi><mo accent="true">̃</mo></mover></mrow><annotation encoding="application/x-tex">\tilde{\mathbf{w}} \sim H\tilde{\mathbf{x}}</annotation></semantics></math></span>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≈</mo><annotation encoding="application/x-tex">\approx</annotation></semantics></math></td>
+<td style="text-align: left;">Wavy equals</td>
+<td style="text-align: left;">“Approximately equal to.”</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∈</mo><annotation encoding="application/x-tex">\in</annotation></semantics></math> / <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↦</mo><annotation encoding="application/x-tex">\mapsto</annotation></semantics></math></td>
+<td style="text-align: left;">Set / arrow</td>
+<td style="text-align: left;">“Is a member of” (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∈</mo><annotation encoding="application/x-tex">\in</annotation></semantics></math>) / “gets mapped or sent to” (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>↦</mo><annotation encoding="application/x-tex">\mapsto</annotation></semantics></math>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∑</mo><annotation encoding="application/x-tex">\sum</annotation></semantics></math> / <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∬</mo><annotation encoding="application/x-tex">\iint</annotation></semantics></math></td>
+<td style="text-align: left;">Sum / double integral</td>
+<td style="text-align: left;">“Add all discrete items up” (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∑</mo><annotation encoding="application/x-tex">\sum</annotation></semantics></math>) / “add up across an entire 2D surface” (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∬</mo><annotation encoding="application/x-tex">\iint</annotation></semantics></math>).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∂</mi><annotation encoding="application/x-tex">\partial</annotation></semantics></math></td>
+<td style="text-align: left;">Curly <em>d</em></td>
+<td style="text-align: left;"><strong>Partial derivative</strong>: nudge just this one variable while freezing all other variables.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 69%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></td>
+<td style="text-align: left;">image pixel, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> right, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> down</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>x</mi><mo>−</mo><mi>i</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">z = x - iy</annotation></semantics></math></td>
+<td style="text-align: left;">pixel as a complex number with the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> axis flipped up</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>,</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">\varphi, \lambda</annotation></semantics></math></td>
+<td style="text-align: left;">latitude, longitude (degrees in code, radians in formulas)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mo>cos</mo><mover><mi>φ</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\gamma = \cos\bar\varphi</annotation></semantics></math></td>
+<td style="text-align: left;">longitude compression at the map’s mean latitude</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>γ</mi><mi>λ</mi><mo>+</mo><mi>i</mi><mi>φ</mi></mrow><annotation encoding="application/x-tex">w = \gamma\lambda + i\varphi</annotation></semantics></math></span></td>
+<td style="text-align: left;">ground position as a complex number (isotropic degrees)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">c, b</annotation></semantics></math></td>
+<td style="text-align: left;">complex scale-rotation and translation of the similarity, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>c</mi><mi>z</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">w = cz + b</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>arg</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">\arg c</annotation></semantics></math></td>
+<td style="text-align: left;">compass rotation angle of complex factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐇</mi><annotation encoding="application/x-tex">\mathbf{H}</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> homography (<a href="chapter-7.html#sec-7">§7</a>) or Hessian (<a href="chapter-13.html#sec-13">§13</a>), by context</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></td>
+<td style="text-align: left;">blur scale (Part <a href="part-iii.html#sec-iii">III</a>) or per-axis GNSS error (Part <a href="part-v.html#sec-v">V</a>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></td>
+<td style="text-align: left;">“change in” / difference between two points</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mo>*</mo></msup><mo>,</mo><msup><mi>a</mi><mo>*</mo></msup><mo>,</mo><msup><mi>b</mi><mo>*</mo></msup><mo>,</mo><msup><mi>C</mi><mo>*</mo></msup><mo>,</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">L^*, a^*, b^*, C^*, h</annotation></semantics></math></td>
+<td style="text-align: left;">CIE Lab lightness, green–red, blue–yellow, chroma, hue</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>E</mi><mn>76</mn></msub></mrow><annotation encoding="application/x-tex">\Delta E_{76}</annotation></semantics></math></td>
+<td style="text-align: left;">Euclidean Lab colour distance</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msup><mi>L</mi><mo>*</mo></msup><mo>−</mo><mn>1.5</mn><mspace width="0.167em"></mspace><msup><mi>C</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">W = L^* - 1.5\,C^*</annotation></semantics></math></td>
+<td style="text-align: left;">whiteness (<a href="chapter-10.html#sec-10-4">§10.4</a>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">R_{\mathrm{rel}}</annotation></semantics></math></td>
+<td style="text-align: left;">CFAR-normalized ridge strength</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>t</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">t^\star</annotation></semantics></math></td>
+<td style="text-align: left;">clamped projection parameter on a segment</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\delta(u, v)</annotation></semantics></math></td>
+<td style="text-align: left;">true shortest-path distance</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>E</mi><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub></mrow><annotation encoding="application/x-tex">V,\ E,\ d_{\text{avg}}</annotation></semantics></math></td>
+<td style="text-align: left;">graph vertex count, relationship count, and mean outgoing degree (<a href="chapter-17.html#sec-17">§17</a>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="false" form="prefix">[</mo><mo>:</mo><mtext mathvariant="monospace">𝚁𝙴𝙻</mtext><mo>*</mo><mn>1</mn><mi>.</mi><mi>.</mi><mi>d</mi><mo stretchy="false" form="postfix">]</mo></mrow><mo>−</mo><mo>&gt;</mo><mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">()-[:\texttt{REL}*1..d]-&gt;()</annotation></semantics></math></span></td>
+<td style="text-align: left;">Cypher ASCII-art variable-length relationship pattern up to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> hops (<a href="chapter-17.html#sec-17">§17</a>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>T</code>, <code>F</code>, <code>U</code> (<code>NULL</code>)</td>
+<td style="text-align: left;">Kleene three-valued truth values in Cypher <code>WHERE</code> predicates (<a href="chapter-20.html#sec-20-1">§20.1</a>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 class="section" id="sec-a-4"><span class="number">A.4</span> Glossary</h2>
+<ul>
+<li><strong>Affine transform</strong>: a 6-parameter 2D linear warp plus shift (<span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mi>′</mi><mo>=</mo><mi>A</mi><mi>𝐱</mi><mo>+</mo><mi>𝐭</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}&#39; = A\mathbf{x} + \mathbf{t}</annotation></semantics></math></span>) that preserves straight lines and parallelism while adding shear and unequal axis stretch (3 pins, <a href="chapter-7.html#sec-7-2">§7.2</a>).</li>
+<li><strong>Anchor / pin</strong>: a pixel on the photo paired with its real-world GPS position.</li>
+<li><strong>Anisotropic</strong>: stretched unequally along different directions (like a rubber band pulled sideways; opposite of <em>isotropic</em>).</li>
+<li><strong>Band</strong>: a stroke of roughly constant width; a road or walkway on a map (<a href="chapter-12.html#sec-12">§12</a>).</li>
+<li><strong>Bayes’ rule</strong>: the conditional-probability formula updating the chance of a hidden cause (a truly vanished trail) given imperfect evidence (a CV miss, <a href="chapter-26.html#sec-26-2">§26.2</a>).</li>
+<li><strong>Bearing</strong>: the map’s rotation on screen, in degrees clockwise from north.</li>
+<li><strong>B-tree</strong>: a balanced multi-way search tree used by relational databases to index table keys in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mo>log</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(\log E)</annotation></semantics></math> time (<a href="chapter-17.html#sec-17">§17</a>).</li>
+<li><strong>CEP</strong>: circular error probable, the radius holding 50 % of 2D GPS fixes (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.1774</mn><mspace width="0.167em"></mspace><mi>σ</mi></mrow><annotation encoding="application/x-tex">1.1774\,\sigma</annotation></semantics></math>, <a href="chapter-21.html#sec-21-1">§21.1</a>).</li>
+<li><strong>CFAR</strong>: constant false-alarm rate; a Cold War radar technique dividing a detector’s strength by its local neighbourhood average (<a href="chapter-13.html#sec-13-2">§13.2</a>).</li>
+<li><strong>Chamfer distance</strong>: a fast integer-weighted approximation to Euclidean distance on a pixel grid (weights 3 orthogonal, 4 diagonal, within ±5.7 %, <a href="chapter-14.html#sec-14-1">§14.1</a>).</li>
+<li><strong>Chebyshev distance (<span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐩</mi><mo>−</mo><mi>𝐪</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>∞</mi></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{p} - \mathbf{q}\|_\infty</annotation></semantics></math></span>)</strong>: the chessboard king’s-move distance <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="false" form="prefix">(</mo><mrow><mo stretchy="false" form="prefix">|</mo><mi>Δ</mi><mi>x</mi><mo stretchy="false" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="false" form="prefix">|</mo><mi>Δ</mi><mi>y</mi><mo stretchy="false" form="postfix">|</mo></mrow><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(|\Delta x|, |\Delta y|)</annotation></semantics></math></span> (Part <a href="part-ii.html#sec-ii">II</a> Toolkit, <a href="history.html#sec-h-1">§H.1</a>).</li>
+<li><strong>CIE <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mo>*</mo></msup><msup><mi>a</mi><mo>*</mo></msup><msup><mi>b</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">L^*a^*b^*</annotation></semantics></math></strong>: a perceptually uniform colour space separating lightness (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>L</mi><mo>*</mo></msup><annotation encoding="application/x-tex">L^*</annotation></semantics></math>) from green–red (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>a</mi><mo>*</mo></msup><annotation encoding="application/x-tex">a^*</annotation></semantics></math>) and blue–yellow (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mo>*</mo></msup><annotation encoding="application/x-tex">b^*</annotation></semantics></math>) (<a href="chapter-10.html#sec-10-1">§10.1</a>).</li>
+<li><strong>Closing</strong>: morphological dilation followed by erosion; seals pinholes and fuses dashed strokes (<a href="chapter-14.html#sec-14-2">§14.2</a>).</li>
+<li><strong>C/N₀</strong>: carrier-to-noise density of a satellite radio signal, measured in dB-Hz (<a href="chapter-21.html#sec-21-2">§21.2</a>).</li>
+<li><strong>Condition number (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>)</strong>: ratio of a matrix’s largest stretch to its smallest stretch; measures sensitivity to rounding and tap noise (<a href="chapter-6.html#sec-6">§6</a>, <a href="chapter-7.html#sec-7-3">§7.3</a>).</li>
+<li><strong>Conformal</strong>: angle-preserving; tiny circles on the ground remain circles on the map (Part <a href="part-ii.html#sec-ii">II</a> Toolkit, <a href="chapter-5.html#sec-5-1">§5.1</a>, <a href="chapter-8.html#sec-8-4">§8.4</a>).</li>
+<li><strong>Convolution</strong>: sliding a small grid of weights (a <em>kernel</em>) over an image, multiplying and summing neighbours to blur or measure curvature (Part <a href="part-iii.html#sec-iii">III</a> Toolkit).</li>
+<li><strong>Dead end</strong>: a path node connected to only one edge (degree 1).</li>
+<li><strong>Dijkstra’s algorithm</strong>: greedy shortest-path search using a min-heap; guaranteed optimal when all edge weights are non-negative (<a href="chapter-19.html#sec-19-1">§19.1</a>).</li>
+<li><strong>DLT (Direct Linear Transform)</strong>: solving a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times 3</annotation></semantics></math> homography from 4+ pin pairs by stacking linear equations <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>𝐡</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">A\mathbf{h} = \mathbf{0}</annotation></semantics></math> (<a href="chapter-7.html#sec-7-3">§7.3</a>).</li>
+<li><strong>Eigenvalue / eigenvector</strong>: a matrix’s special stretch directions (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐯</mi><annotation encoding="application/x-tex">\mathbf{v}</annotation></semantics></math>) and stretch factors (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>); for the Hessian, they measure curvature across vs. along a trail (<a href="chapter-13.html#sec-13-1">§13.1</a>).</li>
+<li><strong>Euclidean distance (<span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐩</mi><mo>−</mo><mi>𝐪</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{p} - \mathbf{q}\|_2</annotation></semantics></math></span>)</strong>: ordinary straight-line crow-flies length <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mi>Δ</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>Δ</mi><msup><mi>y</mi><mn>2</mn></msup></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\Delta x^2 + \Delta y^2}</annotation></semantics></math></span>.</li>
+<li><strong>GSD</strong>: ground sample distance, real-world metres per photo pixel.</li>
+<li><strong>Hartley normalization</strong>: shifting points to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0, 0)</annotation></semantics></math> and scaling mean radius to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mn>2</mn></msqrt><annotation encoding="application/x-tex">\sqrt{2}</annotation></semantics></math> before running DLT so condition numbers stay tame (<a href="chapter-7.html#sec-7-3">§7.3</a>).</li>
+<li><strong>Hausdorff distance</strong>: the single worst-case distance between two shapes; brittle to a single outlier detour (<a href="chapter-26.html#sec-26-1">§26.1</a>).</li>
+<li><strong>Haversine</strong>: great-circle spherical distance formula on a round Earth (<a href="chapter-8.html#sec-8-3">§8.3</a>).</li>
+<li><strong>HDOP</strong>: Horizontal Dilution of Precision; how satellite sky geometry amplifies horizontal GPS noise (Part <a href="part-v.html#sec-v">V</a> Toolkit).</li>
+<li><strong>Hessian matrix (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐇</mi><mi>σ</mi></msub><annotation encoding="application/x-tex">\mathbf{H}_\sigma</annotation></semantics></math>)</strong>: the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times 2</annotation></semantics></math> matrix of second partial derivatives measuring local ridge vs. blob curvature (<a href="chapter-13.html#sec-13-1">§13.1</a>).</li>
+<li><strong>Homogeneous coordinates (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>𝐱</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{\mathbf{x}}</annotation></semantics></math>)</strong>: appending <code>1</code> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math> to form <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, 1)</annotation></semantics></math> so translation and perspective division fit in one <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times 3</annotation></semantics></math> matrix (<a href="chapter-7.html#sec-7-3">§7.3</a>).</li>
+<li><strong>Homography</strong>: an 8-DOF <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times 3</annotation></semantics></math> projective warp mapping a flat plane seen by an angled camera (<a href="chapter-7.html#sec-7-3">§7.3</a>).</li>
+<li><strong>Hysteresis thresholding</strong>: using a strict seed threshold plus a generous connected-growth threshold so trails survive shadows without background noise (<a href="chapter-12.html#sec-12-2">§12.2</a>).</li>
+<li><strong>Idempotent</strong>: safe to repeat without duplicating work or changing the outcome (Part <a href="part-vi.html#sec-vi">VI</a> Toolkit, <a href="chapter-25.html#sec-25">§25</a>).</li>
+<li><strong>Index-free adjacency</strong>: native graph storage where each node holds direct pointers to its incident relationships, giving <span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>⋅</mo><msub><mi>d</mi><mtext mathvariant="normal">avg</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(k \cdot d_{\text{avg}})</annotation></semantics></math></span> traversal independent of total database size (<a href="chapter-17.html#sec-17">§17</a>).</li>
+<li><strong>Jacobian matrix (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mi>f</mi></msub><annotation encoding="application/x-tex">J_f</annotation></semantics></math>)</strong>: the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times 2</annotation></semantics></math> matrix of first partial derivatives of a 2D map; its determinant measures area stretch and catches fold-overs (<a href="chapter-7.html#sec-7-4">§7.4</a>).</li>
+<li><strong>Junction</strong>: a path node where three or more edges meet, or a POI split point.</li>
+<li><strong>Kleene three-valued logic (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mn>3</mn></msub><annotation encoding="application/x-tex">K_3</annotation></semantics></math>)</strong>: truth algebra with <code>TRUE</code>, <code>FALSE</code>, and <code>NULL</code> (“unknown”) used by SQL and Cypher; <code>WHERE</code> drops both <code>FALSE</code> and <code>NULL</code>, requiring <code>coalesce(...)</code> on optional properties (<a href="chapter-20.html#sec-20-1">§20.1</a>).</li>
+<li><strong>Kruskal’s algorithm</strong>: greedy minimum-spanning-forest algorithm using Union–Find to reconnect broken trail islands without creating cycles (<a href="chapter-15.html#sec-15-3">§15.3</a>).</li>
+<li><strong>Manhattan distance (<span class="long-formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>𝐩</mi><mo>−</mo><mi>𝐪</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\|\mathbf{p} - \mathbf{q}\|_1</annotation></semantics></math></span>)</strong>: city-block taxi distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>Δ</mi><mi>x</mi><mo stretchy="false" form="postfix">|</mo></mrow><mo>+</mo><mrow><mo stretchy="false" form="prefix">|</mo><mi>Δ</mi><mi>y</mi><mo stretchy="false" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|\Delta x| + |\Delta y|</annotation></semantics></math>.</li>
+<li><strong>Map view</strong>: the original signboard photo displayed with live GPS, paths, and routes aligned directly on the artwork (<a href="chapter-9.html#sec-9-6">§9.6</a>).</li>
+<li><strong>Medial axis</strong>: the centre spine of a thick stroke—the ridge of its distance transform (<a href="chapter-14.html#sec-14-1">§14.1</a>).</li>
+<li><strong>Morphology</strong>: shape-based pixel operations (erosion, dilation, opening, closing, thinning; <a href="chapter-14.html#sec-14">§14</a>).</li>
+<li><strong>Opening</strong>: morphological erosion followed by dilation; erases skinny text whiskers while preserving wide roads (<a href="chapter-14.html#sec-14-2">§14.2</a>).</li>
+<li><strong>Otsu’s method</strong>: automatic histogram cut maximizing between-class variance to separate ink from paper (<a href="chapter-10.html#sec-10-3">§10.3</a>).</li>
+<li><strong>POI</strong>: point of interest, a named place on the map (lodge, toilet, lift station).</li>
+<li><strong>Procrustes problem</strong>: closed-form least-squares fit of a rigid similarity across <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> point pairs (<a href="chapter-5.html#sec-5">§5</a>).</li>
+<li><strong>Ramer–Douglas–Peucker (RDP)</strong>: recursive polyline simplifier keeping vertices farther than <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> from each chord (<a href="chapter-14.html#sec-14-5">§14.5</a>).</li>
+<li><strong>Rayleigh distribution</strong>: probability distribution of radial distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><msup><mi>n</mi><mn>2</mn></msup></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{e^2 + n^2}</annotation></semantics></math> for two independent normal errors (<a href="chapter-21.html#sec-21-1">§21.1</a>).</li>
+<li><strong>Rectification</strong>: warping an oblique or hand-drawn signboard photo onto a flat north-up metric ground plane (<a href="chapter-7.html#sec-7">§7</a>).</li>
+<li><strong>Similarity transform</strong>: slide, spin, and uniform zoom (4 DOF, solved in one complex division from 2 pins; <a href="chapter-5.html#sec-5">§5</a>).</li>
+<li><strong>Snap</strong>: attach a place or GPS position perpendicularly to the nearest point of a path (<a href="chapter-18.html#sec-18">§18</a>).</li>
+<li><strong>Standalone scan</strong>: the on-device JavaScript pipeline that runs with zero server connectivity (<a href="chapter-22.html#sec-22-3">§22.3</a>).</li>
+<li><strong>Tangent plane</strong>: a flat local map sheet resting against the curved Earth at one central latitude/longitude (<a href="chapter-4.html#sec-4">§4</a>, <a href="chapter-8.html#sec-8-2">§8.2</a>).</li>
+<li><strong>Thin-plate spline (TPS)</strong>: minimum-bending-energy rubber-sheet interpolant (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup><mo>ln</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">U(r) = r^2\ln r</annotation></semantics></math>) passing exactly through every control pin (<a href="chapter-7.html#sec-7-4">§7.4</a>).</li>
+<li><strong>Trail isomorphism</strong>: openCypher’s pattern-matching rule forbidding the same relationship ID from appearing twice in one matched path, while still permitting vertices (and separate <code>-rev</code> twins) to repeat (<a href="chapter-17.html#sec-17">§17</a>).</li>
+<li><strong>Union–Find (Disjoint Set)</strong>: near-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> club-membership tracker used by Kruskal’s algorithm to detect cycles (<a href="chapter-15.html#sec-15-3">§15.3</a>).</li>
+<li><strong>VLM</strong>: vision-language model; reads text labels, pictograms, and ski run badges (<a href="chapter-16.html#sec-16">§16</a>).</li>
+<li><strong>WAL (Write-Ahead Log)</strong>: append-only commit log embedded inside <code>trailgraph.rl</code> ensuring crash-safe ACID durability until folded into pages by <code>checkpoint()</code> (<a href="chapter-17.html#sec-17-6">§17.6</a>).</li>
+<li><strong>Zhang–Suen thinning</strong>: two-sub-iteration parallel skeletonization algorithm used on the phone (<a href="chapter-14.html#sec-14-3">§14.3</a>).</li>
+</ul>
+<h2 class="section" id="sec-a-5"><span class="number">A.5</span> Hall of Pioneers: Chronological Portrait &amp; Concept Index</h2>
+<p>Every idea inside TrailGraph stands on centuries of human curiosity. Here is every historical pioneer profiled in this guide—alongside the modern computer-vision and geodesy researchers whose papers complete the pipeline:</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 11%" />
+<col style="width: 34%" />
+<col style="width: 10%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pioneer</th>
+<th style="text-align: left;">Years</th>
+<th style="text-align: left;">Key Contribution in TrailGraph</th>
+<th style="text-align: left;">Chapter</th>
+<th style="text-align: left;">Portrait Plate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Leon Battista Alberti</strong></td>
+<td style="text-align: left;">1404–1472</td>
+<td style="text-align: left;">Perspective veil <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times 3</annotation></semantics></math> homography</td>
+<td style="text-align: left;"><a href="chapter-7.html#sec-7-3">§7.3</a></td>
+<td style="text-align: left;"><a href="chapter-7.html#portrait-alberti">plate</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Gerardus Mercator</strong></td>
+<td style="text-align: left;">1512–1594</td>
+<td style="text-align: left;">Conformal projection <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> Web Mercator / Leaflet</td>
+<td style="text-align: left;"><a href="chapter-8.html#sec-8">§8</a></td>
+<td style="text-align: left;"><a href="chapter-8.html#portrait-mercator">plate</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Sir Isaac Newton</strong></td>
+<td style="text-align: left;">1643–1727</td>
+<td style="text-align: left;">Tangent-line root finding <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> 2D spline inversion</td>
+<td style="text-align: left;"><a href="chapter-7.html#sec-7-4">§7.4</a></td>
+<td style="text-align: left;"><a href="chapter-7.html#portrait-newton">plate</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Brook Taylor</strong></td>
+<td style="text-align: left;">1685–1731</td>
+<td style="text-align: left;">Taylor series <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> tangent-plane residual proof</td>
+<td style="text-align: left;"><a href="chapter-8.html#sec-8-2">§8.2</a></td>
+<td style="text-align: left;"><a href="chapter-8.html#portrait-taylor">plate</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Thomas Bayes</strong></td>
+<td style="text-align: left;">1701–1761</td>
+<td style="text-align: left;">Bayes’ rule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> OSM false-alarm protection</td>
+<td style="text-align: left;"><a href="chapter-26.html#sec-26-2">§26.2</a></td>
+<td style="text-align: left;"><a href="chapter-26.html#portrait-bayes">plate</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Leonhard Euler</strong></td>
+<td style="text-align: left;">1707–1783</td>
+<td style="text-align: left;">Seven Bridges of Königsberg <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math> graph theory &amp; trails</td>
+<td style="text-align: left;"><a href="chapter-17.html#sec-17">§17</a></td>
+<td style="text-align: left;"><a href="chapter-17.html#portrait-euler">plate</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Caspar Wessel</strong></td>
+<td style="text-align: left;">1745–1818</td>
+<td style="text-align: left;">Complex numbers as 2D map spinners (<code>pixel_to_gps</code>)</td>
+<td style="text-align: left;"><a href="chapter-5.html#sec-5-1">§5.1</a></td>
+<td style="text-align: left;"><a href="chapter-5.html#portrait-wessel">plate</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Carl Friedrich Gauss</strong></td>
+<td style="text-align: left;">1777–1855</td>
+<td style="text-align: left;">Gaussian blur pyramid, least squares &amp; geodesy</td>
+<td style="text-align: left;"><a href="chapter-13.html#sec-13-1">§13.1</a></td>
+<td style="text-align: left;"><a href="chapter-13.html#portrait-gauss">plate</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Carl Gustav Jacob Jacobi</strong></td>
+<td style="text-align: left;">1804–1851</td>
+<td style="text-align: left;">Jacobian matrix &amp; fold-over determinant check</td>
+<td style="text-align: left;"><a href="chapter-7.html#sec-7-4">§7.4</a></td>
+<td style="text-align: left;"><a href="chapter-7.html#portrait-jacobi">plate</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Otto Hesse</strong></td>
+<td style="text-align: left;">1811–1874</td>
+<td style="text-align: left;">Hessian curvature matrix for multi-scale ridges</td>
+<td style="text-align: left;"><a href="chapter-13.html#sec-13-1">§13.1</a></td>
+<td style="text-align: left;"><a href="chapter-13.html#portrait-hesse">plate</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Pafnuty Chebyshev</strong></td>
+<td style="text-align: left;">1821–1894</td>
+<td style="text-align: left;">Chess-king <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>∞</mi></msub><annotation encoding="application/x-tex">L_\infty</annotation></semantics></math> distance &amp; worst-case bounds</td>
+<td style="text-align: left;">Part <a href="part-ii.html#sec-ii">II</a></td>
+<td style="text-align: left;"><a href="part-ii.html#portrait-chebyshev">plate</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Lord Rayleigh</strong></td>
+<td style="text-align: left;">1842–1919</td>
+<td style="text-align: left;">2D Rayleigh distribution &amp; GPS confidence circles</td>
+<td style="text-align: left;"><a href="chapter-21.html#sec-21-1">§21.1</a></td>
+<td style="text-align: left;"><a href="chapter-21.html#portrait-rayleigh">plate</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Felix Hausdorff</strong></td>
+<td style="text-align: left;">1868–1942</td>
+<td style="text-align: left;">Hausdorff set distance vs. outlier-safe coverage</td>
+<td style="text-align: left;"><a href="chapter-26.html#sec-26-1">§26.1</a></td>
+<td style="text-align: left;"><a href="chapter-26.html#portrait-hausdorff">plate</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Edgar F. Codd</strong></td>
+<td style="text-align: left;">1923–2003</td>
+<td style="text-align: left;">Relational model, declarative queries &amp; 3-valued <code>NULL</code></td>
+<td style="text-align: left;"><a href="chapter-17.html#sec-17-2">§17.2</a></td>
+<td style="text-align: left;"><a href="chapter-17.html#portrait-codd">plate</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Joseph Kruskal</strong></td>
+<td style="text-align: left;">1928–2010</td>
+<td style="text-align: left;">Greedy minimum spanning forest for gap bridging</td>
+<td style="text-align: left;"><a href="chapter-15.html#sec-15-3">§15.3</a></td>
+<td style="text-align: left;"><a href="chapter-15.html#portrait-kruskal">plate</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Edsger Wybe Dijkstra</strong></td>
+<td style="text-align: left;">1930–2002</td>
+<td style="text-align: left;">Shortest-path routing &amp; pixel-gap search</td>
+<td style="text-align: left;"><a href="chapter-19.html#sec-19-1">§19.1</a></td>
+<td style="text-align: left;"><a href="chapter-19.html#portrait-dijkstra">plate</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="run-in">
+<p><strong>Modern Vision &amp; Cartography Pioneers Cited in the Text:</strong></p>
+</div>
+<ul>
+<li><strong>Urs Ramer (1972) &amp; David Douglas / Thomas Peucker (1973)</strong>: polyline simplification (RDP, <a href="chapter-14.html#sec-14-5">§14.5</a>).</li>
+<li><strong>Nobuyuki Otsu (1979)</strong>: automatic between-class-variance ink thresholding (<a href="chapter-10.html#sec-10-3">§10.3</a>).</li>
+<li><strong>T. Y. Zhang &amp; C. Y. Suen (1984)</strong>: two-pass parallel thinning (<a href="chapter-14.html#sec-14-3">§14.3</a>).</li>
+<li><strong>Gunilla Borgefors (1986)</strong>: chamfer 3-4 distance weights (<a href="chapter-14.html#sec-14-1">§14.1</a>).</li>
+<li><strong>Fred Bookstein (1989)</strong>: thin-plate splines for biological &amp; map warps (<a href="chapter-7.html#sec-7-4">§7.4</a>).</li>
+<li><strong>Shinji Umeyama (1991)</strong>: closed-form similarity Procrustes estimator (<a href="chapter-5.html#sec-5">§5</a>).</li>
+<li><strong>Richard Hartley (1997)</strong>: isotropic point normalization for DLT homographies (<a href="chapter-7.html#sec-7-3">§7.3</a>).</li>
+<li><strong>Tony Lindeberg (1998)</strong>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math> scale-normalized ridge detection (<a href="chapter-13.html#sec-13-1">§13.1</a>).</li>
+</ul>
+<h2 class="section" id="sec-a-6"><span class="number">A.6</span> Interactive Julia Notebooks (<code>notebooks/</code>)</h2>
+<p>To explore every equation, vision filter, RelateDB Cypher query, and GNSS error circle interactively, the repository ships a self-contained four-notebook <a href="https://plutojl.org/">Pluto.jl</a> curriculum in <code>notebooks/</code> pinned by <code>notebooks/Project.toml</code>:</p>
+<div class="table-scroll">
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 15%" />
+<col style="width: 58%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Notebook</th>
+<th style="text-align: left;">Guide Parts &amp; Chapters</th>
+<th style="text-align: left;">Highlights</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>notebooks/01_geometry_and_rectification.jl</code></td>
+<td style="text-align: left;">Part <a href="part-ii.html#sec-ii">II</a> (<a href="chapter-4.html#sec-4">§4</a>–<a href="chapter-9.html#sec-9">§9</a>)</td>
+<td style="text-align: left;">Complex similarity &amp; lever <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">M(t)</annotation></semantics></math>, 4-rung ladder &amp; 2D Newton on <code>maps/togakushi_ski.png</code>, WGS84 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">N/M</annotation></semantics></math> &amp; pinch-rotate</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>notebooks/02_computer_vision_pipeline.jl</code></td>
+<td style="text-align: left;">Part <a href="part-iii.html#sec-iii">III</a> (<a href="chapter-10.html#sec-10">§10</a>–<a href="chapter-16.html#sec-16">§16</a>)</td>
+<td style="text-align: left;">CIE <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>L</mi><mo>*</mo></msup><msup><mi>a</mi><mo>*</mo></msup><msup><mi>b</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">L^*a^*b^*</annotation></semantics></math> ramp, Otsu &amp; Tokyo White-Road Rule on <code>maps/tokyo.jpg</code>, 6-scale Hessian + CFAR, EDT, thinning, RDP &amp; Kruskal bridging</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>notebooks/03_graphs_cypher_and_routing.jl</code></td>
+<td style="text-align: left;">Part <a href="part-iv.html#sec-iv">IV</a> &amp; VI (<a href="chapter-17.html#sec-17">§17</a>–<a href="chapter-20.html#sec-20">§20</a>, <a href="chapter-24.html#sec-24">§24</a>–<a href="chapter-26.html#sec-26">§26</a>)</td>
+<td style="text-align: left;">Live RelateDB Cypher sandbox on <code>/tmp/</code> copy of <code>demo/trailgraph-20261211-1333.rl</code>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>b</mi><mi>d</mi></msup><annotation encoding="application/x-tex">b^d</annotation></semantics></math> explosion, <code>UNWIND</code> vs. <code>WHERE IN</code>, snapping, Kleene <code>NULL</code>, OSM coverage &amp; Bayes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>notebooks/04_gnss_and_uncertainty.jl</code></td>
+<td style="text-align: left;">Part <a href="part-v.html#sec-v">V</a> (<a href="chapter-21.html#sec-21">§21</a>)</td>
+<td style="text-align: left;">2D Rayleigh dartboard (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">1\sigma</annotation></semantics></math>/CEP/68%/95%), cliff-occluded HDOP skyplot &amp; ellipse, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> m/s</mtext></mrow></mrow><annotation encoding="application/x-tex">0.5\text{ m/s}</annotation></semantics></math> + <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> s</mtext></mrow></mrow><annotation encoding="application/x-tex">20\text{ s}</annotation></semantics></math> heading hold</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Launch the interactive browser UI from the repository root:</p>
+<div class="sourceCode" id="cb69"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb69-1"><a href="appendix.html#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="ex">julia</span> <span class="at">--project</span><span class="op">=</span>notebooks <span class="at">-e</span> <span class="st">&#39;using Pkg; Pkg.instantiate()&#39;</span></span>
+<span id="cb69-2"><a href="appendix.html#cb69-2" aria-hidden="true" tabindex="-1"></a><span class="ex">julia</span> <span class="at">--project</span><span class="op">=</span>notebooks <span class="at">-e</span> <span class="st">&#39;using Pluto; Pluto.run()&#39;</span></span></code></pre></div>
+<p>Or run the headless end-to-end verification test across all four notebooks:</p>
+<div class="sourceCode" id="cb70"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb70-1"><a href="appendix.html#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="va">GKSwstype</span><span class="op">=</span>100 <span class="ex">julia</span> <span class="at">--project</span><span class="op">=</span>notebooks notebooks/verify_notebooks.jl</span></code></pre></div>
+<nav class="turn" aria-label="Pages"><a class="previous" href="annotated.html" rel="prev"><small>Previous</small>Annotated bibliography</a></nav></main>
+</body>
+</html>
